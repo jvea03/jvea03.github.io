@@ -55,11 +55,7 @@
   .pitch { max-width: 560px; margin: 0 auto 22px; font-size: clamp(16px, 3.8vw, 19px); line-height: 1.5; color: var(--ink); }
   .badges { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; }
   .badges img { height: 78px; width: auto; display: block; }
-  .soon {
-    display: inline-flex; align-items: center; height: 54px; padding: 0 18px; border-radius: 12px;
-    background: rgba(255,255,255,.75); color: var(--muted); font-weight: 800; font-size: 15px;
-    border: 2px dashed rgba(16,48,79,.25);
-  }
+  .badges img.appstore { height: 52px; } /* Apple's badge has no built-in padding; Google's does */
 
   /* screenshots */
   .shots { display: flex; gap: 16px; justify-content: flex-start; padding: 26px 0 8px; overflow-x: auto; scroll-snap-type: x mandatory; }
@@ -106,7 +102,9 @@
       <a href="https://play.google.com/store/apps/details?id=com.jvea.battleduckdoku&amp;utm_source=website&amp;utm_medium=badge" aria-label="Get it on Google Play">
         <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" width="232" height="90">
       </a>
-      <span class="soon">iPhone: coming soon</span>
+      <a href="https://apps.apple.com/app/duckdoku-blast/id6813833406" aria-label="Download on the App Store">
+        <img class="appstore" src="img/app-store-badge.svg" alt="Download on the App Store" width="156" height="52">
+      </a>
     </div>
   </header>
 
@@ -142,7 +140,7 @@
       <a href="mailto:jvea03@gmail.com">Contact</a>
     </div>
     <small>© 2026 The Little Guy Games</small>
-    <p class="legal">Google Play and the Google Play logo are trademarks of Google LLC.</p>
+    <p class="legal">Google Play and the Google Play logo are trademarks of Google LLC. Apple and the Apple logo are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc.</p>
   </footer>
 </body>
 </html>
