@@ -103,16 +103,17 @@
   .browser .pitch { margin-bottom: 20px; }
   .games { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
   .game {
-    width: min(480px, 100%); background: var(--card); color: var(--ink); text-align: left; text-decoration: none;
+    flex: 1 1 280px; max-width: 480px; background: var(--card); color: var(--ink); text-align: left; text-decoration: none;
     border-radius: 20px; overflow: hidden; box-shadow: 0 14px 28px rgba(16,48,79,.28); transition: transform .15s;
   }
   .game:hover { transform: translateY(-4px); }
   .game:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
   .game img { display: block; width: 100%; height: auto; }
-  .game .info { display: block; padding: 16px 18px 20px; }
+  .game { display: flex; flex-direction: column; }
+  .game .info { display: flex; flex-direction: column; flex: 1; padding: 16px 18px 20px; }
   .game strong { display: block; font-size: 21px; font-weight: 900; line-height: 1.2; }
   .game .about { display: block; margin: 6px 0 14px; color: var(--muted); font-size: 15px; line-height: 1.45; }
-  .game .play { display: inline-block; background: var(--gold); border: 3px solid var(--ink); border-radius: 999px; padding: 6px 22px; font-weight: 900; }
+  .game .play { align-self: flex-start; margin-top: auto; background: var(--gold); border: 3px solid var(--ink); border-radius: 999px; padding: 6px 22px; font-weight: 900; }
   @media (prefers-reduced-motion: reduce) { .game { transition: none; } .game:hover { transform: none; } }
 </style>
 </head>
@@ -183,6 +184,22 @@
           <span class="info">
             <strong>Team Oliver's Classroom Adventure</strong>
             <span class="about">Grab the gold stars, ace the pop quizzes and get out before Coach Tally catches you. Ten spooky-funny levels with math, spelling, geography and science.</span>
+            <span class="play">Play now</span>
+          </span>
+        </a>
+        <a class="game" href="/clobberball/">
+          <img src="img/clobberball.jpg" alt="The Clobberball title screen with five pixel players on the pitch" width="960" height="540" loading="lazy">
+          <span class="info">
+            <strong>Clobberball</strong>
+            <span class="about">A 5-a-side arcade soccer brawler with no whistles and no mercy. Play the computer, take on a friend, or fight for the Clobber Cup.</span>
+            <span class="play">Play now</span>
+          </span>
+        </a>
+        <a class="game" href="/frontline-command/">
+          <img src="img/frontline.jpg" alt="A papercraft parade of cavemen, a dinosaur, soldiers and knights above the Frontline Command title" width="960" height="540" loading="lazy">
+          <span class="info">
+            <strong>Frontline Command</strong>
+            <span class="about">A wacky papercraft battler. Drop cards onto the field, knock down two enemy bunkers and flatten the HQ across a 32-mission campaign.</span>
             <span class="play">Play now</span>
           </span>
         </a>
