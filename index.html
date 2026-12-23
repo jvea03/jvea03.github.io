@@ -97,6 +97,23 @@
   .egg .shots img { box-shadow: 0 14px 28px rgba(0,0,30,.4); }
   .egg .features { padding-bottom: 6px; }
   .egg .feature { color: var(--ink); }
+  /* browser games: each card is one big link to the game */
+  .browser { text-align: center; padding: 38px 0 44px; }
+  .browser h2 { margin: 0 0 6px; font-size: clamp(26px, 6vw, 36px); font-weight: 900; }
+  .browser .pitch { margin-bottom: 20px; }
+  .games { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+  .game {
+    width: min(480px, 100%); background: var(--card); color: var(--ink); text-align: left; text-decoration: none;
+    border-radius: 20px; overflow: hidden; box-shadow: 0 14px 28px rgba(16,48,79,.28); transition: transform .15s;
+  }
+  .game:hover { transform: translateY(-4px); }
+  .game:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
+  .game img { display: block; width: 100%; height: auto; }
+  .game .info { display: block; padding: 16px 18px 20px; }
+  .game strong { display: block; font-size: 21px; font-weight: 900; line-height: 1.2; }
+  .game .about { display: block; margin: 6px 0 14px; color: var(--muted); font-size: 15px; line-height: 1.45; }
+  .game .play { display: inline-block; background: var(--gold); border: 3px solid var(--ink); border-radius: 999px; padding: 6px 22px; font-weight: 900; }
+  @media (prefers-reduced-motion: reduce) { .game { transition: none; } .game:hover { transform: none; } }
 </style>
 </head>
 <body>
@@ -153,6 +170,23 @@
       <div class="feature"><span class="emoji">🥚</span><h3>Spin, match, escape</h3><p>Turn the egg, drop blocks onto matching colours and pop your way down to the critter.</p></div>
       <div class="feature"><span class="emoji">🐾</span><h3>100+ critters</h3><p>Every critter you free joins your collection, each with a name and its own look.</p></div>
       <div class="feature"><span class="emoji">🏕️</span><h3>Build your camp</h3><p>Wins earn coins and materials to rebuild the crash site and fix the rocket.</p></div>
+    </div>
+  </section>
+
+  <section class="browser" id="browser-games" aria-labelledby="browser-title">
+    <div class="wrap">
+      <h2 id="browser-title">Browser games</h2>
+      <p class="pitch">Nothing to install. Tap a game and play it right here on your tablet or computer.</p>
+      <div class="games">
+        <a class="game" href="/team-olivers-classroom-adventure/">
+          <img src="img/classroom.jpg" alt="Coach Tally waiting beside a gold star in a school hallway" width="960" height="540" loading="lazy">
+          <span class="info">
+            <strong>Team Oliver's Classroom Adventure</strong>
+            <span class="about">Grab the gold stars, ace the pop quizzes and get out before Coach Tally catches you. Ten spooky-funny levels with math, spelling, geography and science.</span>
+            <span class="play">Play now</span>
+          </span>
+        </a>
+      </div>
     </div>
   </section>
 
