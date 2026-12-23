@@ -103,9 +103,10 @@
   .browser .pitch { margin-bottom: 20px; }
   .games { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
   .game {
-    flex: 1 1 280px; max-width: 480px; background: var(--card); color: var(--ink); text-align: left; text-decoration: none;
+    flex: 0 1 300px; background: var(--card); color: var(--ink); text-align: left; text-decoration: none;
     border-radius: 20px; overflow: hidden; box-shadow: 0 14px 28px rgba(16,48,79,.28); transition: transform .15s;
   }
+  @media (max-width: 640px) { .game { flex-basis: 100%; } }
   .game:hover { transform: translateY(-4px); }
   .game:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
   .game img { display: block; width: 100%; height: auto; }
@@ -200,6 +201,14 @@
           <span class="info">
             <strong>Frontline Command</strong>
             <span class="about">A wacky papercraft battler. Drop cards onto the field, knock down two enemy bunkers and flatten the HQ across a 32-mission campaign.</span>
+            <span class="play">Play now</span>
+          </span>
+        </a>
+        <a class="game" href="/sprout-and-jace-ultra/">
+          <img src="img/sprout.jpg" alt="Sprout, Jace and four critter friends on a green hill under the game title" width="960" height="540" loading="lazy">
+          <span class="info">
+            <strong>Sprout and Jace Ultra</strong>
+            <span class="about">Cross six lands with Jace, the best friend who never leaves your side. Copy critters' powers, build a squad and beat a boss in every land.</span>
             <span class="play">Play now</span>
           </span>
         </a>
