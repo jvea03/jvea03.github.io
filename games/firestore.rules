@@ -18,5 +18,11 @@ service cloud.firestore {
       allow create, update: if request.auth != null && request.auth.uid == uid && valid(request.resource.data);
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
+    // Play counters behind Most popular. Anyone can add one play at a time, nothing else.
+    match /plays/{game} {
+      allow read: if true;
+      allow create: if game in ['boot', 'sprout', 'front', 'clob', 'team', 'cheese', 'derby'] && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
+      allow update: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
+    }
   }
 }

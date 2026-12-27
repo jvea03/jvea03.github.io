@@ -27,11 +27,22 @@
       <h1>Little Guy Arcade</h1>
       <p>Free games, right in your browser</p>
     </div>
+    <form id="find" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>
+      <input id="q" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" enterkeyhint="search" maxlength="40">
+    </form>
     <a class="pill" href="#board" aria-label="Your stars and the leaderboard"><svg><use href="#star"/></svg><b id="pill">0</b><span id="pillname">stars</span></a>
   </header>
 
   <main class="band">
-    <div class="grid" id="grid"></div>
+    <p id="found" role="status"></p>
+    <div class="grid" id="results" hidden></div>
+    <div class="lead" id="lead">
+      <section class="featured" aria-labelledby="t-featured"><h2 id="t-featured">Featured</h2><div id="featured"></div></section>
+      <section aria-labelledby="t-new"><h2 id="t-new">New</h2><div class="grid two" id="new"></div></section>
+    </div>
+    <section id="popular" aria-labelledby="t-popular" hidden><h2 id="t-popular">Most popular</h2><div class="grid" id="top"></div></section>
+    <section id="all" aria-labelledby="t-all"><h2 id="t-all">All games</h2><div class="grid" id="grid"></div></section>
     <noscript>The arcade needs JavaScript to show the games.</noscript>
   </main>
 
@@ -61,7 +72,7 @@
       </aside>
     </div>
     <footer class="band">
-      <p>Stars are saved in this browser. If you join the leaderboard, we store the name you picked, your stars and a random player number. We never ask for your real name or email.</p>
+      <p>Stars are saved in this browser. If you join the leaderboard, we store the name you picked, your stars and a random player number. We never ask for your real name or email.<span id="counts" hidden> We count how many times each game is opened, but not who opened it.</span></p>
       <p>© 2026 The Little Guy Games <a href="mailto:jvea03@gmail.com">Contact</a></p>
     </footer>
   </section>

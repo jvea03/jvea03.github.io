@@ -112,9 +112,67 @@
     } catch { if (id === boardId) { list.replaceChildren(); note.textContent = "The leaderboard couldn't load. Your stars are safe in this browser."; } }
   }
 
+  // ---------- plays: one shared counter per game, at most one a day from each browser ----------
+  let plays = {}, playsAt = 0;
+  async function loadPlays() {
+    if (!online || Date.now() - playsAt < 3e5) return;
+    try {
+      const d = await (await fetch(`${docs}/plays?pageSize=100&key=${cfg.apiKey}`)).json();
+      plays = {};
+      for (const x of d.documents || []) plays[x.name.split('/').pop()] = Number(x.fields.n.integerValue) || 0;
+      playsAt = Date.now();
+    } catch {}
+  }
+  function played(g) {
+    const today = new Date().toDateString(), days = json('lga-played');
+    if (!online || days[g.id] === today) return;
+    days[g.id] = today; put('lga-played', days);
+    const name = `projects/${cfg.projectId}/databases/(default)/documents/plays/${g.id}`;
+    fetch(`${docs}:commit?key=${cfg.apiKey}`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ writes: [{ transform: { document: name, fieldTransforms: [{ fieldPath: 'n', increment: { integerValue: '1' } }] } }] }) }).catch(() => {});
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[data-game]'), g = a && GAMES.find(x => x.id === a.dataset.game);
+    if (g) played(g);
+  });
+
   // ---------- page ----------
   const star = () => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#star'); s.setAttribute('aria-hidden', 'true'); s.append(u); return s; };
   const pic = (src, alt = '') => { const i = el('img'); i.src = `art/${src}.webp`; i.alt = alt; return i; };
+  function tile(g, cls = '') {
+    const a = el('a', 'tile ' + cls), got = el('span', 'got');
+    a.href = g.url; a.dataset.game = g.id;
+    got.append(star(), `${best[g.id]}/${MAX}`);
+    a.append(pic(g.art), el('h3', '', g.name), got);
+    return a;
+  }
+  const ROW = 4;
+  function popular() {
+    const rows = GAMES.filter(g => plays[g.id] > 0).sort((a, b) => plays[b.id] - plays[a.id]).slice(0, ROW);
+    $('top').replaceChildren(...rows.map((g, i) => { const t = tile(g); t.append(el('b', 'rank', i + 1)); return t; }));
+    $('popular').hidden = rows.length < ROW || !!$('q').value.trim();
+  }
+
+  // Every word typed must start a word in the game's name or its `find` list.
+  const words = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'\u2019]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
+  function search() {
+    const text = $('q').value.trim(), want = words(text);
+    const hits = want.length ? GAMES.filter(g => { const has = words(g.name + ' ' + g.find); return want.every(w => has.some(h => h.startsWith(w))); }) : [];
+    $('results').replaceChildren(...hits.map(g => tile(g)));
+    $('results').hidden = !hits.length;
+    $('found').textContent = !text ? '' : hits.length ? `${hits.length} ${hits.length === 1 ? 'game' : 'games'} found` : `No games match "${text}". Try one of these.`;
+    $('lead').hidden = !!text; $('all').hidden = !!hits.length;
+    popular();
+    return hits;
+  }
+  $('q').oninput = search;
+  $('q').onkeydown = e => { if (e.key === 'Escape') { $('q').value = ''; search(); } };
+  $('find').onsubmit = e => {
+    e.preventDefault();
+    const hits = search();
+    if (hits.length === 1) { played(hits[0]); location.href = hits[0].url; } else $('q').blur();
+  };
+
   function draw() {
     $('mine').textContent = `${total} / ${GAMES.length * MAX}`;
     $('pill').textContent = total;
@@ -122,21 +180,20 @@
     $('who').textContent = player ? nameOf(player) : 'Your stars';
     $('join').textContent = player ? 'Change name' : 'Join';
     $('join').hidden = !online; $('leave').hidden = !player || !online;
-    const tiles = GAMES.map(g => {
-      const a = el('a', 'tile ' + (g.size || '')), got = el('span', 'got');
-      a.href = g.url;
-      got.append(star(), `${best[g.id]}/${MAX}`);
-      a.append(pic(g.art), el('h2', '', g.name), got);
-      return a;
-    });
     const dice = el('button', 'tile dice');
     dice.type = 'button';
-    dice.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-10 50 50)"><rect x="14" y="14" width="72" height="72" rx="16" fill="#fff" stroke="#14233f" stroke-width="6"/><path d="M20 72q30 12 60-4v6q0 9-9 9H29q-9 0-9-9z" fill="#dfe6f3"/><g fill="#e23744"><circle cx="34" cy="34" r="7"/><circle cx="66" cy="34" r="7"/><circle cx="50" cy="50" r="7"/><circle cx="34" cy="66" r="7"/><circle cx="66" cy="66" r="7"/></g></g></svg><h2>Surprise me</h2>';
-    dice.onclick = () => { location.href = GAMES[pick(GAMES.length)].url; };
-    $('grid').replaceChildren(...tiles, dice);
+    dice.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-10 50 50)"><rect x="14" y="14" width="72" height="72" rx="16" fill="#fff" stroke="#14233f" stroke-width="6"/><path d="M20 72q30 12 60-4v6q0 9-9 9H29q-9 0-9-9z" fill="#dfe6f3"/><g fill="#e23744"><circle cx="34" cy="34" r="7"/><circle cx="66" cy="34" r="7"/><circle cx="50" cy="50" r="7"/><circle cx="34" cy="66" r="7"/><circle cx="66" cy="66" r="7"/></g></g></svg><h3>Surprise me</h3>';
+    dice.onclick = () => { const g = GAMES[pick(GAMES.length)]; played(g); location.href = g.url; };
+    $('grid').replaceChildren(...GAMES.map(g => tile(g)), dice);
+    const star1 = GAMES.find(g => g.featured) || GAMES[0], big = tile(star1, 'big');
+    big.append(el('span', 'play', 'Play'));
+    $('featured').replaceChildren(big);
+    $('new').replaceChildren(...GAMES.filter(g => g !== star1).sort((a, b) => b.added.localeCompare(a.added)).slice(0, ROW).map(g => tile(g)));
+    $('counts').hidden = !online;
+    search();
     $('earn').replaceChildren(...GAMES.map(g => {
       const li = el('li'), a = el('a'), meter = el('div', 'meter'), bar = el('i');
-      a.href = g.url; bar.style.width = best[g.id] / MAX * 100 + '%'; meter.append(bar);
+      a.href = g.url; a.dataset.game = g.id; bar.style.width = best[g.id] / MAX * 100 + '%'; meter.append(bar);
       a.append(pic(g.art), el('h3', '', g.name), meter, el('p', '', g.earn), el('p', '', g.how));
       li.append(a);
       return li;
@@ -163,6 +220,7 @@
   // Runs at load, and again whenever the player comes back from a game.
   async function refresh() {
     count(); draw();
+    loadPlays().then(popular);
     if (online && player && Number(read('lga-sent')) !== total) { try { await send(); } catch {} }
     board();
   }
