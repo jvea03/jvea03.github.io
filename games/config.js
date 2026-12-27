@@ -1,3 +1,3 @@
 // The arcade's own Firebase project. Leave both blank to run without the global leaderboard.
 // These two values are public by design; firestore.rules is what protects the data.
-window.ARCADE = { projectId: '', apiKey: '' };
+window.ARCADE = { projectId: 'little-guy-arcade', apiKey: 'AIzaSyBejzGF2S_I44CPo8Rsd_u3I4rgAOQTmCo' };
