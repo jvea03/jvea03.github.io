@@ -414,10 +414,10 @@ return{shots,frame({c,t,ms,mode,pos,calm}){
   const far=clamp(2.1/cam.aspect,1,1.75),xs=rs.map(r=>r.h.position.x),fr=max(...xs),av=xs.reduce((a,b)=>a+b)/6,sp=fr-min(...xs);
   const hot=!calm&&c.atk.find(a=>t>a.t-.15&&t<a.t+2.35),zoom=!calm&&!hot&&t<win-1.1&&(c.boost.find(b=>t>b.t-.1&&t<b.t+2)||c.mom&&c.mom.find(b=>t>b.t-.1&&t<b.t+2.95)||c.haz&&c.haz.find(b=>t>b.t+1.15&&t<b.t+3.75));let shot;
   if(!run){shot='gate';const k=sin(now*.42)*1.6;e2.set(9.4*far+1.5,2.9+far*.4,2.6+k);l2.set(-1.6,1.25,.35)}
-  else if(hot){shot='hit';const A=rs[hot.i].h.position,B2=rs[hot.j].h.position,mx=(A.x+B2.x)/2,d=max(6.6,abs(A.x-B2.x)*1.15+4.6)*mix(1,far,.75);l2.set(mx,1.35,(A.z+B2.z)/2);const near=A.z>B2.z,sd=near&&B2.x<A.x-.8?-1:1;e2.set(mx+sd*d*(near?.7:.4),near?5.4:3.6,(A.z+B2.z)/2+d*(near?.72:.95))}
-  else if(zoom){shot='b'+zoom.t;const p=rs[zoom.i].h.position,up=zoom.k?min(3,max(0,rs[zoom.i].w.position.y)):0,z=zoom.hit?1.75:zoom.k?1.32:rs[zoom.i].d.top>2.6?1.12:1;l2.set(p.x-.5,1.2+rs[zoom.i].g.position.y*.45+up*.5+(zoom.k?.35:0),p.z);/* pick the angle where nobody else is standing in front of the lens, once per boost */
+  else if(hot){shot='hit';const A=rs[hot.i].h.position,B2=rs[hot.j].h.position,mx=(A.x+B2.x)/2,d=max(7.6,abs(A.x-B2.x)*1.15+5.3)*mix(1,far,.75);l2.set(mx,1.35,(A.z+B2.z)/2);const near=A.z>B2.z,sd=near&&B2.x<A.x-.8?-1:1;e2.set(mx+sd*d*(near?.7:.4),near?5.4:3.6,(A.z+B2.z)/2+d*(near?.72:.95))}
+  else if(zoom){shot='b'+zoom.t;const p=rs[zoom.i].h.position,up=zoom.k?min(3,max(0,rs[zoom.i].w.position.y)):0,z=1.2*(zoom.hit?1.75:zoom.k?1.32:rs[zoom.i].d.top>2.6?1.12:1);l2.set(p.x-.5,1.2+rs[zoom.i].g.position.y*.45+up*.5+(zoom.k?.35:0),p.z);/* pick the angle where nobody else is standing in front of the lens, once per boost */
     if(zoom.cam===undefined){const X=i=>pos(c,i,zoom.t+1.1)*LEN-rs[i].d.nose;let best=-1;CAMS.forEach((o,n)=>{const dx=o[0]*far,dz=o[2]*far;let m=9;rs.forEach((_,i)=>{if(i===zoom.i)return;const x=X(i)-X(zoom.i),zz=laneZ(i)-p.z,u=clamp((x*dx+zz*dz)/(dx*dx+dz*dz)),y=1.2+(o[1]-1.2)*u;m=min(m,u<.08?9:Math.hypot(x-dx*u,zz-dz*u)+max(0,y-2.2)*.9)});if(m>best+.35){best=m;zoom.cam=n}})}
-    const o=CAMS[zoom.cam];e2.set(p.x+o[0]*far*z,o[1],p.z+o[2]*far*z)}
+    const o=CAMS[zoom.cam];e2.set(p.x+o[0]*far*z,o[1]*1.1,p.z+o[2]*far*z)}
   else if(fete&&!calm){shot='win';const p=rs[c.order[0]].h.position;l2.set(p.x,1.5,p.z);e2.set(p.x+6.2*far,2.3,min(4.8,p.z+2))}
   else if(t>win-1.1&&!calm){shot='post';l2.set(LEN-1.5,1.4,0);e2.set(LEN+10*far,3.9,5.4)}
   else{shot='side';const d=clamp(sp*.62+8.5+(tm&&tm.k==='cat'?5:0),11.5,21)*min(far,1.3),cx=fr*.55+av*.45;l2.set(cx,1+(tm&&tm.k==='cat'?2.2*sin(PI*clamp((t-tm.t)/4.2)):0),-.4);e2.set(cx+(t<2.6?5:1.5+sin(t*.6)*3),4+d*.13,d)}
