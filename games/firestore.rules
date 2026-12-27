@@ -1,0 +1,22 @@
+rules_version = '2';
+// Little Guy Arcade: one document per player. Names are positions in fixed word lists, so nobody can post text.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function within(v, low, high) { return v is int && v >= low && v <= high; }
+    function valid(d) {
+      let g = d.g;
+      return d.keys().hasOnly(['a', 'b', 'n', 'stars', 'g']) && d.keys().hasAll(['a', 'b', 'n', 'stars', 'g'])
+        && within(d.a, 0, 19) && within(d.b, 0, 19) && within(d.n, 10, 99)
+        && g is map && g.keys().hasOnly(['boot', 'sprout', 'front', 'clob', 'team', 'cheese', 'derby'])
+        && within(g.get('boot', 0), 0, 30) && within(g.get('sprout', 0), 0, 30) && within(g.get('front', 0), 0, 30)
+        && within(g.get('clob', 0), 0, 30) && within(g.get('team', 0), 0, 30) && within(g.get('cheese', 0), 0, 30) && within(g.get('derby', 0), 0, 30)
+        && d.stars == g.get('boot', 0) + g.get('sprout', 0) + g.get('front', 0) + g.get('clob', 0) + g.get('team', 0) + g.get('cheese', 0) + g.get('derby', 0);
+    }
+    match /players/{uid} {
+      allow get: if true;
+      allow list: if request.query.limit <= 25;
+      allow create, update: if request.auth != null && request.auth.uid == uid && valid(request.resource.data);
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
