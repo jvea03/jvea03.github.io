@@ -113,25 +113,34 @@
   }
 
   // ---------- page ----------
-  let tag = 'All';
+  const star = () => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#star'); s.setAttribute('aria-hidden', 'true'); s.append(u); return s; };
+  const pic = (src, alt = '') => { const i = el('img'); i.src = `art/${src}.webp`; i.alt = alt; return i; };
   function draw() {
     $('mine').textContent = `${total} / ${GAMES.length * MAX}`;
+    $('pill').textContent = total;
+    $('pillname').textContent = player ? nameOf(player) : total === 1 ? 'star' : 'stars';
     $('who').textContent = player ? nameOf(player) : 'Your stars';
-    $('join').textContent = player ? 'Change name' : 'Join the leaderboard';
+    $('join').textContent = player ? 'Change name' : 'Join';
     $('join').hidden = !online; $('leave').hidden = !player || !online;
-    $('grid').replaceChildren(...GAMES.filter(g => tag === 'All' || g.tag === tag).map(g => {
-      const a = el('a', 'card'), img = el('img'), info = el('div', 'info'), meter = el('div', 'meter'), bar = el('i');
-      a.href = g.url; img.src = '../img/' + g.art; img.alt = ''; img.width = 960; img.height = 540;
-      bar.style.width = best[g.id] / MAX * 100 + '%'; meter.append(bar);
-      info.append(el('h2', '', g.name), el('p', '', g.about), el('p', 'small', g.how), el('p', 'got', `${best[g.id]} / ${MAX} stars`), meter, el('p', 'small', g.earn), el('span', 'play', 'Play'));
-      a.append(img, info);
+    const tiles = GAMES.map(g => {
+      const a = el('a', 'tile ' + (g.size || '')), got = el('span', 'got');
+      a.href = g.url;
+      got.append(star(), `${best[g.id]}/${MAX}`);
+      a.append(pic(g.art), el('h2', '', g.name), got);
       return a;
+    });
+    const dice = el('button', 'tile dice');
+    dice.type = 'button';
+    dice.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-10 50 50)"><rect x="14" y="14" width="72" height="72" rx="16" fill="#fff" stroke="#14233f" stroke-width="6"/><path d="M20 72q30 12 60-4v6q0 9-9 9H29q-9 0-9-9z" fill="#dfe6f3"/><g fill="#e23744"><circle cx="34" cy="34" r="7"/><circle cx="66" cy="34" r="7"/><circle cx="50" cy="50" r="7"/><circle cx="34" cy="66" r="7"/><circle cx="66" cy="66" r="7"/></g></g></svg><h2>Surprise me</h2>';
+    dice.onclick = () => { location.href = GAMES[pick(GAMES.length)].url; };
+    $('grid').replaceChildren(...tiles, dice);
+    $('earn').replaceChildren(...GAMES.map(g => {
+      const li = el('li'), a = el('a'), meter = el('div', 'meter'), bar = el('i');
+      a.href = g.url; bar.style.width = best[g.id] / MAX * 100 + '%'; meter.append(bar);
+      a.append(pic(g.art), el('h3', '', g.name), meter, el('p', '', g.earn), el('p', '', g.how));
+      li.append(a);
+      return li;
     }));
-  }
-  for (const t of ['All', ...new Set(GAMES.map(g => g.tag))]) {
-    const b = el('button', '', t); b.type = 'button'; b.setAttribute('aria-pressed', t === tag);
-    b.onclick = () => { tag = t; for (const x of $('tags').children) x.setAttribute('aria-pressed', x === b); draw(); };
-    $('tags').append(b);
   }
   $('which').append(new Option('All games', 'all'), ...GAMES.map(g => new Option(g.name, g.id)));
   $('which').onchange = e => { boardId = e.target.value; $('rows').replaceChildren(); board(); };

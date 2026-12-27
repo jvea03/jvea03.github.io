@@ -109,7 +109,7 @@
   @media (max-width: 640px) { .game { flex-basis: 100%; } }
   .game:hover { transform: translateY(-4px); }
   .game:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
-  .game img { display: block; width: 100%; height: auto; }
+  .game img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
   .game { display: flex; flex-direction: column; }
   .game .info { display: flex; flex-direction: column; flex: 1; padding: 16px 18px 20px; }
   .game strong { display: block; font-size: 21px; font-weight: 900; line-height: 1.2; }
@@ -178,10 +178,11 @@
   <section class="browser" id="browser-games" aria-labelledby="browser-title">
     <div class="wrap">
       <h2 id="browser-title">Browser games</h2>
-      <p class="pitch">Nothing to install. Tap a game and play it right here on your tablet or computer. <a href="/games/">Earn stars in the arcade</a></p>
+      <p class="pitch">Nothing to install. Tap a game and play it right here on your tablet or computer. </p>
+      <p style="margin:0 0 24px"><a class="tagline" style="text-decoration:none" href="/games/">Earn stars in the arcade</a></p>
       <div class="games">
         <a class="game" href="/team-olivers-classroom-adventure/">
-          <img src="img/classroom.jpg" alt="Coach Tally waiting beside a gold star in a school hallway" width="960" height="540" loading="lazy">
+          <img src="games/art/team.webp" alt="" width="1200" height="900" loading="lazy">
           <span class="info">
             <strong>Team Oliver's Classroom Adventure</strong>
             <span class="about">Grab the gold stars, ace the pop quizzes and get out before Coach Tally catches you. Ten spooky-funny levels with math, spelling, geography and science.</span>
@@ -189,7 +190,7 @@
           </span>
         </a>
         <a class="game" href="/clobberball/">
-          <img src="img/clobberball.jpg" alt="The Clobberball title screen with five pixel players on the pitch" width="960" height="540" loading="lazy">
+          <img src="games/art/clob.webp" alt="" width="1200" height="900" loading="lazy">
           <span class="info">
             <strong>Clobberball</strong>
             <span class="about">A 5-a-side arcade soccer brawler with no whistles and no mercy. Play the computer, take on a friend, or fight for the Clobber Cup.</span>
@@ -197,7 +198,7 @@
           </span>
         </a>
         <a class="game" href="/frontline-command/">
-          <img src="img/frontline.jpg" alt="A papercraft parade of cavemen, a dinosaur, soldiers and knights above the Frontline Command title" width="960" height="540" loading="lazy">
+          <img src="games/art/front.webp" alt="" width="1200" height="900" loading="lazy">
           <span class="info">
             <strong>Frontline Command</strong>
             <span class="about">A wacky papercraft battler. Drop cards onto the field, knock down two enemy bunkers and flatten the HQ across a 32-mission campaign.</span>
@@ -205,7 +206,7 @@
           </span>
         </a>
         <a class="game" href="/sprout-and-jared-ultra/">
-          <img src="img/sprout.jpg" alt="Sprout, Jared and four critter friends on a green hill under the game title" width="960" height="540" loading="lazy">
+          <img src="games/art/sprout.webp" alt="" width="1200" height="900" loading="lazy">
           <span class="info">
             <strong>Sprout and Jared Ultra</strong>
             <span class="about">Cross six lands with Jared, the best friend who never leaves your side. Copy critters' powers, build a squad and beat a boss in every land.</span>
@@ -213,7 +214,7 @@
           </span>
         </a>
         <a class="game" href="/boot-brawl/">
-          <img src="img/bootbrawl.jpg" alt="A rocket exploding mid-match in front of a player in a toadstool hat, under the Boot Brawl title" width="960" height="540" loading="lazy">
+          <img src="games/art/boot.webp" alt="" width="1200" height="900" loading="lazy">
           <span class="info">
             <strong>Boot Brawl</strong>
             <span class="about">3D party soccer with rockets, slide tackles and no referee. Play 3v3, 4v4 or 5v5 against the computer. Works with touch, a keyboard and mouse, or a controller.</span>
@@ -221,10 +222,18 @@
           </span>
         </a>
         <a class="game" href="/cheese-moon-rocket/">
-          <img src="img/cheese.jpg" alt="Four cartoon mice under three planets marked K, 1st and 2nd" width="960" height="540" loading="lazy">
+          <img src="games/art/cheese.webp" alt="" width="1200" height="900" loading="lazy">
           <span class="info">
             <strong>Cheese Moon Rocket</strong>
             <span class="about">Help a crew of mice build a rocket to the cheese moon. Counting, letters, shapes and math for kindergarten to second grade, with every question read out loud.</span>
+            <span class="play">Play now</span>
+          </span>
+        </a>
+        <a class="game" href="/wacky-derby/">
+          <img src="games/art/derby.webp" alt="" width="1200" height="900" loading="lazy">
+          <span class="info">
+            <strong>Wacky Derby</strong>
+            <span class="about">Back a silly racer with pretend coins. Couches, ducks and rocket snails run a new race every 45 seconds.</span>
             <span class="play">Play now</span>
           </span>
         </a>

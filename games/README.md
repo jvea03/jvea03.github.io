@@ -12,7 +12,7 @@ Each game gives up to 30 stars. The arcade reads the games' saves, adds the star
 ## Add a game
 
 1. Host it on jvea03.github.io, so the arcade can read its save.
-2. Put a 960x540 picture in `img/` and add an entry to `games.js` with a short `id` and a `stars()` that returns 0 to 30.
+2. Put a 4:3 picture (1200x900, `.webp`, one big character, no text) in `games/art/`, name it in `art`, and add an entry to `games.js` with a short `id` and a `stars()` that returns 0 to 30.
 3. Add the `id` in three places in `firestore.rules` and publish the rules before the page.
 
 ## Limits

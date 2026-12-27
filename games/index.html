@@ -5,118 +5,66 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Little Guy Arcade</title>
 <meta name="description" content="Free browser games with nothing to install. Earn stars in every game and climb the global leaderboards.">
-<meta name="theme-color" content="#ffc72e">
+<meta name="theme-color" content="#6fc3fb">
 <link rel="canonical" href="https://jvea03.github.io/games/">
 <meta property="og:title" content="Little Guy Arcade">
 <meta property="og:description" content="Free browser games. Earn stars in every game and climb the global leaderboards.">
-<meta property="og:image" content="https://jvea03.github.io/img/bootbrawl.jpg">
+<meta property="og:image" content="https://jvea03.github.io/games/art/share.jpg">
 <meta property="og:url" content="https://jvea03.github.io/games/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../img/studio.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Titan+One&display=swap">
-<style>
-  :root { color-scheme: light; --gold: #ffc72e; --ink: #14233f; --cream: #fff8e4; --red: #d02b36; --blue: #1f61ad; }
-  * { box-sizing: border-box; min-width: 0; }
-  [hidden] { display: none !important; }
-  body { margin: 0; background: var(--gold); color: var(--ink); font: 600 16px/1.45 Nunito, system-ui, "Segoe UI", sans-serif; overflow-x: clip; }
-  h1, h2 { margin: 0; font-family: "Titan One", "Arial Rounded MT Bold", system-ui, sans-serif; font-weight: 400; line-height: 1.1; text-wrap: balance; }
-  p { margin: 0; }
-  a { color: inherit; }
-  :focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
-  button, select { font: inherit; font-weight: 800; color: var(--ink); min-height: 44px; border: 3px solid var(--ink); border-radius: 12px; background: var(--cream); padding: 6px 16px; cursor: pointer; }
-  button:hover { background: #fff; }
-  button:disabled { opacity: .5; }
-  .solid { background: var(--red); color: #fff; }
-  .solid:hover { background: var(--ink); }
-  .plain { border: 0; background: none; text-decoration: underline; padding: 6px 8px; }
-  .band { padding-left: max(16px, calc((100vw - 1280px) / 2)); padding-right: max(16px, calc((100vw - 1280px) / 2)); }
-
-  .top { display: flex; align-items: center; gap: 18px; padding-top: 16px; padding-bottom: 16px; }
-  .top img { width: 88px; height: auto; flex: none; }
-  .top h1 { font-size: clamp(28px, 4.4vw, 48px); }
-
-  .jump { display: none; margin-left: auto; font-weight: 800; padding: 12px 0; }
-
-  .floor { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 26px; align-items: start; padding-bottom: 56px; }
-  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-  .tags [aria-pressed=true] { background: var(--ink); color: #fff; }
-  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-  .card { display: flex; flex-direction: column; text-decoration: none; background: var(--cream); border: 3px solid var(--ink); border-radius: 18px; overflow: hidden; }
-  .card img { display: block; width: 100%; height: auto; border-bottom: 3px solid var(--ink); }
-  .card:hover { background: #fff; }
-  .info { display: flex; flex-direction: column; flex: 1; gap: 6px; padding: 14px 16px 16px; }
-  .card h2 { font-size: 21px; }
-  .small { font-size: 14px; color: #46536c; }
-  .got { font-weight: 800; margin-top: auto; padding-top: 6px; }
-  .meter { height: 12px; border-radius: 6px; background: #d9d3bd; overflow: hidden; }
-  .meter i { display: block; height: 100%; background: var(--red); }
-  .play { margin-top: 6px; padding: 9px; text-align: center; border-radius: 12px; background: var(--ink); color: #fff; font-weight: 800; }
-  .card:hover .play { background: var(--red); }
-
-  .side { background: var(--ink); color: #fff; border-radius: 18px; padding: 20px; position: sticky; top: 16px; }
-  .side h2 { font-size: 25px; margin: 22px 0 10px; }
-  .side select { width: 100%; }
-  .side .plain { color: #fff; }
-  .side .plain:hover { background: none; color: var(--gold); }
-  .total { font: 400 42px/1.1 "Titan One", system-ui, sans-serif; color: var(--gold); margin-bottom: 10px; }
-  .side ol { list-style: none; margin: 12px 0 0; padding: 0; max-height: 460px; overflow-y: auto; }
-  .side li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 8px; padding: 8px 10px; border-radius: 8px; }
-  .side li:nth-child(odd) { background: #22345a; }
-  .side li.me { background: var(--gold); color: var(--ink); }
-  #note { margin-top: 10px; }
-
-  dialog { border: 4px solid var(--ink); border-radius: 20px; background: var(--cream); color: var(--ink); padding: 24px; width: min(420px, calc(100vw - 32px)); }
-  dialog::backdrop { background: #14233fb0; }
-  dialog h2 { font-size: 26px; }
-  #draft { font: 400 28px/1.15 "Titan One", system-ui, sans-serif; color: var(--red); margin: 18px 0; }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-  #oops:not(:empty) { margin-top: 12px; color: var(--red); }
-  #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); background: var(--red); color: #fff; font-weight: 800; padding: 14px 22px; border-radius: 14px; z-index: 5; }
-
-  footer { background: var(--cream); padding-top: 20px; padding-bottom: 24px; }
-  footer p { max-width: 72ch; }
-  footer a { display: inline-block; padding: 8px 0; font-weight: 800; }
-
-  @media (max-width: 1120px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 860px) { .floor { grid-template-columns: minmax(0, 1fr); } .side { position: static; } .jump { display: block; } }
-  @media (max-width: 520px) { .grid { grid-template-columns: minmax(0, 1fr); } .top img { width: 68px; } .top { flex-wrap: wrap; } .top > div { flex: 1; } .jump { flex-basis: 100%; padding: 4px 0; } }
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&family=Titan+One&display=swap">
+<link rel="stylesheet" href="arcade.css">
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="star" viewBox="0 0 24 24"><path d="M12 1.8l3 6.5 7 .9-5.200 4.900 1.400 7L12 17.600 5.800 21.100l1.400-7L2 9.200l7-.9z" fill="#ffc72e" stroke="#14233f" stroke-width="2" stroke-linejoin="round"/></symbol></svg>
+
   <header class="band top">
-    <img src="../img/studio.png" alt="The Little Guy Games" width="160" height="168">
+    <img src="art/logo.webp" alt="The Little Guy Games" width="300" height="383">
     <div>
       <h1>Little Guy Arcade</h1>
-      <p>Free browser games. Earn stars in every one and climb the leaderboards.</p>
+      <p>Free games, right in your browser</p>
     </div>
-    <a class="jump" href="#board">Leaderboard</a>
+    <a class="pill" href="#board" aria-label="Your stars and the leaderboard"><svg><use href="#star"/></svg><b id="pill">0</b><span id="pillname">stars</span></a>
   </header>
 
-  <div class="band floor">
-    <main>
-      <div class="tags" id="tags" role="group" aria-label="Kind of game"></div>
-      <div class="grid" id="grid"></div>
-      <noscript>The arcade needs JavaScript to show the games.</noscript>
-    </main>
-    <aside class="side" id="board">
-      <p id="who">Your stars</p>
-      <p class="total" id="mine">0</p>
-      <button id="join" class="solid" type="button" hidden>Join the leaderboard</button>
-      <button id="leave" class="plain" type="button" hidden>Leave</button>
-      <h2>Global leaderboard</h2>
-      <select id="which" aria-label="Choose a leaderboard"></select>
-      <ol id="rows"></ol>
-      <p id="note" role="status"></p>
-    </aside>
-  </div>
+  <main class="band">
+    <div class="grid" id="grid"></div>
+    <noscript>The arcade needs JavaScript to show the games.</noscript>
+  </main>
 
-  <footer class="band">
-    <p>Stars are saved in this browser. If you join the leaderboard, we store the name you picked, your stars and a random player number. We never ask for your real name or email.</p>
-    <a href="mailto:jvea03@gmail.com">Contact</a>
-    <p>© 2026 The Little Guy Games</p>
-  </footer>
+  <div class="crowd" role="img" aria-label="Characters from every game standing in a line"></div>
+
+  <section class="ground">
+    <div class="band floor">
+      <div>
+        <h2>Earn stars</h2>
+        <ul id="earn"></ul>
+      </div>
+      <aside id="board">
+        <h2>Leaderboard</h2>
+        <div class="me-card">
+          <div>
+            <p id="who">Your stars</p>
+            <p class="total"><svg><use href="#star"/></svg><span id="mine">0</span></p>
+          </div>
+          <div>
+            <button id="join" class="solid" type="button" hidden>Join</button>
+            <button id="leave" class="plain" type="button" hidden>Leave</button>
+          </div>
+        </div>
+        <select id="which" aria-label="Choose a leaderboard"></select>
+        <ol id="rows"></ol>
+        <p id="note" role="status"></p>
+      </aside>
+    </div>
+    <footer class="band">
+      <p>Stars are saved in this browser. If you join the leaderboard, we store the name you picked, your stars and a random player number. We never ask for your real name or email.</p>
+      <p>© 2026 The Little Guy Games <a href="mailto:jvea03@gmail.com">Contact</a></p>
+    </footer>
+  </section>
 
   <dialog id="pick" aria-labelledby="pick-title">
     <h2 id="pick-title">Pick your player name</h2>
