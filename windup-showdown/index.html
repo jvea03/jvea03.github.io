@@ -12,14 +12,14 @@
 :root{--ink:#2b1d2e;--cream:#fff1d0;--red:#e4442f;--teal:#147a7e;--gold:#f5b526;--paper:#fffaf0}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
-html,body{height:100%;overflow:hidden;background:var(--teal);color:var(--ink);font:500 16px/1.4 Rubik,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;background:var(--teal);color:var(--ink);font:500 16px/1.4 Rubik,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 h1,h2,.big{font-family:Bungee,Rubik,sans-serif;font-weight:400;line-height:1}
 
 /* menu */
-#menu{position:fixed;inset:0 auto 0 0;width:min(590px,100%);overflow:auto;padding:22px max(24px,env(safe-area-inset-right)) 110px max(24px,env(safe-area-inset-left));background:var(--cream);border-right:6px solid var(--ink)}
+#menu{position:fixed;inset:0 auto 0 0;width:min(590px,100%);overflow:auto;padding:22px max(24px,env(safe-area-inset-right)) 110px max(24px,env(safe-area-inset-left));background:var(--cream);border-right:6px solid var(--ink);overscroll-behavior:contain}
 #menu h1{font-size:clamp(34px,6vw,50px);color:var(--red)}
 #menu h1 span{display:block;color:var(--teal)}
 #menu>p{margin:10px 0 0;max-width:46ch}
@@ -91,9 +91,40 @@ h1,h2,.big{font-family:Bungee,Rubik,sans-serif;font-weight:400;line-height:1}
 #touch #tPause{left:max(14px,env(safe-area-inset-left));top:14px;width:52px;height:52px}
 #stick{position:absolute;width:120px;height:120px;margin:-60px;border-radius:50%;border:3px solid rgba(255,255,255,.7);background:rgba(43,29,46,.35)}
 #stick i{position:absolute;left:33px;top:33px;width:48px;height:48px;border-radius:50%;background:#fff}
-body.touch #slots,body.touch .keys,body.touch #keysHead{display:none}
 body.touch #life{bottom:auto;top:max(14px,env(safe-area-inset-top));left:80px;width:120px}
 body.touch #life .big{font-size:24px}
+
+/* touch: every button is sized from the shorter side of the screen */
+body.touch{--u:clamp(54px,14.5vmin,86px);--b:max(12px,env(safe-area-inset-bottom));--r:max(12px,env(safe-area-inset-right))}
+body.touch #touch button{width:var(--u);height:var(--u);font-size:clamp(12px,calc(var(--u)*.21),17px)}
+body.touch #touch #tFire{width:calc(var(--u)*1.5);height:calc(var(--u)*1.5);right:var(--r);bottom:calc(var(--b) + var(--u)*.75)}
+body.touch #tJump{right:calc(var(--r) + var(--u)*1.7);bottom:calc(var(--b) + var(--u)*.35)}
+body.touch #tSkid{right:calc(var(--r) + var(--u)*1.7);bottom:calc(var(--b) + var(--u)*1.45)}
+body.touch #tSwap{right:calc(var(--r) + var(--u)*2.8);bottom:calc(var(--b) + var(--u)*.35)}
+body.touch #tLoad{right:calc(var(--r) + var(--u)*2.8);bottom:calc(var(--b) + var(--u)*1.45)}
+body.touch #tAim{right:calc(var(--r) + var(--u)*.2);bottom:calc(var(--b) + var(--u)*2.4)}
+body.touch #tGad{right:calc(var(--r) + var(--u)*1.35);bottom:calc(var(--b) + var(--u)*2.55)}
+body.touch #touch #tPause{width:52px;height:52px;font-size:13px;top:max(12px,env(safe-area-inset-top))}
+@media(min-height:700px) and (min-width:700px){body.touch{--b:9vh}}
+body.touch #score{padding:7px 11px;gap:9px}
+body.touch .pips{gap:3px}body.touch .pips i{width:10px;height:10px}
+body.touch #arms{bottom:auto;top:max(12px,env(safe-area-inset-top))}
+body.touch #ammo{font-size:22px}
+body.touch #slots{display:flex;margin-top:4px}body.touch #slots div:not(.on){display:none}body.touch #slots div{padding:4px 8px;font-size:12px}
+body.touch #feed{top:calc(max(12px,env(safe-area-inset-top)) + 84px)}
+body.touch .keys,body.touch #keysHead{display:none}
+body:not(.touch) .fingers{display:none!important}
+@media(orientation:portrait){
+  body.touch #banner{top:29%}
+  body.touch #life{left:max(14px,env(safe-area-inset-left));top:calc(max(12px,env(safe-area-inset-top)) + 62px)}
+  body.touch #arms{top:calc(max(12px,env(safe-area-inset-top)) + 62px)}
+  body.touch #feed{top:calc(max(12px,env(safe-area-inset-top)) + 146px)}
+}
+@media(orientation:portrait) and (max-width:900px){#menu,#go{width:100%;border-right:0}}
+
+@media(max-width:600px){body.touch #touch #tPause{width:46px;height:46px;font-size:12px}body.touch .pips i{width:8px;height:8px}body.touch #score{padding:6px 8px;gap:6px}}
+@media(max-width:600px) and (orientation:landscape){body.touch #life{left:66px;width:90px}}
+@media(max-height:480px){body.touch #banner .big{font-size:clamp(24px,5vw,44px)}body.touch #banner p{font-size:15px;margin-top:4px}body.touch #banner{right:34%;left:34%}}
 
 /* dialogs */
 .sheet{position:fixed;inset:0;display:grid;place-items:safe center center;background:rgba(43,29,46,.62);overflow:auto;padding:16px}
@@ -106,7 +137,7 @@ body.touch #life .big{font-size:24px}
 .plain{flex:1;padding:12px;border-radius:12px;border:3px solid var(--ink);font-weight:700;background:var(--paper)}
 #stars{font-weight:700;color:var(--teal)}
 @media(max-width:560px){.kit{grid-template-columns:1fr}.kit>b{padding:0}.keys{columns:1}.opt{padding:9px}}
-@media(max-height:480px){#banner{top:25%}#touch #tFire{bottom:84px}#tJump{bottom:70px}#tSkid{bottom:140px}#tSwap{bottom:70px}#tLoad{bottom:140px}#tAim{bottom:182px}#tGad{bottom:212px}}
+@media(max-height:480px){#banner{top:25%}}
 </style>
 </head>
 <body>
@@ -121,6 +152,9 @@ body.touch #life .big{font-size:24px}
   <h2>Rivals</h2><div class="row" id="oLevel"></div>
   <h2>Your kit</h2><div class="kit" id="oKit"></div><p id="about" role="status"></p>
   <h2>Your toy</h2><div class="row" id="oToy"></div>
+  <h2 class="fingers">Touch controls</h2>
+  <p class="fingers">Drag on the left side to move and on the right side to look. You can keep looking while you hold Fire.</p>
+  <div class="row fingers" id="oAuto" style="margin-top:10px"></div>
   <h2 id="keysHead">Controls</h2>
   <ul class="keys"><li><b>W A S D</b> move</li><li><b>Mouse</b> look</li><li><b>Left click</b> fire</li><li><b>Right click</b> aim</li><li><b>Space</b> jump</li><li><b>Shift</b> skid</li><li><b>1 2 3, wheel</b> swap</li><li><b>Q</b> gadget</li><li><b>R</b> reload</li><li><b>Esc</b> pause</li></ul>
 </main>
@@ -145,11 +179,11 @@ body.touch #life .big{font-size:24px}
 
 <div class="sheet" id="pause" hidden><div>
   <h2>Paused</h2>
+  <button class="cta" id="resume" style="margin-bottom:16px">Resume</button>
   <label>Look speed<input id="sens" type="range" min=".3" max="2.5" step=".1"></label>
   <label>Sound<input id="vol" type="range" min="0" max="1" step=".05"></label>
   <label>Music<input id="mus" type="range" min="0" max="1" step=".05"></label>
   <b>Kit for the next round</b><div class="kit" id="pKit" style="margin:8px 0 14px"></div>
-  <button class="cta" id="resume">Resume</button>
   <div class="row"><button class="plain" id="quit">Leave match</button></div>
 </div></div>
 <div class="sheet" id="over" hidden><div>
@@ -160,7 +194,7 @@ body.touch #life .big{font-size:24px}
 <div class="sheet" id="broken" hidden><div><h2>Can't start</h2><p>This game needs 3D graphics (WebGL) and an internet connection. Check both, then reload the page.</p><button class="cta" onclick="location.reload()">Reload</button></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="toys.js?v=2"></script>
-<script src="game.js?v=2"></script>
+<script src="toys.js?v=3"></script>
+<script src="game.js?v=3"></script>
 </body>
 </html>

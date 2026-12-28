@@ -30,7 +30,7 @@ const TOY_NAME = { Bolt: 'Bolt', Teacup: 'Teacup', Tick: 'Sir Tick', Whirly: 'Wh
 // ---------- save: the arcade reads `w` ----------
 const KEY = 'windup-showdown-1';
 let save = {}; try { save = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
-save = { w: {}, kit: ['cork', 'pea', 'ruler', 'jack'], toy: 'Bolt', arena: 0, size: 0, level: 0, sens: 1, vol: .7, mus: .35, ...save };
+save = { w: {}, kit: ['cork', 'pea', 'ruler', 'jack'], toy: 'Bolt', arena: 0, size: 0, level: 0, sens: 1, vol: .7, mus: .35, auto: true, ...save };
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} };
 
 // ---------- sound: all made here, nothing loaded ----------
@@ -40,7 +40,7 @@ function wake() {
     ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); music = ac.createGain(); out.connect(ac.destination); music.connect(ac.destination);
     hiss = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = random() * 2 - 1; volume();
   } catch { return; }
-  if (ac.state === 'suspended') ac.resume();
+  if (ac.state !== 'running') ac.resume();
 }
 const volume = () => { if (ac) { out.gain.value = save.vol * .5; music.gain.value = save.mus * .22; } };
 function tone(a, b, len, type = 'sine', v = .4, wait = 0, to = dest || out) { if (!ac) return; const t = ac.currentTime + wait, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(max(20, b), t + len); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g); g.connect(to); o.start(t); o.stop(t + len); }
@@ -77,7 +77,7 @@ const spot1 = new T.PointLight(0xffd28a, 0, 7, 2); scene.add(spot1); let glint =
 sun.position.set(13, 28, 15); sun.castShadow = true; sun.shadow.mapSize.setScalar(matchMedia('(pointer: coarse)').matches ? 1024 : 2048); sun.shadow.radius = 2.5; Object.assign(sun.shadow.camera, { left: -23, right: 23, top: 21, bottom: -21, near: 1, far: 70 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
 const touch = matchMedia('(pointer: coarse)').matches; let ratio = min(devicePixelRatio, touch ? 1.4 : 1.75);
 function fit() { gl.setPixelRatio(ratio); gl.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; aside(); }
-function aside() { const wide = state === 'menu' && innerWidth > 900; if (wide) camera.setViewOffset(innerWidth, innerHeight, -295, 0, innerWidth, innerHeight); else camera.clearViewOffset(); camera.updateProjectionMatrix(); }
+function aside() { const wide = state === 'menu' && innerWidth > 700 && innerWidth > innerHeight; if (wide) camera.setViewOffset(innerWidth, innerHeight, -min(590, innerWidth) / 2, 0, innerWidth, innerHeight); else camera.clearViewOffset(); camera.updateProjectionMatrix(); }
 let state = 'menu', A, solids = [], arenaAt = -1, map, cols, rows;
 function build(i) {
   if (arenaAt === i) return; if (A) { scene.remove(A.group); A.group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
@@ -330,6 +330,8 @@ function hud(dt) {
   $('mark').style.transform = `scale(${(markX ? 1.5 : 1) + mark * .35})`;
   for (let i = nums.length; i--;) { const o = nums[i]; o.t -= dt; o.p.y += dt * 1.1; if (o.t <= 0) { o.e.remove(); nums.splice(i, 1); continue; } const q = o.p.clone().project(camera); o.e.style.opacity = min(1, o.t * 3); o.e.style.transform = `translate(${(q.x + 1) / 2 * innerWidth}px,${(1 - q.y) / 2 * innerHeight}px) translate(-50%,-50%)`; o.e.hidden = q.z > 1; }
 }
+// Upright screens are narrow, so they see further up and down to keep enough of the sides in view.
+const widen = f => { const k = clamp(1.25 / camera.aspect, 1, 1.55); return k === 1 ? f : 2 * Math.atan(Math.tan(f * PI / 360) * k) * 180 / PI; };
 function look(dt, t) {
   let fov = 76;
   if (state === 'over') return;
@@ -340,7 +342,7 @@ function look(dt, t) {
     const g = view.gun, z = me.zoomed ? 1 : 0; view.z = (view.z || 0) + (z - (view.z || 0)) * min(1, dt * 14); g.visible = !(me.zoomed && w.scope); view.arms.forEach((b, i) => { b.visible = i === me.slot; }); const sw = me.swing ? sin(me.swing * PI) : 0, dip = me.load ? sin(clamp(me.load / w.rl) * PI) : 0, sp = min(1, hypot(me.v.x, me.v.z) / 6) * (me.ground ? 1 : 0);
     g.position.set(.19 * (1 - view.z) + swayX * (1 - view.z * .8) + sin(me.walk) * .008 * sp - sw * .12, -.17 + view.z * .055 + swayY + clamp(-me.v.y * .004, -.03, .03) + abs(cos(me.walk)) * .008 * sp - dip * .12 - max(0, -me.kick) * .2, -.36 + max(0, me.kick) * .05 - sw * .12); g.rotation.set(max(0, me.kick) * .1 - dip * .7 - sw * 1.1, .04 * (1 - view.z), sw * .5 + dip * .3);
   }
-  camera.fov += (fov - camera.fov) * min(1, dt * 19); camera.updateProjectionMatrix();
+  camera.fov += (widen(fov) - camera.fov) * min(1, dt * 19); camera.updateProjectionMatrix();
 }
 
 // ---------- the loop ----------
@@ -374,15 +376,22 @@ function world(dt) {
 // ---------- keyboard and mouse ----------
 const down = {}, stickV = { x: 0, y: 0 }; let locked = false, firing = false, was = 'play';
 const live = () => state === 'play' || state === 'count' || state === 'end';
-function keysToWant() { if (!me) return; if (firing && document.body.classList.contains('touch') && me.hp > 0) { const c = close(.14); if (c) { me.yaw += clamp(c.y, -.012, .012); me.pitch += clamp(c.p, -.008, .008); } } const f = (down.KeyW || down.ArrowUp ? 1 : 0) - (down.KeyS || down.ArrowDown ? 1 : 0) - stickV.y, s = (down.KeyD || down.ArrowRight ? 1 : 0) - (down.KeyA || down.ArrowLeft ? 1 : 0) + stickV.x, w = me.want; w.x = -sin(me.yaw) * f + cos(me.yaw) * s; w.z = -cos(me.yaw) * f - sin(me.yaw) * s; w.jump = !!down.Space; w.fire = firing; }
-function lock() { if (document.body.classList.contains('touch')) return; try { const p = $('view').requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch {} }
+function keysToWant() { if (!me) return; if (firing && document.body.classList.contains('touch') && me.hp > 0) { const c = close(.14); if (c) { me.yaw += clamp(c.y, -.012, .012); me.pitch += clamp(c.p, -.008, .008); } } const f = (down.KeyW || down.ArrowUp ? 1 : 0) - (down.KeyS || down.ArrowDown ? 1 : 0) - stickV.y, s = (down.KeyD || down.ArrowRight ? 1 : 0) - (down.KeyA || down.ArrowLeft ? 1 : 0) + stickV.x, w = me.want; w.x = -sin(me.yaw) * f + cos(me.yaw) * s; w.z = -cos(me.yaw) * f - sin(me.yaw) * s; w.jump = !!down.Space; w.fire = firing || selfFire(); }
+function lock() {
+  if (document.body.classList.contains('touch')) {   // fill the screen where the browser allows it, and turn phones sideways
+    const d = document.documentElement; if (!touch || document.fullscreenElement || !d.requestFullscreen) return;
+    try { const p = d.requestFullscreen({ navigationUI: 'hide' }); if (p) p.then(() => screen.orientation && screen.orientation.lock && min(screen.width, screen.height) < 600 ? screen.orientation.lock('landscape') : 0).catch(() => {}); } catch {}
+    return;
+  } try { const p = $('view').requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch {} }
 const free = () => { firing = false; for (const k in down) down[k] = false; if (document.pointerLockElement) document.exitPointerLock(); };
 function halt() { if (!live()) return; was = state; state = 'pause'; free(); $('pause').hidden = false; kit($('pKit')); $('resume').focus(); }
 function resume() { $('pause').hidden = true; keep(); state = was; lock(); }
 document.addEventListener('pointerlockchange', () => { const on = document.pointerLockElement === $('view'); if (locked && !on) halt(); locked = on; });
-function glance(x, y) { if (!live() || me.hp <= 0) return; let s = .0022 * save.sens * camera.fov / 76; if (document.body.classList.contains('touch') && close(.1)) s *= .55; me.yaw -= x * s; me.pitch = clamp(me.pitch - y * s, -1.5, 1.5); if (y > 0) me.rec = max(0, me.rec - y * s); swayX = clamp(swayX - x * .00022, -.035, .035); swayY = clamp(swayY + y * .00022, -.03, .03); }
+function glance(x, y) { if (!live() || me.hp <= 0) return; let s = .0022 * save.sens * camera.fov / widen(76); if (document.body.classList.contains('touch') && close(.1)) s *= .55; me.yaw -= x * s; me.pitch = clamp(me.pitch - y * s, -1.5, 1.5); if (y > 0) me.rec = max(0, me.rec - y * s); swayX = clamp(swayX - x * .00022, -.035, .035); swayY = clamp(swayY + y * .00022, -.03, .03); }
+// Touch only: fire without the button while the view is right on a rival in range.
+function selfFire() { const g = gun(me); if (!save.auto || state !== 'play' || me.hp <= 0 || !document.body.classList.contains('touch') || g.scope && !me.zoomed) return false; const c = close(g.reach ? .5 : .055); return !!c && c.l < (g.reach || (g.fall ? 13 : 26)); }
 // Touch only: the rival nearest the middle of the view, within `r` radians. Looking slows over them and firing leans towards them.
-function close(r) { let best = null; for (const b of all) if (b.team && b.hp > 0) { const q = eye(b).sub(eye(me)); q.y -= .5; const l = q.length(), y = turn(Math.atan2(-q.x, -q.z) - me.yaw), p = Math.asin(q.y / l) - me.pitch, d = hypot(y, p); if (d < r && l < 26 && sees(me, b)) { r = d; best = { y, p }; } } return best; }
+function close(r) { let best = null; for (const b of all) if (b.team && b.hp > 0) { const q = eye(b).sub(eye(me)); q.y -= .5; const l = q.length(), y = turn(Math.atan2(-q.x, -q.z) - me.yaw), p = Math.asin(q.y / l) - me.pitch, d = hypot(y, p); if (d < r && l < 26 && sees(me, b)) { r = d; best = { y, p, l }; } } return best; }
 addEventListener('mousemove', e => { if (!document.body.classList.contains('touch')) glance(e.movementX, e.movementY); });
 $('view').addEventListener('mousedown', e => { if (!live() || document.body.classList.contains('touch')) return; if (!locked) lock(); if (e.button === 0) { firing = true; me.tap = .2; } if (e.button === 2) me.zoomed = !!gun(me).zoom; });
 addEventListener('mouseup', e => { if (e.button === 0) { firing = false; } if (e.button === 2 && me) me.zoomed = false; });
@@ -397,14 +406,16 @@ addEventListener('keyup', e => { down[e.code] = false; });
 addEventListener('blur', () => { if (live()) halt(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) halt(); });
 
 // ---------- touch ----------
-if (touch) document.body.classList.add('touch');
+function fingers() { if (document.body.classList.contains('touch')) return; document.body.classList.add('touch'); if (live()) $('touch').hidden = false; }
+if (touch) fingers(); addEventListener('pointerdown', e => { if (e.pointerType === 'touch') fingers(); }, true);   // laptops with a touch screen switch over on the first touch
+for (const n of ['gesturestart', 'dblclick', 'selectstart']) document.addEventListener(n, e => e.preventDefault());
 {
-  let sid = null, lid = null, sx = 0, sy = 0, lx = 0, ly = 0; const st = $('stick'), v = $('view');
-  v.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || !live()) return; if (e.clientX < innerWidth * .42 && sid === null) { sid = e.pointerId; sx = e.clientX; sy = e.clientY; st.hidden = false; st.style.left = sx + 'px'; st.style.top = sy + 'px'; } else if (lid === null) { lid = e.pointerId; lx = e.clientX; ly = e.clientY; } v.setPointerCapture(e.pointerId); });
+  let sid = null, lid = null, sx = 0, sy = 0, lx = 0, ly = 0; const st = $('stick'), v = $('view'), hold = (b, id) => { try { b.setPointerCapture(id); } catch {} };
+  v.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || !live()) return; if (e.clientX < innerWidth * .42 && sid === null) { sid = e.pointerId; sx = e.clientX; sy = e.clientY; st.hidden = false; st.style.left = sx + 'px'; st.style.top = sy + 'px'; } else if (lid === null) { lid = e.pointerId; lx = e.clientX; ly = e.clientY; } hold(v, e.pointerId); });
   const drag = e => { if (e.pointerId === sid) { const x = e.clientX - sx, y = e.clientY - sy, l = max(1, hypot(x, y) / 52); stickV.x = x / l / 52; stickV.y = y / l / 52; st.firstElementChild.style.transform = `translate(${x / l}px,${y / l}px)`; } else if (e.pointerId === lid) { glance((e.clientX - lx) * 2.4, (e.clientY - ly) * 2.4); lx = e.clientX; ly = e.clientY; } };
   const up = e => { if (e.pointerId === sid) { sid = null; stickV.x = stickV.y = 0; st.hidden = true; st.firstElementChild.style.transform = ''; } if (e.pointerId === lid) lid = null; };
-  v.addEventListener('pointermove', drag); v.addEventListener('pointerup', up); v.addEventListener('pointercancel', up);
-  const press = (id, on, off) => { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add('held'); if (live()) on(); }); for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => { b.classList.remove('held'); if (off) off(); }); };
+  v.addEventListener('pointermove', drag); v.addEventListener('pointerup', up); v.addEventListener('pointercancel', up); v.addEventListener('lostpointercapture', up);
+  const press = (id, on, off) => { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); hold(b, e.pointerId); b.classList.add('held'); if (live()) on(); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, () => { b.classList.remove('held'); if (off) off(); }); };
   press('tFire', () => { firing = true; me.tap = .2; }, () => { firing = false; }); press('tJump', () => { down.Space = true; }, () => { down.Space = false; }); press('tSkid', () => { keysToWant(); skid(me); }); press('tAim', () => { me.zoomed = !me.zoomed && !!gun(me).zoom; }); press('tSwap', () => swap(me, (me.slot + 1) % 3)); press('tLoad', () => reload(me)); press('tGad', () => gadget(me)); press('tPause', halt);
   let fx = 0, fy = 0; $('tFire').addEventListener('pointerdown', e => { fx = e.clientX; fy = e.clientY; }); $('tFire').addEventListener('pointermove', e => { if (firing) { glance((e.clientX - fx) * 2.4, (e.clientY - fy) * 2.4); fx = e.clientX; fy = e.clientY; } });
 }
@@ -420,10 +431,10 @@ function options() {
   pickers($('oArena'), K.ARENAS.map((a, i) => [i, a.name, a.note, `${LEVEL.reduce((s, l, j) => s + (save.w[i + '-' + j] ? l.star : 0), 0)} of 10 stars`]), save.arena, i => { save.arena = i; options(); showDoll(); });
   pickers($('oSize'), SIZE.map((s, i) => [i, s.n, s.d]), save.size, i => { save.size = i; options(); });
   pickers($('oLevel'), LEVEL.map((l, i) => [i, l.n, save.w[save.arena + '-' + i] ? 'Stars earned' : `Win for ${l.star} stars`]), save.level, i => { save.level = i; options(); });
-  pickers($('oToy'), K.NAMES.map(n => [n, TOY_NAME[n]]), save.toy, n => { save.toy = n; options(); showDoll(); }); kit($('oKit')); if (!$('about').textContent) $('about').textContent = W[save.kit[0]].d;
+  pickers($('oToy'), K.NAMES.map(n => [n, TOY_NAME[n]]), save.toy, n => { save.toy = n; options(); showDoll(); }); kit($('oKit')); pickers($('oAuto'), [[true, 'Fires by itself', 'When you aim at a rival'], [false, 'Fire button only', 'You choose every shot']], save.auto, v => { save.auto = v; options(); }); if (!$('about').textContent) $('about').textContent = W[save.kit[0]].d;
 }
 for (const k of ['sens', 'vol', 'mus']) { $(k).value = save[k]; $(k).oninput = e => { save[k] = +e.target.value; volume(); keep(); }; }
 $('play').onclick = $('again').onclick = begin; $('resume').onclick = resume; $('quit').onclick = $('home').onclick = menu; $('arcade').onclick = () => { location.href = '/games/'; };
-addEventListener('resize', fit); menu(); fit(); requestAnimationFrame(tick);
+addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 300)); menu(); fit(); requestAnimationFrame(tick);
 if (location.hostname === 'localhost') window.WS = { get s() { return { state, all, me, wins, clock, A, solids, map, cols, shots, view }; }, save, run, begin, menu, round, camera, scene, gl, route, cell, sees, K, V, set state(x) { state = x; }, draw: () => gl.render(scene, camera) };
 })();
