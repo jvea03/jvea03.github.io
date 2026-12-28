@@ -36,6 +36,11 @@ const fallenSaves = () => new Promise(done => {
   } catch { done([]); }
 });
 const GAMES = [
+  { id: 'holdout', name: 'Holdout Highway', url: '/holdout-highway/', art: 'holdout', unranked: true,
+    added: '2026-12-28', find: 'zombie zombies army squad soldiers shooter gates runner survival war base building upgrade heroes boss last stand 3d',
+    how: 'Phone, tablet, mouse, keyboard or controller',
+    earn: '1 star for each of the 30 stages you clear.',
+    stars() { return Math.min(30, +json('holdout-highway-1').s || 0); } },
   { id: 'fallen', name: 'Legends of the Fallen Kingdom', url: '/legends-of-the-fallen-kingdom/', art: 'fallen', unranked: true,
     added: '2026-12-28', find: 'rpg fantasy pixel adventure quest warrior wizard rogue cleric turn based battle dungeon village party boss',
     how: 'Phone, tablet, keyboard or controller',
