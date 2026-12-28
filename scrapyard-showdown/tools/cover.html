@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<!-- Draws the arcade cover from the game's own models. Run tools/serve.js, open /tools/cover.html,
+     right-click the picture and save it as arcade/games/art/scrapyard.webp. The game never loads this. -->
+<meta charset="utf-8"><title>Scrapyard Showdown cover</title>
+<style>body { margin: 0; background: #222; } canvas { width: 100vw; max-width: 1200px; display: block; }</style>
+<canvas id="out" width="1200" height="900"></canvas>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="../js/util.js"></script><script src="../js/data/parts.js"></script><script src="../js/data/world.js"></script>
+<script src="../js/sim.js"></script><script src="../js/ai.js"></script><script src="../js/boss.js"></script>
+<script src="../js/models.js"></script><script src="../js/arena.js"></script>
+<script>
+const T = THREE, W = 1200, H = 900, INK = '#1b1426';
+const out = document.getElementById('out'), g = out.getContext('2d');
+const gl = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+gl.setSize(W, H, false); gl.setClearColor(0, 0);
+const rnd = SS.rng ? SS.rng(12) : Math.random;
+
+const cam = new T.PerspectiveCamera(46, W / H, 0.5, 700);
+cam.position.set(0, 2.1, 21); cam.lookAt(0, 6.1, 0);
+function newScene() {
+  const s = new T.Scene();
+  s.add(new T.HemisphereLight(0xffffff, 0xb07a58, 2.1));
+  const sun = new T.DirectionalLight(0xfff0d0, 2.4); sun.position.set(-14, 22, 26); s.add(sun);
+  return s;
+}
+function shot(scene) {
+  gl.render(scene, cam);
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  c.getContext('2d').drawImage(gl.domElement, 0, 0);
+  return c;
+}
+/* Draw a cut-out with a thick ink outline, like a sticker. */
+function sticker(img, w) {
+  const m = document.createElement('canvas'); m.width = W; m.height = H;
+  const c = m.getContext('2d');
+  c.drawImage(img, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = INK; c.fillRect(0, 0, W, H);
+  for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2; g.drawImage(m, Math.cos(a) * w, Math.sin(a) * w); }
+  g.drawImage(img, 0, 0);
+}
+function star(x, y, r, inner, n, fill, line, turn = 0) {
+  g.beginPath();
+  for (let i = 0; i < n * 2; i++) { const a = turn + i / n * Math.PI, q = i % 2 ? inner : r * (0.86 + 0.14 * Math.sin(i * 2.7)); g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
+  g.closePath(); g.fillStyle = fill; g.fill();
+  if (line) { g.lineWidth = line; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke(); }
+}
+function car(load, x, y, z, rx, ry, rz, steer = 0) {
+  const m = SS.buildVehicle(load);
+  m.root.position.set(x, y, z); m.root.rotation.set(rx, ry, rz, 'YXZ'); m.root.scale.setScalar(m.size);
+  for (const w of m.wheels) if (w.front) w.holder.rotation.y = steer;
+  return m;
+}
+
+/* 1. Sunburst sky */
+const cx = W * 0.5, cy = H * 0.56;
+g.fillStyle = '#ffb02e'; g.fillRect(0, 0, W, H);
+g.fillStyle = '#ff8a1f';
+for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * 1500, cy + Math.sin(a) * 1500); g.lineTo(cx + Math.cos(a + 0.175) * 1500, cy + Math.sin(a + 0.175) * 1500); g.fill(); }
+const glow = g.createRadialGradient(cx, cy, 40, cx, cy, 620);
+glow.addColorStop(0, '#fff3b0ee'); glow.addColorStop(1, '#fff3b000'); g.fillStyle = glow; g.fillRect(0, 0, W, H);
+
+/* 2. Heaps of scrap cars and the ground */
+{
+  const s = newScene(), k = new SS.Kit(), cols = [0x8d4a3c, 0x4f7a86, 0x9a7a35, 0x6b5a86, 0x5e8056, 0xa35a2c];
+  for (const side of [-1, 1]) for (let row = 0; row < 6; row++) for (let i = 0; i < 7 - row; i++) {
+    const x = side * (9 + i * 5 + row * 2.4), y = row * 1.75, z = -14 + rnd() * 2, c = cols[(rnd() * 6) | 0], t = (rnd() - 0.5) * 0.18;
+    k.box(4.6, 1, 2.2, c, x, y + 0.7, z, 0, t, t); k.box(2.3, 0.75, 1.9, c, x + 0.2, y + 1.5, z, 0, t, t); k.box(1.9, 0.45, 2, 0x2c3440, x + 0.2, y + 1.5, z, 0, t, t);
+  }
+  s.add(k.bake());
+  const heap = shot(s);
+  sticker(heap, 5);
+  const horizon = 655;
+  g.fillStyle = '#d99a55'; g.beginPath(); g.moveTo(0, horizon); g.quadraticCurveTo(W / 2, horizon - 26, W, horizon); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+  g.strokeStyle = INK; g.lineWidth = 8; g.beginPath(); g.moveTo(-10, horizon); g.quadraticCurveTo(W / 2, horizon - 26, W + 10, horizon); g.stroke();
+  g.fillStyle = '#c07f3f';
+  for (let i = 0; i < 26; i++) { const y = horizon + 30 + rnd() * 210, w = (y - horizon) * 0.5 + 14; g.beginPath(); g.ellipse(rnd() * W, y, w, w * 0.16, 0, 0, 7); g.fill(); }
+}
+
+/* 3. Impact flash and dust behind Betty */
+star(cx, 600, 500, 310, 17, '#ff5a2a', 9, 0.1);
+star(cx, 600, 405, 260, 17, '#ffe45c', 0, 0.28);
+g.fillStyle = 'rgba(60,30,20,.35)'; g.beginPath(); g.ellipse(cx, 760, 380, 40, 0, 0, 7); g.fill();
+
+/* 4. Betty, coming down nose first */
+{
+  const s = newScene();
+  s.add(car({ chassis: 'betty', engine: 'bigblock', paint: 'pink' }, 0.2, 0.2, -3, 0.1, -0.3, -0.08, 0.25).root);
+  sticker(shot(s), 8);
+}
+
+/* 5. The little guys and flying junk */
+{
+  const s = newScene();
+  s.add(car({ chassis: 'pickup', paint: 'red', front: 'none', engine: 'bigblock', armor: 'spikes' }, -5.3, 0.5, 5.2, -0.22, 0.5, 0.2, 0.3).root);
+  s.add(car({ chassis: 'cart', paint: 'green', front: 'cannon', engine: 'jet' }, 5.3, 1, 5.6, -0.25, -0.5, -0.24, -0.3).root);
+  const k = new SS.Kit();
+  k.torus(0.75, 0.32, 0x2a2b33, -8.9, 9.6, 1, 0.5, 0.6); k.torus(0.6, 0.26, 0x2a2b33, 8.9, 9.4, 1, 0.3, -0.7);
+  k.cyl(0.55, 0.55, 1.4, 0xd8453c, 9, 6.6, 0, 0.5, 0, 0.7); k.box(1.1, 0.3, 0.8, 0x4da6ff, -8.6, 6.6, 0, 0.5, 0.3, 0.6);
+  s.add(k.bake());
+  sticker(shot(s), 7);
+}
+
+/* 6. Title */
+function title(text, y, size, fill, tilt) {
+  g.save(); g.translate(W / 2, y); g.rotate(tilt); g.transform(1, 0, -0.14, 1, 0, 0);
+  g.font = `900 ${size}px Impact, "Arial Black", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  if ('letterSpacing' in g) g.letterSpacing = '5px';
+  g.strokeStyle = INK; g.fillStyle = INK; g.lineWidth = 34;
+  for (let i = 14; i >= 0; i -= 2) g.strokeText(text, i * 0.5, i);
+  const grad = g.createLinearGradient(0, -size / 2, 0, size / 2);
+  grad.addColorStop(0, fill[0]); grad.addColorStop(0.5, fill[0]); grad.addColorStop(0.5, fill[1]); grad.addColorStop(1, fill[1]);
+  g.fillStyle = grad; g.fillText(text, 0, 0);
+  g.restore();
+}
+title('SCRAPYARD', 80, 136, ['#fff', '#d9e3ec'], -0.03);
+title('SHOWDOWN', 203, 136, ['#ffe23a', '#ffc21a'], -0.03);
+window.done = true;
+</script>

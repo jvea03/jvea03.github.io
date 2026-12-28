@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#35304f">
+<title>Scrapyard Showdown</title>
+<meta name="description" content="Build a ridiculous battle vehicle from junk and bonk your way to victory in a 3D demolition derby.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23ffc72e'/><circle cx='16' cy='16' r='6' fill='%2335304f'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="Scrapyard Showdown"></canvas>
+
+<div id="hud" hidden>
+  <div id="plates"></div>
+  <div id="floaters"></div>
+  <div id="hurt"></div>
+  <div id="hitdirs"></div>
+  <div id="stickzone"><div id="stick"><i></i></div></div>
+  <div id="vitals">
+    <div id="hpbar"><i id="hpfill"></i><span id="hptext"></span></div>
+    <div id="status"></div>
+    <div id="buffs"></div>
+  </div>
+  <ul id="feed"></ul>
+  <div id="corner">
+    <canvas id="minimap" width="160" height="160"></canvas>
+    <div><button id="btn-cam" aria-label="Change camera">🎥</button><button id="btn-pause" aria-label="Pause">II</button></div>
+  </div>
+  <div id="dash">
+    <div id="speedo"><b id="speed">0</b><small>km/h</small></div>
+    <div id="cds">
+      <div class="cd" id="cd-front"><i>E</i><span></span></div>
+      <div class="cd" id="cd-rear"><i>Q</i><span></span></div>
+      <div class="cd" id="cd-ability"><i>⇧</i><span></span></div>
+    </div>
+  </div>
+  <div id="touchbtns">
+    <button id="t-brake">BRAKE</button>
+    <button id="t-ability">SPECIAL</button>
+    <button id="t-rear">REAR</button>
+    <button id="t-fire">FIRE</button>
+  </div>
+  <div id="bossbar" hidden><b id="bossname"></b><div><i id="bossfill"></i></div></div>
+  <div id="banner"></div>
+</div>
+
+<div id="screen"></div>
+<div id="toasts"></div>
+<div id="rotate"><div>📱↻</div>Turn your phone sideways to smash</div>
+
+<!-- Three.js (MIT licence) from a public CDN. See README.md to host a copy yourself. -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="js/util.js"></script>
+<script src="js/data/parts.js"></script>
+<script src="js/data/world.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/boss.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/input.js"></script>
+<script src="js/models.js"></script>
+<script src="js/arena.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/match.js"></script>
+<script src="js/garage.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
