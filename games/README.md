@@ -38,6 +38,10 @@ Its source is the `windup-showdown` folder of the private `browser-games` reposi
 
 Its source is the `lantern-legends` folder of the private `browser-games` repository. Copy `index.html`, `art.js`, `data.js` and `game.js` over `lantern-legends/`. `games.js` reads the cleared stages, `st`, in its save key `lantern-legends-1`.
 
+## Update Grudgewood
+
+Its source is the `grudgewood` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `view.js` and `game.js` over `grudgewood/`. `games.js` reads `s` (sections finished) and `a` (golden acorns) in its save key `grudgewood-1`.
+
 ## Update Ember Camp
 
 Its source is the `ember-camp` folder of the private `browser-games` repository. Copy `index.html`, `models.js`, `look.js` and `game.js` over `ember-camp/`. `games.js` reads `n` (nights), `c` (campers) and `win` in its save key `ember-camp-1`.

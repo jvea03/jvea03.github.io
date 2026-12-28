@@ -20,6 +20,11 @@ const godotSave = path => new Promise(done => {
   } catch { done(''); }
 });
 const GAMES = [
+  { id: 'grudge', name: 'Grudgewood', url: '/grudgewood/', art: 'grudge', unranked: true,
+    added: '2026-12-28', find: 'trees hate you forest traps troll rage funny comedy platformer jump hike obstacle course 3d',
+    how: 'Phone, tablet, keyboard or controller',
+    earn: '1 star for each of the 20 trail sections you finish without skipping, and 1 for each of the 10 golden acorns you carry to a flag.',
+    stars() { const s = json('grudgewood-1'), n = (a, m) => Array.isArray(a) ? Math.min(m, a.filter(Boolean).length) : 0; return n(s.s, 20) + n(s.a, 10); } },
   { id: 'ember', name: 'Ember Camp', url: '/ember-camp/', art: 'ember', unranked: true,
     added: '2026-12-27', find: 'survival forest night camp campfire fire monster spooky craft crafting chop trees explore rescue 3d',
     how: 'Keyboard and mouse, phone or tablet',
