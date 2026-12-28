@@ -2,33 +2,43 @@
 window.Forest = T => {
 const { sin, cos, PI, random } = Math, TAU = PI * 2;
 const col = c => new T.Color(c).convertSRGBToLinear();
-const uni = { t: { value: 0 }, who: { value: new T.Vector3(-999, -999, 1) }, deep: { value: 0 } };
+const uni = { t: { value: 0 }, who: { value: new T.Vector3(-999, -999, 1) }, deep: { value: 0 }, me: { value: new T.Vector3(0, 0, 999) }, sunV: { value: new T.Vector3(0, 1, 0) }, sunC: { value: new T.Color(0, 0, 0) }, rim: { value: new T.Color(.3, .35, .4) } };
+const lean = matchMedia('(pointer: coarse)').matches, water = [];
 
 // ---------- materials ----------
 const solid = new T.MeshPhongMaterial({ vertexColors: true, specular: 0, shininess: 1 });
-const glow = new T.MeshBasicMaterial({ vertexColors: true, fog: false });
+// a soft edge of sky light, so shapes stand out from what is behind them
+solid.onBeforeCompile = s => { s.uniforms.uRim = uni.rim; s.fragmentShader = 'uniform vec3 uRim;\n' + s.fragmentShader.replace('#include <envmap_fragment>', '#include <envmap_fragment>\n outgoingLight += (diffuseColor.rgb * .75 + .05) * uRim * pow(1. - max(dot(normal, normalize(vViewPosition)), 0.), 3.) * (.45 + .55 * clamp((vec4(normal, 0.) * viewMatrix).y + .4, 0., 1.));'); };
+const glow = new T.MeshBasicMaterial({ vertexColors: true, fog: false }); glow.color.setScalar(2.6);
 const white = new T.MeshBasicMaterial({ color: 0xffffff });
 // Plants sway, and thin out where they would hide the player from the camera.
-function plant(sway) {
+function plant(sway, tuft) {
   const m = new T.MeshPhongMaterial({ vertexColors: true, specular: 0, shininess: 1, side: T.DoubleSide });
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uT: uni.t, uWho: uni.who, uDeep: uni.deep });
-    s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    Object.assign(s.uniforms, { uT: uni.t, uWho: uni.who, uDeep: uni.deep, uMe: uni.me, uSunV: uni.sunV, uSunC: uni.sunC });
+    s.vertexShader = 'uniform float uT; uniform vec3 uMe;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       #ifdef USE_INSTANCING
         float ph = instanceMatrix[3].x * .7 + instanceMatrix[3].z * .4;
         transformed.x += sin(uT * 1.3 + ph) * position.y * ${sway.toFixed(3)};
         transformed.z += cos(uT * 1.05 + ph) * position.y * ${(sway * .7).toFixed(3)};
+        ${tuft ? `float gust = sin(uT * .8 + instanceMatrix[3].x * .11 + instanceMatrix[3].z * .07); transformed.x += gust * gust * position.y * .22;
+        transformed *= 1. - smoothstep(${lean ? '20., 30.' : '34., 48.'}, distance(cameraPosition.xz, instanceMatrix[3].xz)) ;
+        vec2 off = instanceMatrix[3].xz - uMe.xy; float close = 1. - smoothstep(.25, 1.1, length(off)); vec3 shove = transpose(mat3(instanceMatrix)) * vec3(off.x, 0., off.y); transformed.xz += normalize(shove.xz + .001) * close * position.y * .9; transformed.y *= 1. - close * .55;` : ''}
       #endif`);
-    s.fragmentShader = 'uniform vec3 uWho; uniform float uDeep;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+    s.fragmentShader = 'uniform vec3 uWho, uSunV, uSunC; uniform float uDeep;\n' + s.fragmentShader
+    .replace('#include <normal_fragment_begin>', 'float faceDirection = 1.; vec3 normal = normalize(vNormal); vec3 geometryNormal = normal;') // leaves are lit as one soft crown, whichever way they face
+    .replace('#include <envmap_fragment>', `#include <envmap_fragment>
+      vec3 toEye = normalize(vViewPosition); outgoingLight += diffuseColor.rgb * uSunC * (pow(max(dot(-toEye, uSunV), 0.), 4.) * .55 + pow(1. - abs(dot(normal, toEye)), 3.) * .1);`)
+    .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
       if (vViewPosition.z < uDeep - .9) {
         float away = distance(gl_FragCoord.xy, uWho.xy) / uWho.z, grain = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584))));
-        if (grain < max(.94 * (1. - smoothstep(.55, 1., away)), .9 * (1. - smoothstep(.5, .78, vViewPosition.z / uDeep)))) discard;
+        if (grain < max(.94 * (1. - smoothstep(.55, 1., away)), 1.05 * (1. - smoothstep(.56, .8, vViewPosition.z / uDeep)))) discard;
       }`);
   };
-  m.customProgramCacheKey = () => 'plant' + sway;
+  m.customProgramCacheKey = () => 'plant' + sway + !!tuft;
   return m;
 }
-const leafy = plant(.012), grassy = plant(.12);
+const leafy = plant(.012), grassy = plant(.1, true);
 
 // ---------- baking ----------
 function kit() {
@@ -53,7 +63,8 @@ function kit() {
   };
   const k = {
     box: (c, w, h, d, ...r) => add(new T.BoxGeometry(w, h, d), c, ...r),
-    ball: (c, s, x, y, z, rx = 0, ry = 0, rz = 0, o = {}) => add(new T.SphereGeometry(1, 14, 10), c, x, y, z, rx, ry, rz, { soft: 1, ...o, scale: Array.isArray(s) ? s : [s, s, s] }),
+    raw: l => { lit.push(l.map(a => new Float32Array(a))); return k; },
+    ball: (c, s, x, y, z, rx = 0, ry = 0, rz = 0, o = {}) => add(new T.SphereGeometry(1, 20, 14), c, x, y, z, rx, ry, rz, { soft: 1, ...o, scale: Array.isArray(s) ? s : [s, s, s] }),
     rock: (c, s, x, y, z, ry = 0, o = {}) => add(new T.IcosahedronGeometry(1, o.fine || 0), c, x, y, z, 0, ry, 0, { rough: .16, ...o, scale: Array.isArray(s) ? s : [s, s, s] }),
     cyl: (c, a, b, h, x, y, z, rx, ry, rz, o = {}) => add(new T.CylinderGeometry(a, b, h, o.n || 8, 1, !!o.open), c, x, y, z, rx, ry, rz, o),
     cone: (c, r, h, x, y, z, rx, ry, rz, o = {}) => add(new T.ConeGeometry(r, h, o.n || 7), c, x, y, z, rx, ry, rz, o),
@@ -74,24 +85,51 @@ function part(name, make, mat = solid) {
 const at = (o, x, y, z) => { o.position.set(x, y, z); return o; };
 
 // ---------- plants ----------
-const pine = (tall, lo, hi, tip) => k => {
-  k.cyl(['#3a2620', '#5b3b2a'], .16, .34, tall * .5, 0, tall * .25, 0);
-  const n = 5; for (let i = 0; i < n; i++) { const f = i / (n - 1), r = 1.75 - f * 1.15; k.cone([lo, i > 2 ? tip : hi], r, tall * .3, sin(i * 2.4) * .08, tall * (.3 + f * .56), cos(i * 2.4) * .08, 0, i * .9, 0, { n: 9, rough: .13, seed: i }); }
+// triangles that carry their own light direction and color: v = [x, y, z], n = normal, c = color for each corner
+const sheet = () => { const P = [], N = [], C = []; return { l: [P, N, C], tri(v, n, c) { for (let i = 0; i < 3; i++) { P.push(...v[i]); N.push(...(n[i].length ? n[i] : n)); const q = c[i] || c; C.push(q.r, q.g, q.b); } } }; };
+const unit = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
+const trunk = (k, c, r, h, n = 9) => { k.cyl(c, r * .45, r, h, 0, h / 2, 0, 0, 0, 0, { n, rough: r * .06, seed: 3 }); for (let i = 0; i < 5; i++) { const a = i * 1.26 + .3; k.cone(c[0], r * .42, r * 2.6, sin(a) * r * .95, r * .55, cos(a) * r * .95, -cos(a) * .75 + 0, 0, sin(a) * .75, { n: 5 }); } return k; };
+const pine = (tall, wide, lo, hi, tip, far) => k => { // far: the light version used in the distance
+  trunk(k, ['#33231f', '#6a4a38'], .3, tall * .72); const s = sheet(), A = col(lo), B = col(hi), D = col(tip), n = far ? (tall > 10 ? 8 : 7) : (tall > 10 ? 13 : 11) - lean * 2;
+  for (let i = 0; i < n; i++) {
+    const f = i / (n - 1), y = tall * (.2 + .74 * f), R = wide * (1 - f * .84) * (.92 + random() * .16), m = far ? 5 : Math.round((lean ? 7 : 9) - f * 4);
+    k.cone([hi, hi], R * (far ? .7 : .5), tall * (far ? .17 : .14), 0, y + .1, 0, 0, i, 0, { n: 6 });
+    for (let j = 0; j < m; j++) {
+      const a = (j + random() * .5) / m * TAU + i * .8, S = sin(a), Cc = cos(a), len = R * (.86 + random() * .3), dr = len * (.42 + random() * .14), w = len * .34, p = (r, o, h) => [S * r + Cc * o, y + h, Cc * r - S * o], nn = (o, u) => unit(S * .72 + Cc * o, u, Cc * .72 - S * o), sh = .82 + random() * .36;
+      const a0 = A.clone(), b0 = B.clone().multiplyScalar(sh), d0 = D.clone().multiplyScalar(sh), rt = p(.06, 0, .3), md = p(len * .55, 0, .3 - dr * .34), l1 = p(len * .5, w, .12 - dr * .5), r1 = p(len * .5, -w, .12 - dr * .5), l2 = p(len * .8, w * .6, .02 - dr * .82), r2 = p(len * .8, -w * .6, .02 - dr * .82), tp = p(len, 0, -dr * .94), ml = p(len * .72, w * .28, .2 - dr * .55), mr = p(len * .72, -w * .28, .2 - dr * .55);
+      const up = nn(0, .8), L = nn(.5, .55), Q = nn(-.5, .55); if (far) { const x = p(len * .72, w * 1.5, .1 - dr * .7), y = p(len * .72, -w * 1.5, .1 - dr * .7); s.tri([rt, x, tp], [up, L, up], [b0, b0, d0]); s.tri([rt, tp, y], [up, up, Q], [b0, d0, b0]); continue; }
+      s.tri([rt, l1, md], [up, L, up], [a0, b0, b0]); s.tri([rt, md, r1], [up, up, Q], [a0, b0, b0]); s.tri([md, l1, ml], [up, L, L], [b0, b0, b0]); s.tri([md, mr, r1], [up, Q, Q], [b0, b0, b0]);
+      s.tri([ml, l2, tp], [L, L, up], [b0, d0, d0]); s.tri([mr, tp, r2], [Q, up, Q], [b0, d0, d0]); s.tri([md, ml, tp], [up, L, up], [b0, b0, d0]); s.tri([md, tp, mr], [up, up, Q], [b0, d0, b0]);
+    }
+  }
+  k.raw(s.l).cone([hi, tip], .16, tall * .12, 0, tall * .99, 0, 0, 0, 0, { n: 6 });
 };
+const crown = (k, blobs, cols, per, leaf = lean ? .34 : .25) => { // many small leaf sprays over dark cores
+  const s = sheet(), pal = cols.map(col), dark = pal[0]; let lowY = 99, topY = -99; for (const [, y, , r] of blobs) { lowY = Math.min(lowY, y - r * .8); topY = Math.max(topY, y + r * .8); }
+  for (const [x, y, z, r] of blobs) {
+    k.rock([cols[0], cols[1]], [r * .74, r * .62, r * .74], x, y, z, r, { fine: 1, rough: .1 });
+    for (let i = 0, m = Math.round(per * r * r); i < m; i++) {
+      const h = 1 - 2 * (i + .5) / m, a = i * 2.39996, q = Math.sqrt(1 - h * h), d = [sin(a) * q, h, cos(a) * q], rr = r * (.8 + random() * .26), c = [x + d[0] * rr, y + d[1] * rr * .82, z + d[2] * rr], n = unit(d[0] + (random() - .5) * .9, d[1] + (random() - .5) * .9, d[2] + (random() - .5) * .9), t = unit(n[1] - n[2], n[2] - n[0], n[0] - n[1]), b = [n[1] * t[2] - n[2] * t[1], n[2] * t[0] - n[0] * t[2], n[0] * t[1] - n[1] * t[0]], N = unit(d[0] * .8 + x * .12, d[1] * .8 + .28, d[2] * .8 + z * .12);
+      const f = Math.max(0, Math.min(.999, (c[1] - lowY) / (topY - lowY) * .75 + random() * .32)) * (pal.length - 1), base = pal[Math.floor(f)].clone().lerp(pal[Math.floor(f) + 1], f % 1), edge = base.clone().multiplyScalar(1.16), size = leaf * (1 + random() * .55), k5 = 4, pts = []; for (let j = 0; j < k5; j++) { const u = j / k5 * TAU + i, l = size * (j % 2 ? .66 : 1.3); pts.push([c[0] + (t[0] * cos(u) + b[0] * sin(u)) * l, c[1] + (t[1] * cos(u) + b[1] * sin(u)) * l - .05, c[2] + (t[2] * cos(u) + b[2] * sin(u)) * l]); }
+      s.tri([pts[0], pts[1], pts[2]], N, [base, edge, edge]); s.tri([pts[0], pts[2], pts[3]], N, [base, edge, edge]);
+    }
+  }
+  k.raw(s.l);
+};
+const tufts = (n, rad, hMin, hMax, w) => k => { const s = sheet(); for (let i = 0; i < n; i++) { const a = i * 2.4, r = rad * Math.sqrt((i + .5) / n), x = sin(a) * r, z = cos(a) * r, h = hMin + random() * (hMax - hMin), t = a + random() * 2, bx = sin(t) * h * .5, bz = cos(t) * h * .5, wx = cos(t) * w, wz = -sin(t) * w, lo = new T.Color(.42, .46, .4), mi = new T.Color(.95, .98, .8), hi = new T.Color(1.5, 1.42, .95), U = unit(bx * .4, 1, bz * .4), A = [x - wx, 0, z - wz], B = [x + wx, 0, z + wz], C = [x + bx * .35 - wx * .75, h * .58, z + bz * .35 - wz * .75], D = [x + bx * .35 + wx * .75, h * .58, z + bz * .35 + wz * .75], E = [x + bx, h * .96, z + bz]; s.tri([A, B, D], U, [lo, lo, mi]); s.tri([A, D, C], U, [lo, mi, mi]); s.tri([C, D, E], U, [mi, mi, hi]); } k.raw(s.l); };
 const plants = {
-  pine: get('pine', pine(8, '#12352f', '#2d6a4a', '#5a9a5c')).lit,
-  tall: get('tall', pine(11.5, '#0f2c30', '#235a50', '#4a8a63')).lit,
-  oak: get('oak', k => {
-    k.cyl(['#4a3022', '#7a5436'], .2, .42, 3.6, 0, 1.8, 0, 0, 0, .05).cyl('#6a4730', .09, .15, 1.9, .6, 3.2, 0, 0, 0, -.8).cyl('#6a4730', .08, .13, 1.6, -.5, 3.4, .2, .3, 0, .7);
-    k.rock(['#8a3f1e', '#e08a35'], [1.9, 1.5, 1.9], 0, 5, 0, 0, { fine: 1, rough: .13 }).rock(['#a04a20', '#f0a544'], [1.3, 1.05, 1.3], 1.3, 4.3, .4, 1, { fine: 1, rough: .13 }).rock(['#7d3a1f', '#cf7430'], [1.25, 1, 1.25], -1.2, 4.5, -.3, 2, { fine: 1, rough: .13 });
-  }).lit,
+  pineFar: get('pineFar', pine(8.2, 2.15, '#17413a', '#34795a', '#7cb46a', 1)).lit, tallFar: get('tallFar', pine(12, 2.1, '#153a40', '#2c6b62', '#62a57c', 1)).lit,
+  oakFar: get('oakFar', k => { trunk(k, ['#463026', '#8a654a'], .36, 4.6, 5); crown(k, [[0, 5.5, 0, 1.75], [1.35, 4.55, .45, 1.3], [-1.25, 4.75, -.35, 1.3], [0, 4.4, 0, 1.4]], ['#7a2f1c', '#c9562a', '#ee8f3a', '#ffc65c'], 9, .5); }).lit,
+  pine: get('pine', pine(8.2, 2.15, '#17413a', '#34795a', '#7cb46a')).lit,
+  tall: get('tall', pine(12, 2.1, '#153a40', '#2c6b62', '#62a57c')).lit,
+  oak: get('oak', k => { trunk(k, ['#463026', '#8a654a'], .36, 4.6).cyl('#6a4a38', .07, .15, 2, .65, 3.3, 0, 0, 0, -.8).cyl('#6a4a38', .06, .13, 1.8, -.55, 3.5, .2, .3, 0, .7).cyl('#6a4a38', .05, .11, 1.5, 0, 3.6, -.5, -.7, 0, 0); crown(k, [[0, 5.5, 0, 1.75], [1.35, 4.55, .45, 1.3], [-1.25, 4.75, -.35, 1.3], [.2, 4.45, -1.25, 1.15], [-.2, 4.35, 1.3, 1.1]], ['#7a2f1c', '#c9562a', '#ee8f3a', '#ffc65c'], lean ? 20 : 44); }).lit,
   stump: get('stump', k => k.cyl(['#3a2620', '#6b4630'], .3, .42, .45, 0, .22, 0).cyl('#d8a868', .27, .27, .04, 0, .46, 0)).lit,
-  grass: get('grass', k => { for (let i = 0; i < 7; i++) { const a = i * 2.4, r = .1 + i * .05, x = sin(a) * r, z = cos(a) * r, h = .3 + (i * 37 % 10) * .03; k.tri(['#2f6a3c', '#9cc65a'], [[x - .05, 0, z], [x + .05, 0, z + .02], [x + sin(a) * .16, h, z + cos(a) * .16]], { flat: 1 }); } }).lit,
-  fern: get('fern', k => { for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, s = sin(a), c = cos(a); k.tri(['#1f5a3e', '#5fa85c'], [[c * .13, .03, -s * .13], [-c * .13, .03, s * .13], [s * .5, .42, c * .5], [s * .5 + c * .11, .42, c * .5 - s * .11], [s * .5 - c * .11, .42, c * .5 + s * .11], [s * .92, .2, c * .92]], { flat: 1 }); } }).lit,
+  grass: get('grass', tufts(13, .55, .16, .42, .028)).lit,
+  fern: get('fern', k => { const s = sheet(), A = col('#1d5a3f'), B = col('#79bb62'); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, S = sin(a), C = cos(a), at = f => [S * f * .95, .1 + sin(f * 2.5) * .46, C * f * .95]; for (let j = 1; j < 8; j++) { const f = j / 8, p = at(f), q = at(f + .1), w = .24 * sin(f * 2.9), U = unit(S * .4, 1, C * .4), c = A.clone().lerp(B, f); for (const d of [-1, 1]) s.tri([p, q, [p[0] + C * w * d + S * .1, p[1] - .05, p[2] - S * w * d + C * .1]], U, [A, c, B]); } } k.raw(s.l); }).lit,
   bloom: get('bloom', k => { for (const [x, z, c] of [[0, 0, '#f4e2b0'], [.22, .1, '#e9a6c0'], [-.12, .2, '#f4e2b0']]) { k.cyl('#3f7a44', .012, .016, .3, x, .15, z, 0, 0, 0, { n: 4 }).rock(c, [.075, .05, .075], x, .32, z).rock('#f2b035', .03, x, .36, z); } }).lit,
   rock: get('rock', k => k.rock(['#3d4650', '#8d98a0'], [.95, .7, .8], 0, .35, 0, 0, { fine: 1, rough: .12 }).rock(['#3d4650', '#7c878f'], [.5, .38, .45], .8, .18, .35, 1).rock(['#4f8a4c', '#7fb35a'], [.55, .12, .45], -.1, .95, 0, 2)).lit,
 };
-const bush = () => { const o = part('bush', k => k.rock(['#1c4a35', '#4f9455'], [.7, .55, .7], 0, .45, 0, 0, { fine: 1, rough: .16 }).rock(['#1c4a35', '#61a55a'], [.45, .4, .45], .5, .33, .25, 1, { fine: 1, rough: .16 })); o.berries = part('berries', k => { for (let i = 0; i < 11; i++) { const a = i * 2.4, y = .35 + (i % 4) * .15; k.ball(['#8f1734', '#f0476a'], .085, sin(a) * (.78 - y * .3), y, cos(a) * (.78 - y * .3)); } }); o.add(o.berries); return o; };
+const bush = () => { const o = part('bush', k => crown(k, [[0, .45, 0, .72], [.55, .34, .25, .48], [-.45, .32, .3, .42]], ['#1c4a35', '#3f8350', '#79b75f'], lean ? 90 : 170, lean ? .16 : .115), leafy); o.berries = part('berries', k => { for (let i = 0; i < 11; i++) { const a = i * 2.4, y = .35 + (i % 4) * .15; k.ball(['#8f1734', '#f0476a'], .085, sin(a) * (.92 - y * .3), y, cos(a) * (.92 - y * .3)); } }); o.add(o.berries); return o; };
 const cap = () => part('cap', k => { for (const [x, z, s] of [[0, 0, 1], [.24, .12, .65], [-.16, .2, .5]]) k.cyl('#f2e4c8', .05 * s, .08 * s, .3 * s, x, .15 * s, z, 0, 0, 0, { soft: 1 }).cone(['#e8683a', '#ffb45e'], .24 * s, .24 * s, x, .38 * s, z, 0, 0, 0, { n: 10 }).ball('#fff0cf', .035 * s, x + .1 * s, .4 * s, z + .07 * s); });
 const scrap = () => part('scrap', k => k.cyl('#a7b4ba', .2, .2, .07, 0, .1, 0, .3, 0, .2, { n: 8 }).box('#7f8d95', .46, .06, .12, .05, .2, .05, .2, .7, .1).cyl('#c98f4b', .07, .07, .26, -.18, .13, .12, 1.4, .4, 0));
 const log = () => part('log', k => k.cyl('#6b4630', .13, .13, .62, 0, .13, 0, 0, 0, PI / 2).cyl('#e0b375', .11, .11, .64, 0, .13, 0, 0, 0, PI / 2));
@@ -194,6 +232,8 @@ const camp = {
   bench: () => part('bench', k => { k.box(['#8a5a34', '#c08a52'], 2.3, .16, .95, 0, .92, 0); for (const x of [-.95, .95]) for (const z of [-.33, .33]) k.box('#6b4630', .15, .86, .15, x, .43, z); k.box('#6b4630', 2, .1, .5, 0, .3, 0).box(['#5a6470', '#98a2a8'], .42, .24, .3, -.7, 1.12, 0).cyl('#8a5a34', .03, .03, .5, .2, 1.05, .15, 0, 0, 1.4).box('#aab4ba', .12, .12, .22, -.05, 1.08, .15).cyl('#f2b13c', .12, .12, .26, .8, 1.13, -.1).box('#22999a', .5, .03, .36, .4, 1.02, -.15, 0, .3, 0); for (const x of [-1, 1]) k.box('#6b4630', .1, 1.3, .1, x, 1.6, -.42); k.box('#8a5a34', 2.2, .5, .07, 0, 1.95, -.42).cyl('#aab4ba', .16, .16, .04, -.6, 1.95, -.36, PI / 2, 0, 0, { n: 10 }).box('#aab4ba', .1, .32, .03, 0, 1.95, -.36).box('#c9503c', .2, .08, .04, .55, 2, -.36); }),
   seat: () => part('seat', k => k.cyl(['#4a3022', '#8a5c3a'], .3, .3, 2.2, 0, .28, 0, 0, 0, PI / 2, { n: 9 }).cyl('#e0b375', .26, .26, 2.22, 0, .28, 0, 0, 0, PI / 2, { n: 9 })),
   roof: () => part('roof', k => { for (const [x, z] of [[1.7, 1.7], [-1.7, 1.7], [1.7, -1.7], [-1.7, -1.7]]) k.cyl('#6b4630', .08, .1, 3.7, x, 1.85, z); k.cyl(['#22787a', '#0f5a5e'], 1.1, 3, .9, 0, 4.1, 0, 0, PI / 4, 0, { n: 4, open: 1 }).cyl('#f2b13c', 3, 3.02, .08, 0, 3.66, 0, 0, PI / 4, 0, { n: 4, open: 1 }); }),
+  lights: () => part('lights', k => { // bulbs on a string, from the tent to a pole
+    k.cyl(['#4a3022', '#8a5c3a'], .06, .09, 3, 0, 1.5, 0); const n = 10, X = 6.4, y = f => 2.85 - sin(f * PI) * .7; for (let i = 0; i < n; i++) { const f = i / n, g = (i + 1) / n, dy = y(g) - y(f); k.cyl('#2a2024', .012, .012, Math.hypot(X / n, dy), (f + g) / 2 * X, (y(f) + y(g)) / 2, 0, 0, 0, Math.atan2(dy, X / n) - PI / 2, { n: 4 }); if (i) k.cyl('#2a2024', .025, .025, .07, f * X, y(f) - .04, 0).ball(['#ffcf6a', '#ff9a4a', '#ffe9a8'][i % 3], .062, f * X, y(f) - .12, 0, 0, 0, 0, { glow: 1 }); } }),
   stake: () => get('stake', k => k.cyl(['#4a3022', '#8a5c3a'], .17, .2, 1.9, 0, .85, 0, 0, 0, 0, { n: 6 }).cone(['#c08a52', '#e0b375'], .17, .45, 0, 2, 0, 0, 0, 0, { n: 6 })).lit,
   gate: () => part('gate', k => { for (let i = 0; i < 5; i++) k.box(['#8a5a34', '#b5834a'], .3, 1.5, .1, .2 + i * .33, .85, 0); k.box('#6b4630', 1.7, .14, .14, .86, .5, 0).box('#6b4630', 1.7, .14, .14, .86, 1.25, 0); }),
   lamp: () => part('lamp', k => k.cyl(['#4a3022', '#8a5c3a'], .08, .12, 2.6, 0, 1.3, 0).cyl('#6b4630', .05, .05, .7, .28, 2.5, 0, 0, 0, PI / 2).box('#3b3a44', .3, .06, .3, .55, 2.34, 0).box('#3b3a44', .26, .05, .26, .55, 1.94, 0).ball('#ffc861', [.12, .16, .12], .55, 2.14, 0, 0, 0, 0, { glow: 1 })),
@@ -201,7 +241,7 @@ const camp = {
 };
 const chest = () => { const g = new T.Group(); g.add(part('chB', k => k.box(['#6b4630', '#a3713d'], 1, .5, .64, 0, .28, 0).box('#f2b13c', .1, .54, .68, -.36, .28, 0).box('#f2b13c', .1, .54, .68, .36, .28, 0).box('#2a1a20', .9, .02, .54, 0, .535, 0))); g.lid = at(part('chL', k => k.cyl(['#8a5a34', '#c08a52'], .32, .32, 1, 0, 0, .32, 0, 0, PI / 2, { n: 10, scale: [.7, 1, 1] }).box('#f2b13c', .18, .22, .06, 0, -.02, .65)), 0, .54, -.32); g.add(g.lid); return g; };
 const places = {
-  boat: () => { const g = part('boat', k => { k.cyl(['#6b2f22', '#c9503c'], 1, .72, .6, 0, .28, 0, 0, 0, 0, { n: 12, open: 1, scale: [.9, 1, 1.9] }).cyl('#8a5a34', .74, .74, .06, 0, .08, 0, 0, 0, 0, { n: 12, scale: [.9, 1, 1.9] }).ring('#f6e3bd', 1, .05, 0, .58, 0, PI / 2, 0, 0, { scale: [.9, 1.9, 1] }).box('#a3713d', 1.5, .08, .35, 0, .42, -.9).cyl('#a3713d', .04, .04, 2.6, 1.1, .7, .3, .4, 0, 1.1); for (let i = 0; i < 9; i++) { const a = i * 1.9 + .4, r = 5.4 + (i % 3) * .4; for (let j = 0; j < 3; j++) k.cyl('#5f8f4a', .03, .04, 1.5 + j * .2, sin(a + j * .05) * r, .7, cos(a + j * .05) * r, 0, 0, .06 * j, { n: 4 }).cyl('#6b3f24', .07, .07, .3, sin(a + j * .05) * r - .08 * j, 1.4 + j * .1, cos(a + j * .05) * r, 0, 0, 0, { n: 5 }); } }); const w = new T.Mesh(new T.CircleGeometry(6, 40), new T.MeshPhongMaterial({ color: col('#2f7f94'), specular: col('#9fd0d8'), shininess: 60, transparent: true, opacity: .88 })); w.rotation.x = -PI / 2; w.position.y = .05; w.receiveShadow = true; g.add(w); return g; },
+  boat: () => { const g = part('boat', k => { k.cyl(['#6b2f22', '#c9503c'], 1, .72, .6, 0, .28, 0, 0, 0, 0, { n: 12, open: 1, scale: [.9, 1, 1.9] }).cyl('#8a5a34', .74, .74, .06, 0, .08, 0, 0, 0, 0, { n: 12, scale: [.9, 1, 1.9] }).ring('#f6e3bd', 1, .05, 0, .58, 0, PI / 2, 0, 0, { scale: [.9, 1.9, 1] }).box('#a3713d', 1.5, .08, .35, 0, .42, -.9).cyl('#a3713d', .04, .04, 2.6, 1.1, .7, .3, .4, 0, 1.1); for (let i = 0; i < 9; i++) { const a = i * 1.9 + .4, r = 5.4 + (i % 3) * .4; for (let j = 0; j < 3; j++) k.cyl('#5f8f4a', .03, .04, 1.5 + j * .2, sin(a + j * .05) * r, .7, cos(a + j * .05) * r, 0, 0, .06 * j, { n: 4 }).cyl('#6b3f24', .07, .07, .3, sin(a + j * .05) * r - .08 * j, 1.4 + j * .1, cos(a + j * .05) * r, 0, 0, 0, { n: 5 }); } }); const w = new T.Mesh(new T.CircleGeometry(6, 40), new T.MeshPhongMaterial({ color: col('#2f7f94'), specular: col('#9fd0d8'), shininess: 60, transparent: true, opacity: .88 })); w.rotation.x = -PI / 2; w.position.y = .05; w.receiveShadow = true; for (const f of water) f(w); g.add(w); return g; },
   balloon: () => part('balloon', k => { // a balloon that came down sideways
     const c = ['#d9423a', '#f6e3bd', '#22999a', '#f2b13c'];
     k.ball(['#a8322c', '#ef5f4c'], [3.1, 2.5, 3.1], -3.2, 2.1, 0, 0, 0, .5); for (let i = 0; i < 4; i++) k.ring(c[i % 2 ? 3 : 1], 3.02, .12, -3.2, 2.1, 0, 0, i * PI / 4, .5, { n: 28, scale: [1.02, .84, 1.02] });
@@ -214,5 +254,5 @@ const places = {
   hut: () => part('hut', k => { for (let i = 0; i < 6; i++) { k.cyl(['#4a3022', '#8a5c3a'], .2, .2, 4.4, 0, .2 + i * .38, -1.7, 0, 0, PI / 2).cyl(['#4a3022', '#8a5c3a'], .2, .2, 3.6, -2, .2 + i * .38, 0, PI / 2, 0, 0); if (i < 4) k.cyl(['#4a3022', '#8a5c3a'], .2, .2, 3.6 - i * .7, 2, .2 + i * .38, -i * .35, PI / 2, 0, 0); } k.box(['#2d5a48', '#4f8a5c'], 3.4, .14, 4.4, -.9, 2.9, 0, 0, 0, .5).box('#6b4630', 1.6, .1, 2, 1.6, .5, .6, .2, .3, .5); }),
   stones: () => part('stones', k => { for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; k.rock(['#3d4650', '#98a2a8'], [.5, 1.3 + (i % 3) * .4, .4], sin(a) * 3.2, .9, cos(a) * 3.2, a, { fine: 1 }).rock('#6fe0c8', [.06, .24, .06], sin(a) * 2.76, 1.2, cos(a) * 2.76, a, { glow: 1 }); } }),
 };
-return { col, uni, solid, glow, white, leafy, grassy, plants, part, kit, kid, KIDS, axe, sling, acorn, brambler, stumpling, gloam, hare, bush, cap, scrap, log, roast, berry, band, camp, chest, places };
+return { water, col, uni, solid, glow, white, leafy, grassy, plants, part, kit, kid, KIDS, axe, sling, acorn, brambler, stumpling, gloam, hare, bush, cap, scrap, log, roast, berry, band, camp, chest, places };
 };
