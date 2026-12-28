@@ -50,7 +50,41 @@ window.Toys = T => {
     ruler(g) { const r = mesh(round(.12, .95, .03, .01), '#f2cf7a', 0, .38, -.05, g); for (let i = 0; i < 8; i++) mesh(new T.BoxGeometry(i % 2 ? .035 : .055, .01, .034), ink, .035, -.36 + i * .1, 0, r); g.children[0].rotation.x = -.5; },
     hammer(g) { const s = mesh(cyl(.03, .035, .85), '#b8703a', 0, .3, -.08, g); s.rotation.x = -.45; const h = mesh(cyl(.13, .13, .36, 20), '#e4442f', 0, .42, 0, s); h.rotation.x = Math.PI / 2; for (const z of [-.17, .17]) lay(mesh(cyl(.145, .145, .06, 20), '#fff1d0', 0, .42, z, s)); },
   };
-  const blaster = k => { const g = new T.Group(); BLASTER[k](g); return g; };
+  Object.assign(BLASTER, {
+    catapult(g) { for (const s of [-1, 1]) { mesh(round(.05, .07, .62, .02), '#a8652f', s * .13, 0, -.12, g); mesh(round(.045, .3, .05, .02), '#a8652f', s * .13, .14, -.3, g); } mesh(round(.32, .05, .05, .02), '#8d4f26', 0, .27, -.3, g); mesh(round(.3, .05, .05, .02), '#8d4f26', 0, 0, .1, g); const a = new T.Group(); a.position.set(0, .03, .06); a.rotation.x = -.5; g.add(a); mesh(round(.05, .05, .5, .02), '#d9a871', 0, .1, -.12, a); mesh(cyl(.1, .06, .07, 18), '#8d4f26', 0, .15, -.36, a); mesh(ball(.085, 12), '#c9c2b8', 0, .21, -.36, a); mesh(cyl(.05, .05, .34), brass(), 0, .02, .06, g).rotation.z = Math.PI / 2; mesh(round(.08, .22, .1, .03), '#8d4f26', 0, -.15, .12, g).rotation.x = .3; },
+    disco(g) { mesh(round(.13, .13, .4, .05), '#d9488f', 0, 0, .04, g); mesh(cyl(.15, .15, .05, 28), ink, 0, .1, -.24, g); mesh(cyl(.055, .055, .055, 20), '#f5b526', 0, .101, -.24, g); const b = mesh(ball(.09, 10), mat('#dfe8f2', .08, .95), 0, .17, .08, g); b.material.flatShading = true; mesh(round(.24, .04, .3, .02), '#6c4bd1', 0, .05, -.24, g); mesh(round(.08, .22, .1, .03), '#7a2357', 0, -.15, .12, g).rotation.x = .3; },
+    zapper(g) { mesh(ball(.13, 22), '#dfe6ee', 0, .02, .06, g).scale.set(.85, .85, 1.35); lay(mesh(cyl(.03, .05, .4), mat('#c9d6da', .2, .8), 0, .02, -.28, g)); [.1, .08, .06].forEach((r, i) => { const o = mesh(new T.TorusGeometry(r, .018, 8, 22), '#35c4c0', 0, .02, -.2 - i * .09, g); o.castShadow = true; }); mesh(ball(.045, 14), new T.MeshBasicMaterial({ color: col('#8dfff4') }), 0, .02, -.5, g); mesh(round(.03, .13, .16, .015), '#e4442f', 0, .15, .12, g); mesh(round(.08, .22, .1, .03), '#4a5a78', 0, -.14, .1, g).rotation.x = .3; },
+    sling(g) { mesh(cyl(.035, .042, .3), '#9b6a3c', 0, -.08, .02, g); for (const s of [-1, 1]) mesh(cyl(.024, .03, .24), '#9b6a3c', s * .07, .15, 0, g).rotation.z = -s * .6; for (const s of [-1, 1]) mesh(cyl(.01, .01, .25, 8), '#d9c2a0', s * .07, .22, .11, g).rotation.set(Math.PI / 2, 0, s * .55); mesh(ball(.055, 9), '#a7a29a', 0, .22, .22, g); mesh(cyl(.046, .046, .07), '#d9c2a0', 0, .02, .02, g); },
+    pirate(g) { mesh(round(.1, .11, .3, .04), '#7a3f1d', 0, 0, .04, g); lay(mesh(cyl(.05, .042, .34), brass(), 0, .05, -.22, g)); const f = lay(mesh(cyl(.05, .1, .12, 22), brass(), 0, .05, -.42, g)); f.rotation.x = -Math.PI / 2; mesh(ball(.05, 14), brass(), 0, -.24, .17, g); mesh(round(.08, .24, .1, .035), '#7a3f1d', 0, -.12, .12, g).rotation.x = .45; mesh(round(.03, .09, .05, .012), '#e4442f', 0, .12, .1, g).rotation.x = -.4; },
+    bubble(g) { mesh(ball(.11, 20), '#7fd6f2', 0, .02, .02, g).scale.set(.8, .9, 1.2); lay(mesh(cyl(.04, .05, .16), '#ff8fb0', 0, .03, -.16, g)); mesh(new T.TorusGeometry(.085, .02, 10, 24), '#ff8fb0', 0, .03, -.28, g); [[0, .16, .02, .06], [.05, .23, .05, .035]].forEach(([x, y, z, r]) => { mesh(ball(r, 14), new T.MeshStandardMaterial({ color: col('#e4fbff'), roughness: .05, transparent: true, opacity: .55 }), x, y, z, g).castShadow = false; }); mesh(round(.08, .2, .1, .03), '#2b8fb5', 0, -.13, .06, g).rotation.x = .25; },
+    sword(g) { const s = new T.Group(); s.rotation.x = -.5; g.add(s); mesh(round(.11, .82, .035, .017), '#d8dee6', 0, .5, 0, s); mesh(round(.03, .66, .042, .01), '#aeb8c4', 0, .46, 0, s); mesh(round(.34, .06, .07, .025), '#f5b526', 0, .08, 0, s); mesh(cyl(.03, .03, .2), '#e4442f', 0, -.05, 0, s); mesh(ball(.045, 12), '#f5b526', 0, -.17, 0, s); },
+    club(g) { const s = new T.Group(); s.rotation.x = -.45; g.add(s); mesh(cyl(.13, .04, .8, 14), '#a77a4e', 0, .3, 0, s); mesh(ball(.13, 14), '#a77a4e', 0, .7, 0, s); for (let i = 0; i < 7; i++) { const q = i * 2.4, r = .115; const b = mesh(new T.ConeGeometry(.03, .09, 8), '#efe6d2', Math.cos(q) * r, .46 + i * .045, Math.sin(q) * r, s); b.rotation.set(Math.sin(q) * 1.57, 0, -Math.cos(q) * 1.57); } },
+  });
+  // Skins. A blaster skin repaints a blaster's own two main colours and leaves brass, glass and dark parts alone.
+  const PRINT = {
+    stripe(x, s, b) { x.fillStyle = b; for (let i = -s; i < s * 2; i += s / 4) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + s / 8, 0); x.lineTo(i + s / 8 + s, s); x.lineTo(i + s, s); x.fill(); } },
+    dots(x, s, b) { x.fillStyle = b; for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { x.beginPath(); x.arc((i + (j % 2) / 2 + .25) * s / 4, (j + .5) * s / 4, s / 13, 0, 7); x.fill(); } },
+    stars(x, s, b) { for (let i = 0; i < 46; i++) { x.fillStyle = [b, '#ffffff', '#ffd9f0'][i % 3]; x.beginPath(); x.arc(Math.random() * s, Math.random() * s, 1 + Math.random() * 3.4, 0, 7); x.fill(); } },
+    blobs(x, s, b) { x.fillStyle = b; for (let i = 0; i < 15; i++) { x.beginPath(); x.ellipse(Math.random() * s, Math.random() * s, s * .09, s * .055, Math.random() * 3, 0, 7); x.fill(); } },
+    cracks(x, s, b) { x.strokeStyle = b; x.lineWidth = 6; for (let i = 0; i < 9; i++) { x.beginPath(); let a = Math.random() * s, c = Math.random() * s; x.moveTo(a, c); for (let k = 0; k < 4; k++) x.lineTo(a += (Math.random() - .5) * 110, c += (Math.random() - .5) * 110); x.stroke(); } },
+    plain() {},
+  };
+  const FINISH = {
+    Original: { need: 0 }, Candy: { need: 2, a: '#ff8fb0', b: '#fffaf0', p: 'stripe', c: '#d94f86' }, Dino: { need: 5, a: '#6fc04f', b: '#2f7a35', p: 'blobs', c: '#f5b526' },
+    Ice: { need: 9, a: '#bfeaff', b: '#ffffff', p: 'cracks', c: '#3f9fd8', rough: .12 }, Galaxy: { need: 14, a: '#2c1f63', b: '#ffd34d', p: 'stars', c: '#d9488f', rough: .25 }, Lava: { need: 20, a: '#3a1c1c', b: '#ff7a1f', p: 'cracks', c: '#ff4d1f' }, Golden: { need: 30, a: '#f0b93f', b: '#ffe08a', p: 'plain', c: '#fff1d0', rough: .18, metal: .85 },
+  };
+  const prints = {};
+  const print = n => { const f = FINISH[n]; return prints[n] || (prints[n] = [new T.MeshStandardMaterial({ roughness: f.rough || .45, metalness: f.metal || 0, map: canvas(256, (x, s) => { x.fillStyle = f.a; x.fillRect(0, 0, s, s); PRINT[f.p](x, s, f.b); }, 2) }), mat(f.c, f.rough || .45, f.metal || 0)]); };
+  const blaster = (k, skin) => {
+    const g = new T.Group(); BLASTER[k](g);
+    if (skin && skin !== 'Original' && FINISH[skin]) { const seen = []; g.traverse(o => { const m = o.material; if (!m || m.transparent || m.metalness > .5 || m === mat(ink) || m.isMeshBasicMaterial) return; if (!seen.includes(m)) seen.push(m); const i = seen.indexOf(m); if (i < 2) o.material = print(skin)[i]; }); }
+    return g;
+  };
+  // Toy skins paint the tin. Rivals stay red and teammates teal, whatever they wear, so sides are always clear.
+  const PAINT = {
+    Classic: { need: 0, a: '#16a5a6', b: '#0d7779', w: '#fff1d0', p: 'diamond' }, Candy: { need: 2, a: '#ff8fb0', b: '#d94f86', w: '#fffaf0', p: 'stripe' }, Dino: { need: 5, a: '#6fc04f', b: '#2f7a35', w: '#f3e7a8', p: 'dots' },
+    Knight: { need: 9, a: '#aebac8', b: '#5c6b80', w: '#e8edf3', p: 'diamond', metal: .75 }, Pirate: { need: 14, a: '#3a2a4a', b: '#e4442f', w: '#fff1d0', p: 'stripe' }, Astronaut: { need: 20, a: '#f4f6fa', b: '#2f7fd0', w: '#ffb347', p: 'stars' }, Golden: { need: 30, a: '#f0b93f', b: '#b87f16', w: '#fff1c4', p: 'stars', metal: .85 },
+  };
 
   // ---------- tin toys ----------
   const TOPS = {
@@ -63,20 +97,26 @@ window.Toys = T => {
   // The tin body: one turned shape with its paint printed on, like an old toy.
   const barrel = new T.LatheGeometry([[0, .36], [.35, .36], [.392, .4], [.4, .45], [.388, .6], [.366, .8], [.352, .9], [.31, .97], [0, .99]].map(p => new T.Vector2(...p)), 40);
   const tins = {};
-  const tin = team => tins[team] || (tins[team] = new T.MeshStandardMaterial({ roughness: .27, metalness: .3, map: canvas(512, (x, s) => {
-    const [a, b] = team ? ['#e8452f', '#b92d1b'] : ['#16a5a6', '#0d7779'];
-    x.fillStyle = a; x.fillRect(0, 0, s, s); x.fillStyle = '#fff1d0'; x.fillRect(0, s * .4, s, s * .2);
-    for (let i = 0; i < 16; i++) { x.fillStyle = b; x.beginPath(); const q = (i + .5) * 32; x.moveTo(q, s * .425); x.lineTo(q + 12, s * .5); x.lineTo(q, s * .575); x.lineTo(q - 12, s * .5); x.fill(); }
+  const tin = ({ a, b, w, p, metal }) => tins[a + p] || (tins[a + p] = new T.MeshStandardMaterial({ roughness: .27, metalness: metal || .3, map: canvas(512, (x, s) => {
+    x.fillStyle = a; x.fillRect(0, 0, s, s); x.fillStyle = w; x.fillRect(0, s * .4, s, s * .2);
+    for (let i = 0; i < 16; i++) {
+      x.fillStyle = b; x.beginPath(); const q = (i + .5) * 32, y = s * .5;
+      if (p === 'dots') x.arc(q, y + (i % 2 ? 18 : -18), 13, 0, 7); else if (p === 'stripe') { x.moveTo(q - 14, s * .4); x.lineTo(q, s * .4); x.lineTo(q + 14, s * .6); x.lineTo(q, s * .6); }
+      else if (p === 'stars') { if (i % 2) continue; for (let k = 0; k < 10; k++) { const r = k % 2 ? 12 : 29, h = k * Math.PI / 5 - Math.PI / 2; x.lineTo(q + 16 + Math.cos(h) * r, y + Math.sin(h) * r); } }
+      else { x.moveTo(q, s * .425); x.lineTo(q + 12, y); x.lineTo(q, s * .575); x.lineTo(q - 12, y); }
+      x.fill();
+    }
     x.fillStyle = '#f5b526'; for (const y of [.385, .6]) x.fillRect(0, s * y, s, s * .015);
     x.fillStyle = b; for (let i = 0; i < 32; i++) x.fillRect(i * 16, s * .66, 7, s * .12);
     x.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 26; i++) x.fillRect(Math.random() * s, s * (.15 + Math.random() * .7), 2 + Math.random() * 9, 1.5);
   }) }));
   const blot = new T.MeshBasicMaterial({ color: 0x2b1408, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, map: canvas(128, (x, s) => { const q = x.createRadialGradient(64, 64, 4, 64, 64, 62); q.addColorStop(0, 'rgba(255,255,255,.62)'); q.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = q; x.fillRect(0, 0, s, s); }) });
   const edge = new T.MeshBasicMaterial({ color: 0x2b1408, transparent: true, opacity: .42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, map: canvas(128, (x, s) => { x.shadowColor = '#fff'; x.shadowBlur = 20; x.shadowOffsetX = 200; x.fillStyle = '#fff'; for (let i = 0; i < 2; i++) x.fillRect(-200 + 20, 20, s - 40, s - 40); }) });
-  function toy(name, team) {
-    const g = new T.Group(), main = team ? '#e4442f' : '#159a9c', deep = team ? '#a92a1b' : '#0e6669';
+  function toy(name, team, skin = 'Classic') {
+    const S = PAINT[skin] || PAINT.Classic, paint = team === 1 ? { a: '#e8452f', b: '#b92d1b', w: '#fff1d0', p: S.p } : S;
+    const g = new T.Group(), deep = team ? '#a92a1b' : skin === 'Classic' ? '#0e6669' : S.b;
     const body = new T.Group(); g.add(body);
-    mesh(barrel, tin(team), 0, 0, 0, body);
+    mesh(barrel, tin(paint), 0, 0, 0, body);
     const rivets = new T.InstancedMesh(ball(.022, 8), brass(), 24), at = new T.Matrix4();
     for (let i = 0; i < 24; i++) { const q = i % 12 * Math.PI / 6, r = i < 12 ? .392 : .352; at.makeTranslation(Math.sin(q) * r, i < 12 ? .47 : .87, Math.cos(q) * r); rivets.setMatrixAt(i, at); }
     body.add(rivets);
@@ -169,5 +209,5 @@ window.Toys = T => {
     g.add(sky);
     return { ...A, group: g, solids };
   }
-  return { col, mat, mesh, round, cyl, ball, brass, blaster, toy, arena, ARENAS, NAMES: Object.keys(TOPS) };
+  return { col, mat, mesh, round, cyl, ball, brass, blaster, toy, arena, ARENAS, PAINT, FINISH, NAMES: Object.keys(TOPS) };
 };
