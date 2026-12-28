@@ -36,6 +36,11 @@ const fallenSaves = () => new Promise(done => {
   } catch { done([]); }
 });
 const GAMES = [
+  { id: 'hotel', name: 'Hotel Nope', url: '/hotel-nope/', art: 'hotel', unranked: true,
+    added: '2026-12-28', find: 'trap traps troll rage funny comedy platformer jump doors rooms puzzle hard 2d',
+    how: 'Phone, tablet, keyboard or controller',
+    earn: '1 star for each of the 30 rooms you finish without skipping.',
+    stars() { const s = json('hotel-nope-1').s; return Array.isArray(s) ? Math.min(30, s.filter(Boolean).length) : 0; } },
   { id: 'fallen', name: 'Legends of the Fallen Kingdom', url: '/legends-of-the-fallen-kingdom/', art: 'fallen', unranked: true,
     added: '2026-12-28', find: 'rpg fantasy pixel adventure quest warrior wizard rogue cleric turn based battle dungeon village party boss',
     how: 'Phone, tablet, keyboard or controller',

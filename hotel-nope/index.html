@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Hotel Nope</title>
+<meta name="description" content="Your room is just down the hall. The hotel would rather you didn't. 30 rooms of sneaky traps, free in your browser.">
+<meta name="theme-color" content="#1b1426">
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;700&family=Limelight&display=swap">
+<style>
+:root{--ink:#1b1426;--plum:#2a1f33;--cream:#fff1cf;--brass:#e8b04a;--red:#d8343f}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;background:var(--ink);color:var(--cream);font:500 17px/1.4 Jost,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+h1,h2,h3{font-family:Limelight,Georgia,serif;font-weight:400;line-height:1}
+#menu{position:fixed;inset:0 auto 0 0;width:min(440px,100%);overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;justify-content:safe center;align-items:flex-start;padding:22px 30px 22px max(30px,env(safe-area-inset-left));background:var(--plum);border-right:5px solid var(--brass)}
+.back{color:var(--cream);margin-bottom:18px}
+#menu h1{font-size:clamp(56px,7.5vw,82px);line-height:.92;color:var(--brass)}
+#menu>p{margin:14px 0 20px;font-size:19px;max-width:34ch}
+.cta{display:block;width:100%;padding:13px 18px;border-radius:6px;background:var(--red);color:#fff;font:400 24px/1.15 Limelight,Georgia,serif;box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 4px #ff8f86}
+.cta:hover{background:#ec4a54}.cta:active{transform:translateY(2px)}
+.plain{padding:10px 16px;border-radius:6px;background:var(--cream);color:var(--ink);font-weight:700;min-height:46px}
+.plain:hover{background:#fff}
+#menu .plain{width:100%;margin-top:12px}
+#tally{margin-top:14px;color:var(--brass)}#tally:empty{display:none}
+#menu>.how{margin:16px 0 0;font-size:16px}.how b{font-weight:700;color:var(--brass)}
+#hud{position:fixed;inset:0;pointer-events:none;--t:max(8px,env(safe-area-inset-top));--l:max(10px,env(safe-area-inset-left));--r:max(14px,env(safe-area-inset-right));text-shadow:0 0 4px var(--ink),0 0 4px var(--ink),0 2px 3px var(--ink)}
+#hud button{pointer-events:auto;text-shadow:none}
+#tPause{position:absolute;top:var(--t);left:var(--l);width:46px;height:46px;border-radius:6px;background:var(--plum);border:2px solid var(--brass)}#tPause i{display:block;width:15px;height:17px;margin:auto;border:solid var(--cream);border-width:0 5px}
+#place{position:absolute;top:var(--t);left:calc(var(--l) + 58px);font:400 21px/42px Limelight,Georgia,serif;white-space:nowrap}#place,#count{padding:0 14px;border-radius:6px;background:var(--plum);border:2px solid var(--brass);text-shadow:none}#place b{font-weight:400;color:var(--brass);margin-right:9px}
+#count{position:absolute;top:var(--t);right:var(--r);line-height:42px}#count b{color:var(--brass);font-size:21px;margin-left:6px}
+#skip{position:absolute;top:calc(var(--t) + 58px);right:var(--r)}
+#note{position:absolute;left:50%;top:calc(var(--noteY,20%));width:max-content;max-width:min(560px,88vw);transform:translate(-50%,-10px);opacity:0;transition:opacity .12s,transform .15s;background:var(--cream);color:var(--ink);text-shadow:none;border-radius:4px;padding:10px 20px;text-align:center;border:3px solid var(--ink);box-shadow:inset 0 0 0 2px var(--cream),inset 0 0 0 3px var(--brass);font-size:18px;line-height:1.3;text-wrap:balance}
+#note.on{opacity:1;transform:translate(-50%,0)}#note small{display:block;font-size:16px;font-weight:700;color:#a01f2b;margin-top:2px}#note small:empty{display:none}
+#touch{position:fixed;inset:0;pointer-events:none;--u:calc(clamp(58px,16.5vmin,104px)*var(--big,1));--b:max(12px,env(safe-area-inset-bottom))}
+.key{position:absolute;bottom:var(--b);height:var(--u);width:var(--u);border-radius:16px;background:rgba(42,31,51,.62);border:3px solid rgba(232,176,74,.9);display:grid;place-items:center}
+.key svg{width:46%;fill:var(--cream)}.key.held{background:var(--brass)}.key.held svg{fill:var(--ink)}
+#kL{left:max(12px,env(safe-area-inset-left))}#kR{left:calc(max(12px,env(safe-area-inset-left)) + var(--u) + 10px)}#kJ{right:max(14px,env(safe-area-inset-right));width:calc(var(--u)*1.25);background:rgba(216,52,63,.7)}#kJ.held{background:var(--brass)}
+body.tall #touch{--u:calc(clamp(76px,22vmin,124px)*var(--big,1))}body.tall .key{bottom:max(calc(var(--b) + 26px),calc(var(--gap,0px)*.42 - var(--u)*.5))}
+body.touch .mouse{display:none}body:not(.touch) .fingers{display:none}
+.sheet{position:fixed;inset:0;display:grid;place-items:safe center center;overflow:auto;overscroll-behavior:contain;padding:14px;background:rgba(27,20,38,.72)}
+.sheet>div{width:min(420px,100%);background:var(--plum);border:4px solid var(--brass);border-radius:8px;padding:22px}
+.sheet h2{font-size:38px;margin-bottom:14px;color:var(--brass)}.sheet p{margin-bottom:14px}
+.sheet label{display:grid;grid-template-columns:140px 1fr;align-items:center;gap:10px;margin-bottom:12px}
+input[type=range]{width:100%;height:28px;accent-color:var(--red)}input[type=checkbox]{width:24px;height:24px;accent-color:var(--red)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.row>*{flex:1;white-space:nowrap}
+#lift{z-index:2}#lift>div{width:min(560px,100%)}#lift header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}#lift h2{margin:0}
+.storey{display:grid;grid-template-columns:1fr repeat(5,52px);gap:10px;align-items:center;padding:7px 0}.storey h3{font:700 16px/1.2 Jost,sans-serif}
+.storey button{width:52px;height:52px;border-radius:50%;background:var(--cream);color:var(--ink);font-weight:700;border:4px solid #8c7a5a}.storey button.done{background:var(--brass);border-color:#fff3c9}.storey button:disabled{background:#42354f;color:#a79ab5;border-color:#5a4a69;cursor:default}
+@media(max-width:480px){.storey{grid-template-columns:repeat(5,1fr);gap:4px 6px;justify-items:center}.storey h3{grid-column:1/-1;justify-self:start}}
+@media(orientation:portrait){#menu{width:100%;inset:auto 0 0;max-height:72%;border:0;border-top:5px solid var(--brass);justify-content:flex-start}}
+@media(orientation:portrait) and (min-width:600px){#menu{padding:34px 14%}}
+@media(max-height:480px){#menu{justify-content:flex-start;padding-top:12px;padding-bottom:12px}#menu h1{font-size:44px}#menu h1 br{display:none}#menu>p{margin:8px 0 12px;font-size:17px}.back{margin-bottom:8px}#place{font-size:18px}#note{padding:6px 16px;font-size:16px}.sheet h2{font-size:28px;margin-bottom:8px}.sheet label{margin-bottom:4px}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Hotel Nope"></canvas>
+<div id="hud" hidden>
+  <button id="tPause" aria-label="Pause"><i></i></button>
+  <div id="place"><b id="no"></b><span id="where"></span></div>
+  <div id="count">Regrets<b id="ouch"></b></div>
+  <button class="plain" id="skip" hidden>Skip room</button>
+  <div id="note" role="status"><span id="n1"></span><small id="n2"></small></div>
+</div>
+<div id="touch" hidden>
+  <div class="key" id="kL"><svg viewBox="0 0 20 20"><path d="M15 1v18L2 10z"/></svg></div>
+  <div class="key" id="kR"><svg viewBox="0 0 20 20"><path d="M5 1v18l13-9z"/></svg></div>
+  <div class="key" id="kJ"><svg viewBox="0 0 20 20"><path d="M1 13L10 2l9 11h-5v6H6v-6z"/></svg></div>
+</div>
+<main id="menu">
+  <a class="back" href="/games/">Back to the arcade</a>
+  <h1>Hotel<br> Nope</h1>
+  <p>Your room is just down the hall. The hotel would rather you didn't.</p>
+  <button class="cta" id="go"></button>
+  <button class="plain" id="map" hidden>Pick a room</button>
+  <div id="tally"></div>
+  <p class="how mouse"><b>Arrows</b> or <b>A D</b> to walk, <b>Space</b> to jump, <b>R</b> to try again, <b>Esc</b> to pause. Hold jump to go higher.</p>
+  <p class="how fingers">Arrows on the left to walk, big button on the right to jump. Hold it to go higher.</p>
+</main>
+<div class="sheet" id="lift" hidden><div><header><h2>Which room?</h2><button class="plain" id="close">Close</button></header><div id="list"></div></div></div>
+<div class="sheet" id="pause" hidden><div>
+  <h2>Paused</h2>
+  <label>Sound<input id="vol" type="range" min="0" max="1" step=".05"></label>
+  <label>Music<input id="mus" type="range" min="0" max="1" step=".05"></label>
+  <label class="fingers">Button size<input id="big" type="range" min=".8" max="1.35" step=".05"></label>
+  <label>No screen shake<input id="calm" type="checkbox"></label>
+  <button class="cta" id="resume">Keep going</button>
+  <div class="row"><button class="plain" id="pick">Pick a room</button><button class="plain" id="quit">Title screen</button></div>
+</div></div>
+<div class="sheet" id="over" hidden><div>
+  <h2>Checked in</h2><p id="oText"></p><p id="oStars"></p>
+  <button class="cta" id="again">Pick a room</button>
+  <div class="row"><button class="plain" id="home">Title screen</button></div>
+</div></div>
+<script src="sim.js?v=1"></script>
+<script src="view.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
