@@ -20,6 +20,16 @@ const W = {
   hammer: { s: 2, n: 'Squeaky Hammer', d: 'Slow, but it hits hard and sends toys flying.', dmg: 72, rate: .95, reach: 3, knock: 10, like: 2 },
   jack: { s: 3, n: 'Jack Bomb', d: 'Bounces, then pops. Ready again in 11 seconds.', cd: 11 },
   tape: { s: 3, n: 'Sticky Tape', d: 'Patches up 50 health. Ready again in 14 seconds.', cd: 14 },
+  // from other eras
+  catapult: { s: 0, era: 'Middle Ages', n: 'Pocket Catapult', d: 'Hurls a boulder in a high arc. Big burst, slow to load. Great over cover.', dmg: 80, rate: 1.15, mag: 2, rl: 1.9, spr: .004, shot: { v: 19, g: 15, r: 3.7, look: 'rock' }, zoom: 60, like: 11 },
+  disco: { s: 0, era: '1970s', n: 'Disco Flinger', d: 'Flings records that bounce off walls. Bank a shot round a corner.', dmg: 36, rate: .4, mag: 8, rl: 1.6, spr: .006, shot: { v: 32, g: 1.5, hit: 1, skip: 3, life: 2.4, look: 'disc' }, zoom: 58, like: 10 },
+  zapper: { s: 0, era: 'Space Age', n: 'Star Zapper', d: 'Three quick zaps with every pull. Keep all three on target.', dmg: 14, burst: 3, rate: .44, mag: 21, rl: 1.5, spr: .008, zoom: 48, like: 14 },
+  sling: { s: 1, era: 'Stone Age', n: 'Pebble Sling', d: 'Hard-hitting pebbles that drop as they fly. Aim a little high.', dmg: 33, rate: .42, mag: 6, rl: 1.1, spr: .004, shot: { v: 38, g: 10, hit: 1, life: 3, look: 'pebble' }, zoom: 58, like: 11 },
+  pirate: { s: 1, era: 'Age of Sail', n: 'Pirate Popper', d: 'Two mighty pops, then a reload. Make them count.', dmg: 46, rate: .5, mag: 2, rl: 1.15, spr: .012, zoom: 56, like: 9 },
+  bubble: { s: 1, era: 'Far Future', n: 'Bubble Ray', d: 'A stream of drifting bubbles that are hard to dodge up close.', dmg: 12, rate: .1, mag: 20, rl: 1.3, spr: .03, auto: 1, shot: { v: 19, g: -1.2, hit: 1, life: 1.3, wide: .28, look: 'bubble' }, zoom: 62, like: 7 },
+  club: { s: 2, era: 'Stone Age', n: 'Caveman Club', d: 'A heavy thump that shoves rivals back.', dmg: 56, rate: .68, reach: 2.7, knock: 7, like: 2 },
+  sword: { s: 2, era: 'Middle Ages', n: 'Cardboard Sword', d: 'The longest reach of any melee toy.', dmg: 46, rate: .54, reach: 3.5, like: 2.6 },
+  sand: { s: 3, era: 'Ancient Egypt', n: 'Hourglass', d: 'Slows rivals near you for 3 seconds. Ready again in 13 seconds.', cd: 13 },
   pogo: { s: 3, n: 'Pogo Spring', d: 'Springs you up and forward. Ready again in 6 seconds.', cd: 6 },
 };
 const SLOT = ['Main', 'Side', 'Melee', 'Gadget'];
@@ -30,7 +40,10 @@ const TOY_NAME = { Bolt: 'Bolt', Teacup: 'Teacup', Tick: 'Sir Tick', Whirly: 'Wh
 // ---------- save: the arcade reads `w` ----------
 const KEY = 'windup-showdown-1';
 let save = {}; try { save = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
-save = { w: {}, kit: ['cork', 'pea', 'ruler', 'jack'], toy: 'Bolt', arena: 0, size: 0, level: 0, sens: 1, vol: .7, mus: .35, auto: true, ...save };
+save = { w: {}, kit: ['cork', 'pea', 'ruler', 'jack'], toy: 'Bolt', arena: 0, size: 0, level: 0, skin: 'Classic', finish: 'Original', sens: 1, vol: .7, mus: .35, auto: true, ...save };
+for (let i = 0; i < 4; i++) if (!W[save.kit[i]] || W[save.kit[i]].s !== i) save.kit[i] = ['cork', 'pea', 'ruler', 'jack'][i];
+const earned = () => { let n = 0; for (let a = 0; a < 3; a++) LEVEL.forEach((l, j) => { if (save.w[a + '-' + j]) n += l.star; }); return n; };
+for (const [k, L, d] of [['skin', K.PAINT, 'Classic'], ['finish', K.FINISH, 'Original']]) if (!L[save[k]] || L[save[k]].need > earned()) save[k] = d;
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} };
 
 // ---------- sound: all made here, nothing loaded ----------
@@ -50,6 +63,8 @@ const SND = {
   cork: v => { tone(520, 190, .07, 'triangle', .5 * v); puff(1800, .05, .4 * v); }, marble: v => { puff(700, .2, .9 * v); tone(210, 70, .16, 'triangle', .7 * v); for (let i = 0; i < 4; i++) tone(1500 + random() * 900, 1200, .04, 'sine', .12 * v, .05 + i * .03); },
   band: v => { tone(880, 110, .22, 'sawtooth', .32 * v); puff(2600, .08, .6 * v); }, glitter: v => { tone(170, 420, .16, 'triangle', .6 * v); puff(500, .15, .5 * v); }, pea: v => tone(900, 380, .07, 'square', .2 * v), button: v => tone(1300, 760, .035, 'square', .15 * v),
   ruler: v => puff(1400, .13, .45 * v), hammer: v => { puff(600, .18, .5 * v); tone(700, 1400, .1, 'sine', .25 * v, .12); }, boom: v => { puff(260, .5, 1 * v); tone(130, 38, .4, 'triangle', .9 * v); for (let i = 0; i < 6; i++) tone(1400 + random() * 1600, 900, .1, 'sine', .08 * v, .05 + i * .04); },
+  catapult: v => { puff(500, .12, .6 * v); tone(140, 300, .18, 'triangle', .6 * v); tone(90, 60, .12, 'square', .2 * v, .04); }, disco: v => { tone(420, 1250, .13, 'sawtooth', .16 * v); tone(840, 1680, .1, 'sine', .22 * v, .03); }, zapper: v => tone(1900, 420, .09, 'sawtooth', .2 * v), sling: v => { tone(240, 520, .08, 'sine', .4 * v); puff(1700, .06, .5 * v); },
+  pirate: v => { puff(480, .2, .9 * v); tone(260, 60, .16, 'triangle', .8 * v); }, bubble: v => tone(480 + random() * 260, 980, .06, 'sine', .28 * v), sword: v => { puff(2400, .12, .4 * v); tone(900, 1300, .06, 'triangle', .12 * v); }, club: v => { puff(380, .18, .6 * v); tone(120, 70, .14, 'triangle', .4 * v, .06); }, sand: v => { for (let i = 0; i < 6; i++) tone(900 - i * 90, 860 - i * 90, .07, 'triangle', .24 * v, i * .07); puff(3200, .5, .3 * v); },
   hit: () => tone(1250, 1500, .05, 'square', .16), crit: () => { tone(1500, 2100, .08, 'square', .2); tone(2300, 2600, .1, 'sine', .2, .05); }, ouch: () => { puff(350, .12, .6); tone(200, 120, .1, 'square', .2); }, ko: v => { for (let i = 0; i < 9; i++) tone(700 - i * 60, 500 - i * 45, .05, 'square', .2 * v, i * .06); tone(140, 60, .3, 'triangle', .5 * v, .5); },
   jump: v => tone(260, 420, .09, 'sine', .22 * v), boing: v => { tone(160, 620, .28, 'sine', .55 * v); tone(240, 700, .24, 'triangle', .25 * v, .03); }, skid: v => puff(900, .25, .4 * v), load: v => { for (let i = 0; i < 4; i++) puff(3000, .03, .35 * v, i * .09); }, ready: v => tone(620, 930, .08, 'triangle', .3 * v), empty: () => puff(2500, .03, .3), tape: v => puff(2100, .5, .5 * v), step: v => { puff(1500, .035, .16 * v); tone(330, 210, .03, 'triangle', .09 * v); }, land: v => { puff(420, .08, .35 * v); tone(150, 90, .08, 'triangle', .25 * v); }, down: () => [784, 1175, 1568].forEach((f, i) => tone(f, f, .12, 'triangle', .3, i * .05)), tick: () => tone(1100, 1000, .04, 'square', .2), start: () => { tone(520, 520, .1, 'triangle', .4); tone(780, 780, .22, 'triangle', .45, .1); },
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .2, 'triangle', .4, i * .11)), lose: () => [440, 370, 294].forEach((f, i) => tone(f, f * .97, .25, 'triangle', .35, i * .15)),
@@ -136,22 +151,24 @@ function route(from, to) {
 
 // ---------- toys in play ----------
 let all = [], me, wins = [0, 0], clock = 0, wait = 0, shots = [], bits = [], fades = [], spare = null, view, lead = 0;
-function make(team, i, kit, name) {
-  const m = K.toy(name, team); scene.add(m.g);
+const hand = (k, f) => { const b = K.blaster(k, f); b.scale.setScalar(1.15); return b; };
+function make(team, i, kit, name, mine) {
+  const paint = mine ? save.skin : team ? any(Object.keys(K.PAINT)) : 'Classic', f = mine ? save.finish : random() < .5 ? 'Original' : any(Object.keys(K.FINISH)), m = K.toy(name, team, paint); scene.add(m.g);
   const a = { team, i, m, name: TOY_NAME[name], p: V(), v: V(), yaw: 0, pitch: 0, bot: true, kit, lift: 0, walk: random() * 9, o: V(), r: V(), foot: 0, want: { x: 0, z: 0, fire: false, zoom: false, jump: false } };
-  a.arms = kit.slice(0, 3).map(k => { const b = K.blaster(k); b.scale.setScalar(1.15); m.hand.add(b); return b; }); return a;
+  a.arms = kit.slice(0, 3).map(k => { const b = hand(k, f); m.hand.add(b); return b; }); return a;
 }
 function place(a) {
   const n = floor(all.length / 2), s = a.team ? 1 : -1;
-  Object.assign(a, { hp: 100, slot: 0, cool: 0, load: 0, gad: 0, mend: 0, dash: 0, dashT: 0, ground: true, lift: 0, bloom: 0, kick: 0, swing: 0, flash: 0, zoomed: false, ammo: a.kit.slice(0, 3).map(k => W[k].mag || 0), path: [], tk: random() * .3, seen: 0, stuck: 0, foe: null, tap: 0, air: 0, jumpT: 0, rec: 0, burst: 0, calm: .7 + random() * .5, goT: 0, err: [0, 0], errT: 0, spun: 0 });
+  Object.assign(a, { hp: 100, slot: 0, cool: 0, load: 0, gad: 0, mend: 0, dash: 0, dashT: 0, ground: true, lift: 0, bloom: 0, kick: 0, swing: 0, flash: 0, zoomed: false, ammo: a.kit.slice(0, 3).map(k => W[k].mag || 0), path: [], tk: random() * .3, seen: 0, stuck: 0, foe: null, tap: 0, que: 0, queT: 0, slow: 0, air: 0, jumpT: 0, rec: 0, burst: 0, calm: .7 + random() * .5, goT: 0, err: [0, 0], errT: 0, spun: 0 });
   a.p.set(s * (A.hx - 1.3), 0, s * (a.i - (n - 1) / 2) * 3.2); a.o.copy(a.p); a.r.copy(a.p); a.v.set(0, 0, 0); a.yaw = s > 0 ? PI / 2 : -PI / 2; a.pitch = 0; a.m.g.visible = true;
 }
 const gun = a => W[a.kit[a.slot]];
-function swap(a, s) { if (s === a.slot || a.hp <= 0) return; a.slot = s; a.load = 0; a.cool = max(a.cool, .16); a.kick = -.6; a.zoomed = false; if (a === me) slots(); }
+function swap(a, s) { if (s === a.slot || a.hp <= 0) return; a.slot = s; a.load = 0; a.que = 0; a.cool = max(a.cool, .16); a.kick = -.6; a.zoomed = false; if (a === me) slots(); }
 function reload(a) { const w = gun(a); if (!w.mag || a.load || a.ammo[a.slot] === w.mag) return; a.load = w.rl; play('load', a.p); }
-function fire(a) {
+function fire(a, follow) {
   const w = gun(a), k = a.kit[a.slot]; if (a.cool > 0 || a.load || a.hp <= 0) return;
   if (w.mag && !a.ammo[a.slot]) { if (a === me) play('empty'); a.cool = .25; reload(a); return; }
+  if (w.burst && !a.que && !follow) { a.que = w.burst - 1; a.queT = .065; }
   a.cool = w.rate; a.kick = 1; play(k, a === me ? null : a.p); const o = eye(a), d0 = aim(a.yaw, a.pitch);
   if (w.reach) {
     a.swing = 1; let got = null, t = w.reach;
@@ -175,8 +192,20 @@ function fire(a) {
 const muzzle = a => a === me && !view.third ? camera.localToWorld(V(a.zoomed ? 0 : .16, -.1, -.6)) : a.m.hand.getWorldPosition(V()).add(aim(a.yaw, a.pitch).multiplyScalar(.6));
 function throwIt(a, from, d, k) {
   const s = W[k].shot, o = eye(a).addScaledVector(d, .5), m = new T.Group();
-  if (s) K.mesh(K.ball(.16, 12), '#ff8fb0', 0, 0, 0, m); else { K.mesh(K.round(.3, .3, .3, .05), '#e4442f', 0, 0, 0, m); K.mesh(K.round(.32, .07, .32, .02), '#f5b526', 0, 0, 0, m); }
-  m.position.copy(o); scene.add(m); shots.push({ m, p: o, v: d.clone().multiplyScalar(s ? s.v : 15).add(V(a.v.x * .4, s ? 0 : 3, a.v.z * .4)), a, k, g: s ? s.g : 18, fuse: s ? 4 : 1.25, pop: !!s, r: s ? s.r : 4 });
+  if (s && s.look) LOOK[s.look](m); else if (s) K.mesh(K.ball(.16, 12), '#ff8fb0', 0, 0, 0, m); else { K.mesh(K.round(.3, .3, .3, .05), '#e4442f', 0, 0, 0, m); K.mesh(K.round(.32, .07, .32, .02), '#f5b526', 0, 0, 0, m); }
+  m.position.copy(o); scene.add(m); shots.push({ m, p: o, v: d.clone().multiplyScalar(s ? s.v : 15).add(V(a.v.x * .4, s ? 0 : 3, a.v.z * .4)), a, k, g: s ? s.g : 18, fuse: s ? s.life || 4 : 1.25, pop: !!s && !s.hit, r: s ? s.r : 4, hit: s && s.hit, skip: s && s.skip || 0, wide: s && s.wide || 0 });
+}
+const LOOK = {
+  rock: m => K.mesh(K.ball(.24, 8), '#b8b0a4', 0, 0, 0, m), pebble: m => K.mesh(K.ball(.085, 8), '#a7a29a', 0, 0, 0, m),
+  disc: m => { K.mesh(K.cyl(.21, .21, .035, 24), '#2b1d2e', 0, 0, 0, m); K.mesh(K.cyl(.08, .08, .04, 18), '#f5b526', 0, 0, 0, m); },
+  bubble: m => { const b = K.mesh(K.ball(.13, 14), glass, 0, 0, 0, m); b.scale.setScalar(.7 + random() * .6); b.castShadow = false; },
+}, glass = new T.MeshStandardMaterial({ color: K.col('#c9f6ff'), roughness: .05, metalness: .1, transparent: true, opacity: .6 });
+// A flying thing that hurts whoever it touches instead of bursting.
+function touchDown(s, h, d) {
+  if (h.a) { harm(h.a, W[s.k].dmg * (h.part === 'key' ? 2 : h.part === 'head' ? 1.5 : 1), s.a, h.part, s.k); spark(s.p, 5, [TINT[s.k], '#fff1d0']); return true; }
+  if (!h.wall) return false;
+  if (s.skip-- > 0) { s.v['xyz'[h.wall[0]]] *= -1; ring(s.p, h.wall, .25); play('tick', s.p); return false; }
+  ring(s.p, h.wall, .2); spark(s.p, 4, [TINT[s.k], '#fff1d0']); return true;
 }
 function boom(s) {
   dust(s.p, 10); shake = max(shake, 1.6 * near(s.p)); glint = 1; spot1.position.copy(s.p); spot1.position.y += .5;
@@ -192,6 +221,7 @@ function gadget(a) {
   if (a.gad > 0 || a.hp <= 0 || state !== 'play') return; const k = a.kit[3]; if (k === 'tape' && a.hp >= 100) return; a.gad = W[k].cd;
   if (k === 'jack') { throwIt(a, muzzle(a), aim(a.yaw, a.pitch), k); play('ruler', a.p); }
   if (k === 'tape') { a.mend = 50; play('tape', a.p); }
+  if (k === 'sand') { play('sand', a.p); const c = a.p.clone(); c.y += .1; ring(c, [1], 9); spark(V(c.x, c.y + 1, c.z), 26, ['#f5d38a', '#fff1d0'], 9); for (const b of all) if (b.team !== a.team && b.hp > 0 && b.p.distanceTo(a.p) < 9) { b.slow = 3; if (a === me) b.bar = 3; } }
   if (k === 'pogo') { a.v.addScaledVector(aim(a.yaw, 0), 8); a.v.y = 12.5; a.ground = false; play('boing', a.p); }
 }
 function harm(b, n, by, part, k) {
@@ -214,7 +244,7 @@ function fade(m, t, grow = 0) { scene.add(m); fades.push({ m, t, all: t, grow })
 function ring(p, w, r) { const m = new T.Mesh(hoop, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, side: T.DoubleSide })); m.position.copy(p); if (w && w[0] === 1) m.rotation.x = PI / 2; else if (w && w[0] === 0) m.rotation.y = PI / 2; m.scale.setScalar(.01); fade(m, .2, r); }
 function flash(a, p, k) { if (W[k].reach) return; const m = new T.Mesh(star, new T.MeshBasicMaterial({ color: K.col('#ffe9a8'), transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending })); m.position.copy(p); m.quaternion.copy(camera.quaternion); m.rotateZ(random() * 6); m.scale.setScalar((a === me ? .1 : .32) * (W[k].auto ? 1 : 1.5)); fade(m, .055); if (a === me || glint < .3) { glint = W[k].auto ? .5 : .9; spot1.position.copy(p); } }
 function burst(b) { const p = b.p.clone(); p.y += .8; const c = b.team ? '#e4442f' : '#159a9c'; for (let i = 0; i < 16; i++) bit(p, V(random() * 8 - 4, 3 + random() * 6, random() * 8 - 4), .16 + random() * .2, i % 2 ? K.brass() : K.mat(c), i % 3 ? gear : cube, 1.6 + random()); spark(p, 26, ['#f5b526', '#fff1d0', c], 6); }
-const TINT = { cork: '#e8bd84', marble: '#9fe6ff', band: '#ff7a5e', pea: '#a5ec7c', button: '#ffd34d' };
+const TINT = { cork: '#e8bd84', marble: '#9fe6ff', band: '#ff7a5e', pea: '#a5ec7c', button: '#ffd34d', zapper: '#7dfff0', pirate: '#ffc27a', disco: '#ff8fd0', sling: '#cfc8bc', bubble: '#bdf3ff' };
 function trail(a, b, k) { const d = b.clone().sub(a), l = d.length(); if (l < .5) return; const m = new T.Mesh(stick, new T.MeshBasicMaterial({ color: K.col(TINT[k]), transparent: true, opacity: .85, depthWrite: false })); m.scale.set(k === 'band' ? .035 : .018, k === 'band' ? .035 : .018, l); m.position.copy(a).addScaledVector(d, .5); m.lookAt(b); scene.add(m); fades.push({ m, t: k === 'band' ? .22 : .08, all: k === 'band' ? .22 : .08 }); }
 function clean() { for (const l of [shots, bits, fades]) { for (const o of l) scene.remove(o.m); l.length = 0; } }
 
@@ -245,30 +275,32 @@ function think(a, dt) {
   }
   // aim: turn towards the target at a limited speed, with an error that shrinks the longer it is in view
   if ((a.errT -= dt) <= 0) { a.errT = .35 + random() * .3; const e = L.err * (1 + 1.4 / (1 + a.seen * 1.6)); a.err = [(random() * 2 - 1) * e, (random() * 2 - 1) * e * .6]; }
-  let ty, tp = 0; if (a.see || a.spun > 0) { const lob = g.shot ? dist * dist * g.shot.g / (2 * g.shot.v * g.shot.v) : 0; ty = Math.atan2(-to.x, -to.z) + a.err[0]; tp = Math.atan2(to.y + (g.shot ? .2 : .85) + lob - EYE, hypot(to.x, to.z)) + a.err[1]; } else ty = w.x || w.z ? Math.atan2(-w.x, -w.z) : a.yaw;
+  let ty, tp = 0; if (a.see || a.spun > 0) { const lob = g.shot ? dist * dist * g.shot.g / (2 * g.shot.v * g.shot.v) : 0; if (g.shot) { const q = min(.6, dist / g.shot.v) * .8; to.x += f.v.x * q; to.z += f.v.z * q; } ty = Math.atan2(-to.x, -to.z) + a.err[0]; tp = Math.atan2(to.y + (g.shot ? .2 : .85) + lob - EYE, hypot(to.x, to.z)) + a.err[1]; } else ty = w.x || w.z ? Math.atan2(-w.x, -w.z) : a.yaw;
   const dy = turn(ty - a.yaw), s = L.turn * dt; a.yaw += clamp(dy * min(1, dt * 14), -s, s); a.pitch += clamp((tp - a.pitch) * min(1, dt * 14), -s, s);
   a.zoomed = !!(g.scope && a.see);
   a.calm -= dt; if ((a.burst -= dt) < -[.45, .3, .16][a.team ? save.level : 1]) a.burst = .45 + random() * .5;
   if (a.see && a.calm <= 0 && (a.burst > 0 || !g.auto) && a.seen > L.react && abs(dy) < .12 + .5 / max(1, dist)) w.fire = g.reach ? dist < g.reach : random() < L.fire * (g.auto ? 1 : dt * 9);
-  if (a.gad <= 0) { const k = a.kit[3]; if (k === 'tape' && a.hp < 50 && !a.see) gadget(a); if (k === 'jack' && a.see && a.seen > 1 && dist > 5 && dist < 14 && random() < dt * .35 * L.fire) { const old = a.pitch; a.pitch += .15; gadget(a); a.pitch = old; } }
+  if (a.gad <= 0) { const k = a.kit[3]; if (k === 'tape' && a.hp < 50 && !a.see) gadget(a); if (k === 'sand' && a.see && dist < 7 && random() < dt * .8) gadget(a); if (k === 'jack' && a.see && a.seen > 1 && dist > 5 && dist < 14 && random() < dt * .35 * L.fire) { const old = a.pitch; a.pitch += .15; gadget(a); a.pitch = old; } }
 }
 
 // ---------- one step of play ----------
 function step(a, dt) {
   if (a.hp <= 0) return; const w = a.want, g = gun(a), l = hypot(w.x, w.z) || 1, sp = a.bot ? a.team ? [5.2, 5.8, 6.4][save.level] : 6 : a.zoomed ? 4.2 : 6.9, k = a.ground ? a.dashT > 0 ? 1.2 : 17 : a.bot ? 3.2 : l > .1 && (w.x || w.z) ? 5.5 : 1.2;
-  const tx = w.x / max(1, l) * sp, tz = w.z / max(1, l) * sp; a.v.x += (tx - a.v.x) * min(1, k * dt); a.v.z += (tz - a.v.z) * min(1, k * dt);
+  a.slow -= dt; const go = sp * (a.slow > 0 ? .45 : 1), tx = w.x / max(1, l) * go, tz = w.z / max(1, l) * go; a.v.x += (tx - a.v.x) * min(1, k * dt); a.v.z += (tz - a.v.z) * min(1, k * dt);
   a.air = a.ground ? 0 : a.air + dt; a.jumpT -= dt;
   if ((w.jump || a.jumpT > 0) && (a.ground || a.air < .1 && a.v.y <= 0)) { a.v.y = 8.5; a.ground = false; a.air = 1; a.jumpT = 0; play('jump', a.p); }
   if (a.rec > 0) { const b = a.rec * min(1, dt * 8); a.rec -= b; a.pitch -= b; } a.v.y -= G * dt; move(a, dt);
   a.lift *= Math.exp(-dt * 11); a.dash -= dt; a.dashT -= dt; a.cool -= dt; a.gad -= dt; a.bloom = max(0, a.bloom - dt * 2.2); a.kick *= Math.exp(-dt * 13); a.swing = max(0, a.swing - dt / .28); a.flash = max(0, a.flash - dt * 6);
   if (a.load) { a.load -= dt; if (a.load <= 0) { a.load = 0; a.ammo[a.slot] = g.mag; if (a === me) play('ready'); } }
   if (a.mend > 0) { const n = min(a.mend, dt * 38); a.mend -= n; a.hp = min(100, a.hp + n); }
-  if (w.fire || a.tap > 0) { if (a.cool <= 0) a.tap = 0; fire(a); } a.tap = max(0, a.tap - dt);
+  if (a.que > 0 && (a.queT -= dt) <= 0) { a.que--; a.queT = .065; a.cool = 0; if (a.ammo[a.slot] > 0) fire(a, true); else a.que = 0; }
+  if ((w.fire || a.tap > 0) && !a.que) { if (a.cool <= 0) a.tap = 0; fire(a); } a.tap = max(0, a.tap - dt);
 }
 function skid(a) { if (a.dash > 0 || a.hp <= 0 || state !== 'play') return; const w = a.want, l = hypot(w.x, w.z), d = l ? V(w.x / l, 0, w.z / l) : aim(a.yaw, 0); a.v.x = d.x * 13; a.v.z = d.z * 13; a.dash = 1.25; a.dashT = .32; if (a.ground) dust(a.p, 6); play('skid', a.p); }
 function fly(dt) {
   for (let i = shots.length; i--;) {
-    const s = shots[i]; s.fuse -= dt; s.v.y -= s.g * dt; const l = s.v.length() * dt, d = s.v.clone().normalize(), h = ray(s.p, d, l + .15, s.a);
+    const s = shots[i]; s.fuse -= dt; s.v.y -= s.g * dt; const l = s.v.length() * dt, d = s.v.clone().normalize(), h = ray(s.p, d, l + .15 + s.wide, s.a);
+    if (s.hit) { if (h.a || h.wall) s.p.addScaledVector(d, max(0, h.t - .12)); else s.p.addScaledVector(d, l); s.m.position.copy(s.p); if (s.k === 'disco') s.m.rotation.y += dt * 25; if (touchDown(s, h, d) || s.fuse <= 0) { shots.splice(i, 1); scene.remove(s.m); } continue; }
     if (h.a || h.wall && s.pop) { s.p.addScaledVector(d, max(0, h.t - .1)); s.fuse = 0; }
     else if (h.wall) { s.p.addScaledVector(d, max(0, h.t - .16)); const k = 'xyz'[h.wall[0]]; s.v[k] *= -.5; if (k === 'y') { s.v.x *= .7; s.v.z *= .7; } if (s.v.length() > 2) play('tick'); } else s.p.addScaledVector(d, l);
     s.m.position.copy(s.p); s.m.rotation.x += dt * 9; s.m.rotation.z += dt * 6; if (s.fuse <= 0) { shots.splice(i, 1); scene.remove(s.m); boom(s); }
@@ -284,16 +316,16 @@ function pose(a, dt, t) {
 // ---------- rounds ----------
 function begin() {
   wake(); keep(); build(save.arena); for (const a of all) { scene.remove(a.m.g); if (a.tag) a.tag.remove(); } all = []; wins = [0, 0]; const n = save.size + 1, names = K.NAMES.filter(x => x !== save.toy);
-  me = make(0, 0, [...save.kit], save.toy); me.bot = false; all.push(me);
-  const kit = () => [any(['cork', 'cork', 'marble', 'band', 'glitter']), any(['pea', 'button']), any(['ruler', 'hammer']), any(['jack', 'tape'])];
+  me = make(0, 0, [...save.kit], save.toy, true); me.bot = false; all.push(me);
+  const kit = () => [any(['cork', 'cork', 'marble', 'band', 'glitter', 'catapult', 'disco', 'zapper', 'zapper']), any(['pea', 'button', 'sling', 'pirate', 'bubble']), any(['ruler', 'hammer', 'club', 'sword']), any(['jack', 'tape', 'jack', 'tape', 'sand'])];
   for (let i = 1; i < n; i++) all.push(make(0, i, kit(), names[i])); for (let i = 0; i < n; i++) all.push(make(1, i, kit(), names[i % 3]));
   if (view && view.gun) camera.remove(view.gun); view = { third: false, a: null }; if (doll) { scene.remove(doll.g); doll = null; } $('menu').hidden = $('go').hidden = $('over').hidden = true; $('hud').hidden = false; $('touch').hidden = !document.body.classList.contains('touch'); $('feed').replaceChildren(); arm(); round(); lock();
 }
 function arm() {   // the blaster you see in front of you
-  if (view.gun) camera.remove(view.gun); view.gun = new T.Group(); view.arms = me.kit.slice(0, 3).map(k => { const b = K.blaster(k); b.traverse(o => { o.castShadow = false; o.receiveShadow = false; }); const h = K.mesh(K.ball(.1, 16), K.mat('#ffffff', .5), 0, -.16, k === 'ruler' || k === 'hammer' ? .04 : .13, b); h.scale.set(1, 1.1, 1.05); const c = K.mesh(K.cyl(.075, .1, .3), K.mat('#159a9c', .3, .25), 0, -.24, .3, b); c.rotation.x = 1.1; for (const q of [h, c]) q.castShadow = false; view.gun.add(b); return b; }); view.gun.scale.setScalar(.42); camera.add(view.gun);
+  if (view.gun) camera.remove(view.gun); view.gun = new T.Group(); view.arms = me.kit.slice(0, 3).map(k => { const b = K.blaster(k, save.finish); b.traverse(o => { o.castShadow = false; o.receiveShadow = false; }); const h = K.mesh(K.ball(.1, 16), K.mat('#ffffff', .5), 0, -.16, W[k].s === 2 ? .04 : .13, b); h.scale.set(1, 1.1, 1.05); const c = K.mesh(K.cyl(.075, .1, .3), K.mat('#159a9c', .3, .25), 0, -.24, .3, b); c.rotation.x = 1.1; for (const q of [h, c]) q.castShadow = false; view.gun.add(b); return b; }); view.gun.scale.setScalar(.42); camera.add(view.gun);
 }
 function round() {
-  clean(); if (me.kit.join() !== save.kit.join()) { me.kit = [...save.kit]; me.arms.forEach(b => me.m.hand.remove(b)); me.arms = me.kit.slice(0, 3).map(k => { const b = K.blaster(k); b.scale.setScalar(1.15); me.m.hand.add(b); return b; }); arm(); }
+  clean(); if (me.kit.join() !== save.kit.join()) { me.kit = [...save.kit]; me.arms.forEach(b => me.m.hand.remove(b)); me.arms = me.kit.slice(0, 3).map(k => { const b = hand(k, save.finish); me.m.hand.add(b); return b; }); arm(); }
   all.forEach(place); view.third = false; view.a = null; state = 'count'; wait = 2.4; clock = ROUND; lead = 4; hurt = 0; aside(); slots(); pips();
 }
 function finish(team) {
@@ -304,6 +336,7 @@ function done() {
   state = 'over'; free(); const won = wins[0] > wins[1], k = save.arena + '-' + save.level, fresh = won && !save.w[k]; if (won) { save.w[k] = 1; keep(); }
   $('oTitle').textContent = won ? 'You win!' : 'So close'; $('oText').textContent = `${wins[0]} to ${wins[1]} on ${A.name}, ${LEVEL[save.level].n}.`;
   $('stars').textContent = fresh ? `You earned ${LEVEL[save.level].star} arcade stars.` : won ? 'You already have the stars for this one. Try another arena or tougher rivals.' : `Win here for ${LEVEL[save.level].star} arcade stars.`;
+  if (fresh) { const now = earned(), was = now - LEVEL[save.level].star, got = [...Object.entries(K.PAINT).map(e => [e[0] + ' toy skin', e[1].need]), ...Object.entries(K.FINISH).map(e => [e[0] + ' blaster skin', e[1].need])].filter(e => e[1] > was && e[1] <= now).map(e => e[0]); if (got.length) $('stars').textContent += ` Unlocked: ${got.join(', ')}.`; }
   if (won && !fresh || fresh) spark(camera.position.clone().add(aim(me.yaw, 0).multiplyScalar(4)), 40, ['#f5b526', '#35c4c0', '#e4442f'], 6); $('over').hidden = false; $('touch').hidden = true; $('again').focus();
 }
 function menu() { state = 'menu'; free(); clean(); for (const a of all) { scene.remove(a.m.g); if (a.tag) a.tag.remove(); } all = []; if (view && view.gun) camera.remove(view.gun); for (const i of ['hud', 'touch', 'pause', 'over']) $(i).hidden = true; $('menu').hidden = $('go').hidden = false; camera.fov = 45; options(); showDoll(); aside(); }
@@ -320,7 +353,7 @@ const nums = []; function number(b, n, x) { const u = nums.find(q => q.b === b &
 function hud(dt) {
   const w = gun(me); put('hp', Math.ceil(me.hp)); $('hpbar').style.width = me.hp + '%'; $('hpbar').style.background = me.hp > 35 ? '' : 'var(--red)'; put('clock', String(max(0, Math.ceil(clock))));
   const am = w.mag ? me.load ? 'Reloading' : `${me.ammo[me.slot]} / ${w.mag}` : w.n; put('ammo', am); const gd = $('slots').children[3]; if (gd) { const c = Math.ceil(me.gad); gd.classList.toggle('wait', c > 0); gd.textContent = `Q ${W[me.kit[3]].n}${c > 0 ? ' ' + c : ''}`; } put('tGad', me.gad > 0 ? String(Math.ceil(me.gad)) : 'Gadget');
-  const n = t => all.filter(a => a.team === t && a.hp > 0).length; put('alive', all.length > 2 ? `${n(0)} against ${n(1)}` : '');
+  const n = t => all.filter(a => a.team === t && a.hp > 0).length; put('alive', me.slow > 0 && me.hp > 0 ? 'Slowed by an Hourglass' : all.length > 2 ? `${n(0)} against ${n(1)}` : '');
   const sc = me.zoomed && w.scope && !view.third; $('scope').hidden = !sc; $('cross').hidden = view.third || w.scope && !me.zoomed; $('cross').style.setProperty('--g', (sc ? 3 : 5 + ((w.spr || 0) * (me.zoomed ? .5 : 1) + me.bloom * .012) * 420) + 'px');
   hurt = max(0, hurt - dt * 1.6); $('hurt').style.opacity = hurt * .7; fromT = max(0, fromT - dt); $('from').style.opacity = fromT; $('from').style.transform = `rotate(${-from}rad)`; mark = max(0, mark - dt * 5); $('mark').style.opacity = mark; $('mark').style.color = ''; $('mark').firstElementChild.style.stroke = markX ? '#f5b526' : '#fff';
   for (const a of all) if (a.team) {   // a health bar over rivals you have just hit
@@ -422,16 +455,18 @@ for (const n of ['gesturestart', 'dblclick', 'selectstart']) document.addEventLi
 
 // ---------- menu ----------
 let doll;
-function showDoll() { build(save.arena); if (doll) scene.remove(doll.g); doll = K.toy(save.toy, 0); const b = K.blaster(save.kit[0]); b.scale.setScalar(1.15); doll.hand.add(b); const z = A.hz - 3.4, x = [1.6, 0, -2.2][save.arena]; doll.g.position.set(x, 0, z); scene.add(doll.g); camera.position.set(x, 1.35, z + 4.4); camera.rotation.set(-.09, 0, 0, 'YXZ'); }
-function pickers(box, list, now, set) { box.replaceChildren(...list.map(([v, n, d, x]) => { const b = el('button', 'opt', n); b.type = 'button'; b.setAttribute('aria-pressed', String(v === now)); if (d) b.append(el('small', '', d)); if (x) b.append(el('i', '', x)); b.onclick = () => { wake(); play('tick'); const i = [...box.children].indexOf(b); set(v); keep(); if (box.children[i]) box.children[i].focus({ preventScroll: true }); }; return b; })); }
+function showDoll() { build(save.arena); if (doll) scene.remove(doll.g); doll = K.toy(save.toy, 0, save.skin); const b = K.blaster(save.kit[0], save.finish); b.scale.setScalar(1.15); doll.hand.add(b); const z = A.hz - 3.4, x = [1.6, 0, -2.2][save.arena]; doll.g.position.set(x, 0, z); scene.add(doll.g); camera.position.set(x, 1.35, z + 4.4); camera.rotation.set(-.09, 0, 0, 'YXZ'); }
+function pickers(box, list, now, set) { box.replaceChildren(...list.map(([v, n, d, x, sw, shut]) => { const b = el('button', 'opt', n); if (sw) { const c = el('span', 'sw'); c.style.background = sw; b.prepend(c); } b.disabled = !!shut; b.type = 'button'; b.setAttribute('aria-pressed', String(v === now)); if (d) b.append(el('small', '', d)); if (x) b.append(el('i', '', x)); b.onclick = () => { wake(); play('tick'); const i = [...box.children].indexOf(b); set(v); keep(); if (box.children[i]) box.children[i].focus({ preventScroll: true }); }; return b; })); }
 function kit(box) {
-  box.replaceChildren(...SLOT.flatMap((s, i) => { const r = el('div', 'row'); pickers(r, Object.keys(W).filter(k => W[k].s === i).map(k => [k, W[k].n]), save.kit[i], k => { save.kit[i] = k; if (state === 'menu') { $('about').textContent = W[k].d; showDoll(); } [...r.children].forEach(c => c.setAttribute('aria-pressed', String(c.textContent === W[k].n))); }); return [el('b', '', s), r]; }));
+  box.replaceChildren(...SLOT.flatMap((s, i) => { const r = el('div', 'row'); pickers(r, Object.keys(W).filter(k => W[k].s === i).map(k => [k, W[k].n, W[k].era || 'Toy box']), save.kit[i], k => { save.kit[i] = k; if (state === 'menu') { $('about').textContent = W[k].d; showDoll(); } [...r.children].forEach(c => c.setAttribute('aria-pressed', String(c.firstChild.textContent === W[k].n))); }); return [el('b', '', s), r]; }));
 }
 function options() {
   pickers($('oArena'), K.ARENAS.map((a, i) => [i, a.name, a.note, `${LEVEL.reduce((s, l, j) => s + (save.w[i + '-' + j] ? l.star : 0), 0)} of 10 stars`]), save.arena, i => { save.arena = i; options(); showDoll(); });
   pickers($('oSize'), SIZE.map((s, i) => [i, s.n, s.d]), save.size, i => { save.size = i; options(); });
   pickers($('oLevel'), LEVEL.map((l, i) => [i, l.n, save.w[save.arena + '-' + i] ? 'Stars earned' : `Win for ${l.star} stars`]), save.level, i => { save.level = i; options(); });
-  pickers($('oToy'), K.NAMES.map(n => [n, TOY_NAME[n]]), save.toy, n => { save.toy = n; options(); showDoll(); }); kit($('oKit')); pickers($('oAuto'), [[true, 'Fires by itself', 'When you aim at a rival'], [false, 'Fire button only', 'You choose every shot']], save.auto, v => { save.auto = v; options(); }); if (!$('about').textContent) $('about').textContent = W[save.kit[0]].d;
+  pickers($('oToy'), K.NAMES.map(n => [n, TOY_NAME[n]]), save.toy, n => { save.toy = n; options(); showDoll(); }); kit($('oKit'));   const have = earned(), shelf = (id, L, key) => pickers($(id), Object.keys(L).map(n => [n, n, L[n].need > have ? `${L[n].need} stars` : '', '', L[n].a ? `linear-gradient(120deg,${L[n].a} 55%,${L[n].b} 55%)` : 'linear-gradient(120deg,#b8703a 55%,#e8ac3c 55%)', L[n].need > have]), save[key], n => { save[key] = n; options(); showDoll(); });
+  shelf('oSkin', K.PAINT, 'skin'); shelf('oFinish', K.FINISH, 'finish'); $('skinNote').textContent = have >= 30 ? 'You have every skin.' : `Win matches to earn stars and unlock skins. You have ${have} of 30.`;
+  pickers($('oAuto'), [[true, 'Fires by itself', 'When you aim at a rival'], [false, 'Fire button only', 'You choose every shot']], save.auto, v => { save.auto = v; options(); }); if (!$('about').textContent) $('about').textContent = W[save.kit[0]].d;
 }
 for (const k of ['sens', 'vol', 'mus']) { $(k).value = save[k]; $(k).oninput = e => { save[k] = +e.target.value; volume(); keep(); }; }
 $('play').onclick = $('again').onclick = begin; $('resume').onclick = resume; $('quit').onclick = $('home').onclick = menu; $('arcade').onclick = () => { location.href = '/games/'; };
