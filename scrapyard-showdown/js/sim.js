@@ -10,7 +10,8 @@
     barrel: { r: 0.8, h: 1.6, mass: 70, scrap: 0.45 }, crate: { r: 0.9, h: 1.5, mass: 60, scrap: 0.55 },
     tires: { r: 0.95, h: 1.4, mass: 90, scrap: 0.25 }, cone: { r: 0.45, h: 1, mass: 10, scrap: 0.08 },
     potty: { r: 1.2, h: 3, mass: 240, scrap: 1 }, fence: { r: 1, h: 1.2, mass: 30, scrap: 0.1 },
-    duck: { r: 1.3, h: 2.4, mass: 50, scrap: 1 }, fridge: { r: 0.95, h: 2.4, mass: 180, scrap: 0.8 },
+    duck: { r: 1.3, h: 2.4, mass: 50, scrap: 1 }, snowman: { r: 1.1, h: 2.8, mass: 90, scrap: 0.6 },
+    teddy: { r: 1.1, h: 2.4, mass: 30, scrap: 0.8 }, popcorn: { r: 1.2, h: 2.6, mass: 120, scrap: 0.8 }, fridge: { r: 0.95, h: 2.4, mass: 180, scrap: 0.8 },
   };
   SS.PROP = PROP;
 
@@ -42,6 +43,7 @@
     if (t.spinF > 0) t.spinF = Math.max(0, t.spinF - dt);
     if (t.spinR > 0) t.spinR = Math.max(0, t.spinR - dt);
     if (t.magnet > 0) t.magnet = Math.max(0, t.magnet - dt);
+    if (t.zap > 0) t.zap = Math.max(0, t.zap - dt);
     if (t.oil > 0) t.oil = Math.max(0, t.oil - dt);
     if (t.stomp > 0) t.stomp = Math.max(0, t.stomp - dt);
     if (t.glove > 0) t.glove = Math.max(0, t.glove - dt);
@@ -54,15 +56,17 @@
   }
 
   SS.createSim = opts => {
-    const arena = SS.ARENAS[opts.arena || 'rusty'];
     const mode = SS.MODES[opts.mode || 'derby'];
+    const bossId = mode.boss && (SS.BOSSES[opts.boss] ? opts.boss : mode.boss);
+    const arenaId = SS.ARENAS[opts.arena] ? opts.arena : bossId ? SS.BOSSES[bossId].arena : 'rusty', arena = SS.ARENAS[arenaId];
     const diff = SS.DIFFICULTY[opts.difficulty || 'regular'];
     const rand = SS.rng(opts.seed || (Math.random() * 1e9) | 0);
     const height = terrain(arena);
+    const rules = mode.rules ? SS.rules[mode.rules] : null;
     const sim = {
-      arena, mode, diff, rand, height, time: 0, vehicles: [], props: [], pickups: [], balls: [], slicks: [], events: [],
+      rules, arena, arenaId, mode, diff, rand, height, time: 0, vehicles: [], props: [], pickups: [], balls: [], slicks: [], events: [],
       sweepers: arena.sweepers.map(s => ({ ...s, a: rand() * 6, px: 0, pz: 0 })), storm: null, over: false, player: null,
-      pickupTimer: 3, nextId: 1, boss: null, waves: [], tires: [],
+      pickupTimer: 3, nextId: 1, boss: null, bossId, waves: [], tires: [], marks: [], mines: [], bees: [], zone: null,
     };
     const emit = (type, data) => sim.events.push(Object.assign({ type }, data));
 
@@ -77,9 +81,9 @@
         pitch: 0, roll: 0, pv: 0, rv: 0, speed: 0, vf: 0, grounded: true, alive: true, hp: stats.hp, maxHp: stats.hp,
         r, offs: [stats.len / 2 - r * 0.85, 0, -(stats.len / 2 - r * 0.85)],
         input: { steer: 0, throttle: 0, brake: false, fire: false, fireRear: false, ability: false },
-        cd: { front: 0, rear: 0, ability: 0 },
-        t: { boost: 0, super: 0, power: 0, shield: 0, spinF: 0, spinR: 0, magnet: 0, oil: 0, flip: 0, air: 0, stomp: 0, glove: 0, gloveR: 0 },
-        score: { dealt: 0, kos: 0, bigHit: 0, airMax: 0, props: 0, scrap: 0, pickups: 0 }, lastBy: null, lastT: -99, hitLock: {},
+        cd: { front: 0, rear: 0, ability: 0 }, cdMax: { front: 1, rear: 1, ability: 1 },
+        t: { burn: 0, zap: 0, flame: 0, vac: 0, dig: 0, boost: 0, super: 0, power: 0, shield: 0, spinF: 0, spinR: 0, magnet: 0, oil: 0, flip: 0, air: 0, stomp: 0, glove: 0, gloveR: 0 },
+        score: { dealt: 0, kos: 0, bigHit: 0, airMax: 0, props: 0, scrap: 0, pickups: 0, points: 0 }, lastBy: null, lastT: -99, hitLock: {},
         isPlayer: false, ai: null, diedAt: 0,
       }, extra);
       sim.vehicles.push(v);
@@ -88,7 +92,10 @@
 
     const playerLoad = opts.loadout || SS.STARTER;
     const rivals = [];
-    for (let i = 0; i < mode.rivals; i++) rivals.push(SS.DRIVERS[i % SS.DRIVERS.length]);
+    // A random bunch each time, leaving out whoever you are playing as.
+    const cast = SS.DRIVERS.filter(d => opts.rivals ? opts.rivals.includes(d.id) : d.id !== playerLoad.driver);
+    if (opts.rivals) rivals.push(...cast);
+    else for (let i = 0; i < mode.rivals; i++) rivals.push(cast.splice((rand() * cast.length) | 0, 1)[0]);
     if (opts.player !== false) {
       const me = addVehicle(opts.name || 'You', playerLoad, { isPlayer: true });
       sim.player = me;
@@ -96,24 +103,40 @@
       addVehicle('Spare', playerLoad, { ai: { style: 'rammer' } });
     }
     for (const d of rivals) {
-      const load = { ...SS.STARTER, chassis: d.load.chassis, paint: d.load.paint };
+      const load = { ...SS.STARTER, front: 'none', chassis: d.load.chassis, paint: d.load.paint, driver: d.id };
       for (const slot of diff.keep) if (d.load[slot]) load[slot] = d.load[slot];
-      addVehicle(d.name, load, { ai: { style: mode.dummies ? 'dummy' : d.style } });
+      addVehicle(d.name, load, { who: d.id, ai: { style: mode.dummies ? 'dummy' : d.style } });
     }
     const start = rand() * Math.PI * 2;
     sim.vehicles.forEach((v, i) => {
-      const a = start + i / sim.vehicles.length * Math.PI * 2, R = 40;
+      const a = start + i / sim.vehicles.length * Math.PI * 2;
+      // Line up in a ring, shuffling in or out if there is scenery on the spot.
+      const R = [40, 36, 44, 32, 28].find(d => !SS.blocked(sim, { r: 2.6, y: 0 }, Math.sin(a) * d, Math.cos(a) * d)) || 40;
       v.x = Math.sin(a) * R; v.z = Math.cos(a) * R; v.h = a + Math.PI; v.y = height(v.x, v.z);
       if (mode.dummies && !v.isPlayer) { v.x = -8 + i * 8; v.z = 14; }
     });
     if (mode.dummies && sim.player) { sim.player.x = 0; sim.player.z = -16; sim.player.h = 0; sim.player.y = height(0, -16); }
 
     if (mode.boss) {
-      const B = SS.BOSSES[mode.boss], v = sim.boss = addVehicle(B.name, B.load, { boss: true, ai: { style: 'boss' }, brain: SS.newBrain() });
+      const B = SS.BOSSES[sim.bossId], v = sim.boss = addVehicle(B.name, B.load, { boss: true, team: 'boss', bossId: sim.bossId, ai: { style: 'boss' }, brain: SS.newBrain() });
       Object.assign(v.stats, { soft: 0, tippy: 0, softLanding: true });
-      Object.assign(v, { x: 8, z: 24, y: 0, h: Math.PI });
-      if (sim.player) Object.assign(sim.player, { x: -14, z: -14, h: 0.5, y: height(-14, -14) });
+      const [bx, bz, bh] = B.start, [mx, mz, mh] = B.you;
+      Object.assign(v, { x: bx, z: bz, y: height(bx, bz), h: bh });
+      if (sim.player) Object.assign(sim.player, { x: mx, z: mz, h: mh, y: height(mx, mz) });
     }
+
+    /* A boss's helper: weaker than a real rival, and the same two come back each time. */
+    sim.addMinion = (i, boss) => {
+      let v = sim.vehicles.find(o => o.minion === i + 1);
+      if (!v) {
+        v = addVehicle(['Sir Dent', 'Lady Rust'][i], { chassis: ['cart', 'pickup'][i], front: ['glove', 'cannon'][i], driver: ['gary', 'mo'][i], paint: 'gold', ability: 'turbo' }, { minion: i + 1, team: 'boss', ai: { style: 'rammer' } });
+        v.maxHp *= 0.35; v.stats.ram *= 0.5;
+      } else for (const k in v.t) v.t[k] = 0;
+      const a = boss.h + (i ? 1.8 : -1.8), lim = arena.half - 4;
+      const x = clamp(boss.x + Math.sin(a) * 9, -lim, lim), z = clamp(boss.z + Math.cos(a) * 9, -lim, lim);
+      Object.assign(v, { alive: true, hp: v.maxHp, x, z, y: height(x, z) + 6, h: boss.h, vx: 0, vy: 0, vz: 0, w: 0, roll: 0, pitch: 0, rv: 0, pv: 0, grounded: false });
+      emit('revive', { id: v.id, x, y: v.y, z });
+    };
 
     for (const [kind, x, z, n, spread] of arena.props) {
       for (let i = 0; i < n; i++) {
@@ -126,13 +149,13 @@
 
     /* ---------- damage ---------- */
     function damage(v, amount, by, how) {
-      if (!v.alive || amount <= 0) return 0;
+      if (!v.alive || v.buried || amount <= 0 || (by && by !== v && by.team && by.team === v.team)) return 0;
       if (by && by !== v) {
         amount *= v.isPlayer ? diff.dealt : by.isPlayer ? diff.taken : 1;
         if (by.t.power > 0) amount *= 1.6;
       }
       let weak = false;
-      if (v.boss) { const a = SS.bossArmor(v, by, how); amount *= a[0]; weak = a[1]; if (!amount) return 0; }
+      if (v.boss) { const a = SS.bossArmor(sim, v, by, how); amount *= a[0]; weak = a[1]; if (!amount) return 0; }
       amount *= v.stats.def * (v.t.shield > 0 ? 0.35 : 1);
       const real = Math.min(v.hp, amount);
       v.hp -= amount;
@@ -142,6 +165,7 @@
         v.hp = 0; v.alive = false; v.diedAt = sim.time;
         const killer = by && by !== v ? by : sim.time - v.lastT < 6 ? sim.vehicles[v.lastBy] : null;
         if (killer) { killer.score.kos++; }
+        if (rules && rules.ko) rules.ko(sim, v);
         v.vy = 7; v.grounded = false; v.rv = (rand() - 0.5) * 5;
         emit('ko', { id: v.id, by: killer ? killer.id : -1, x: v.x, y: v.y, z: v.z });
       }
@@ -150,7 +174,7 @@
     sim.damage = damage;
 
     function launch(v, up, spin) {
-      if (v.boss) return;
+      if (v.boss || v.buried) return;
       if (v.stats.noDrift) up *= 0.5;
       v.vy = Math.max(v.vy, up); v.grounded = false;
       v.rv += spin * v.stats.tippy; v.pv += (rand() - 0.5) * spin * 0.5 * v.stats.tippy;
@@ -160,6 +184,7 @@
 
     /* Shove a vehicle: impulse is divided by its mass, so heavy ones barely budge. */
     function shove(v, dx, dz, impulse, up) {
+      if (v.buried) return;
       const dv = impulse / v.stats.mass;
       v.vx += dx * dv; v.vz += dz * dv;
       if (up) launch(v, up * clamp(1400 / v.stats.mass, 0.4, 1.4), 0);
@@ -170,10 +195,10 @@
 
     function useWeapon(v, slot) {
       const part = SS.PARTS[slot === 'front' ? 'front' : 'rear'][v.loadout[slot]];
-      if (!part.weapon || v.cd[slot] > 0) return false;
+      if (!part.weapon || v.cd[slot] > 0 || v.buried) return false;
       const [fx, fz] = fwd(v), dir = slot === 'front' ? 1 : -1;
       const dx = fx * dir, dz = fz * dir, nose = v.stats.len / 2 + 0.4;
-      v.cd[slot] = part.cd;
+      v.cd[slot] = v.cdMax[slot] = part.cd * v.stats.cool;
       if (part.weapon === 'cannon') {
         let aim = Math.atan2(dx, dz), best = 0.45;
         for (const o of sim.vehicles) {
@@ -186,7 +211,7 @@
         if (v.ai) aim += (rand() - 0.5) * diff.aim * 2;
         for (let i = 0; i < 3; i++) {
           const a = aim + (i - 1) * 0.045;
-          sim.balls.push({ id: sim.nextId++, owner: v.id, x: v.x + dx * nose, y: v.y + 1.5, z: v.z + dz * nose,
+          sim.balls.push({ id: sim.nextId++, kind: 'ball', owner: v.id, x: v.x + dx * nose, y: v.y + 1.5, z: v.z + dz * nose,
             vx: Math.sin(a) * (48 - i * 2) + v.vx * 0.3, vy: 3.2, vz: Math.cos(a) * (48 - i * 2) + v.vz * 0.3, life: 1.3 });
         }
       } else if (part.weapon === 'glove') {
@@ -196,7 +221,7 @@
           const ox = o.x - v.x, oz = o.z - v.z, along = ox * dx + oz * dz, side = Math.abs(ox * dz - oz * dx);
           if (along > 0 && along < nose + 6.5 && side < o.r + 1.3) {
             shove(o, dx, dz, 26000, 7.5); o.w += (rand() - 0.5) * 3;
-            damage(o, 20, v, 'glove');
+            damage(o, 20 * v.stats.arm, v, 'glove');
             emit('punch', { x: o.x, y: o.y + 1.2, z: o.z, power: 1, id: o.id, by: v.id });
           }
         }
@@ -207,17 +232,17 @@
       } else if (part.weapon === 'oil') {
         const x = v.x - fx * (nose + 0.6), z = v.z - fz * (nose + 0.6);
         sim.slicks.push({ id: sim.nextId++, owner: v.id, x, z, y: height(x, z), r: 3.4, life: 14, born: sim.time });
-      }
+      } else SS.arsenal.FIRE[part.weapon](sim, v, dx, dz, nose);
       emit('weapon', { id: v.id, weapon: part.weapon, slot, x: v.x, y: v.y + 1, z: v.z });
       return true;
     }
 
     function useAbility(v) {
-      if (v.cd.ability > 0 || v.t.flip > 0) return false;
+      if (v.cd.ability > 0 || v.t.flip > 0 || v.buried) return false;
       const key = v.loadout.ability;
       const jump = key === 'hop' || key === 'quake';
-      if (jump && !v.grounded) return false;
-      v.cd.ability = SS.PARTS.ability[key].cd;
+      if ((jump || key === 'dig') && !v.grounded) return false;
+      v.cd.ability = v.cdMax.ability = SS.PARTS.ability[key].cd * v.stats.acool;
       const [fx, fz] = fwd(v);
       if (key === 'turbo') { v.t.boost = 1.8; v.vx += fx * 5; v.vz += fz * 5; }
       else if (jump) { v.vy = 11.5 * v.stats.bounce; v.grounded = false; v.t.stomp = 2; }
@@ -233,7 +258,7 @@
           }
         }
         for (const p of sim.props) if (!p.gone && dist(v.x, v.z, p.x, p.z) < 11) smash(p, v, (p.x - v.x) * 2, (p.z - v.z) * 2);
-      }
+      } else SS.arsenal.ABILITY[key](sim, v);
       emit('ability', { id: v.id, ability: key, x: v.x, y: v.y + 1, z: v.z });
       return true;
     }
@@ -246,7 +271,8 @@
       const flipped = v.t.flip > 0;
       const boost = v.t.boost > 0 ? 1 : 0, nitro = v.t.super > 0 ? 1 : 0;
       const top = s.top * (1 + 0.4 * boost + 0.18 * nitro) * (v.hp < v.maxHp * 0.25 ? 0.88 : 1);
-      const accel = s.accel * (1 + 1.1 * boost + 0.5 * nitro);
+      const ice = arena.grip && !s.noDrift ? arena.grip : 1;   // tank tracks bite through ice
+      const accel = s.accel * (1 + 1.1 * boost + 0.5 * nitro) * (v.t.zap > 0 ? 0.25 : 1) * (0.6 + 0.4 * ice);
       if (v.grounded && !flipped) {
         const slick = v.t.oil > 0 && !s.oilProof;
         const th = clamp(inp.throttle, -1, 1);
@@ -262,7 +288,7 @@
         if (!v.alive) { vf = damp(vf, 0, 4, dt); vl = damp(vl, 0, 4, dt); }
         const drifting = inp.brake && !s.noDrift;
         if (inp.brake) vf = damp(vf, 0, s.noDrift ? 2.6 : 0.75, dt);
-        let grip = s.grip * (drifting ? 0.16 : 1) * (slick ? 0.07 : 1);
+        let grip = s.grip * (drifting ? 0.16 : 1) * (slick ? 0.07 : 1) * ice;
         vl = damp(vl, 0, grip, dt);
         const speedF = clamp(Math.abs(vf) / 7, 0, 1) * (1 - 0.25 * clamp(Math.abs(vf) / 34, 0, 1));
         const target = -inp.steer * s.turn * speedF * (vf < -0.5 ? -1 : 1) * (drifting ? 1.45 : 1);
@@ -360,10 +386,14 @@
       sim.pickups.push({ id: sim.nextId++, kind, x, z, y: height(x, z), born: sim.time });
     }
 
+    sim.shove = shove; sim.smash = smash; sim.addPickup = addPickup;
+
     function circlesOf(v) {
       const fx = Math.sin(v.h), fz = Math.cos(v.h);
       return v.offs.map(o => [v.x + fx * o, v.z + fz * o]);
     }
+
+    sim.circlesOf = circlesOf;
 
     function wallHit(v, nx, nz, depth, cx, cz, mover) {
       v.x += nx * depth; v.z += nz * depth;
@@ -393,7 +423,15 @@
         for (const c of circles) {
           if (v.y > c.h) continue;
           const dx = cx - c.x, dz = cz - c.z, d = hyp(dx, dz), min = c.r + v.r;
-          if (d < min && d > 0.001) wallHit(v, dx / d, dz / d, min - d, cx, cz);
+          if (d >= min || d < 0.001) continue;
+          wallHit(v, dx / d, dz / d, min - d, cx, cz);
+          // Carnival bumpers fling you back the way you came.
+          if (c.kind === 'bumper' && !v.boss && sim.time - (v.hitLock.bumper || -9) > 0.3) {
+            v.hitLock.bumper = sim.time;
+            const out = v.vx * dx / d + v.vz * dz / d, kick = Math.max(0, 19 - out);
+            v.vx += dx / d * kick; v.vz += dz / d * kick; launch(v, 4, 0);
+            emit('boing', { id: v.id, x: c.x, y: 1.5, z: c.z });
+          }
         }
         for (const b of boxes) {
           if (v.y > b.h) continue;
@@ -408,7 +446,7 @@
         }
       }
       for (const p of sim.props) {
-        if (p.gone || p.x - v.x > 6 || v.x - p.x > 6 || p.z - v.z > 6 || v.z - p.z > 6 || v.y > p.y + p.h || v.speed < 1.5) continue;
+        if (p.gone || v.buried || p.x - v.x > 6 || v.x - p.x > 6 || p.z - v.z > 6 || v.z - p.z > 6 || v.y > p.y + p.h || v.speed < 1.5) continue;
         if (dist(v.x, v.z, p.x, p.z) > v.stats.len / 2 + p.r) continue;
         for (const [cx, cz] of circlesOf(v)) {
           if (dist(cx, cz, p.x, p.z) < v.r + p.r) {
@@ -422,6 +460,7 @@
     }
 
     function collide(a, b) {
+      if (a.buried || b.buried) return;
       // A boss is tall: you cannot sail through the middle of one.
       if (Math.abs(a.y - b.y) > ((a.boss && b.y > a.y) || (b.boss && a.y > b.y) ? 6 : 2.4)) return;
       const reach = a.stats.len / 2 + b.stats.len / 2 + 1;
@@ -481,14 +520,14 @@
         const hot = v.t[timer] > 0, reach = v.stats.len / 2 + 0.5;
         const sx = v.x + Math.sin(v.h) * reach * dir, sz = v.z + Math.cos(v.h) * reach * dir;
         for (const o of sim.vehicles) {
-          if (o === v || Math.abs(o.y - v.y) > 2) continue;
+          if (o === v || o.buried || Math.abs(o.y - v.y) > 2) continue;
           if (!circlesOf(o).some(([cx, cz]) => dist(cx, cz, sx, sz) < o.r + (hot ? 1.5 : 1))) continue;
           const key = 's' + slot + o.id;
           if (sim.time - (v.hitLock[key] || -9) < (hot ? 0.45 : 0.9)) continue;
           v.hitLock[key] = sim.time;
           const d = dist(v.x, v.z, o.x, o.z) || 1;
           shove(o, (o.x - v.x) / d, (o.z - v.z) / d, hot ? 14000 : 7000, hot ? 4 : 0);
-          damage(o, hot ? 15 : 7, v, 'spinner');
+          damage(o, (hot ? 15 : 7) * v.stats.arm, v, 'spinner');
           emit('grind', { x: sx, y: v.y + 0.9, z: sz, id: o.id, by: v.id });
         }
       }
@@ -497,17 +536,18 @@
     function projectiles(dt) {
       for (let i = sim.balls.length - 1; i >= 0; i--) {
         const b = sim.balls[i];
+        if (b.kind !== 'ball') { if (SS.arsenal.stepBall(sim, b, dt)) sim.balls.splice(i, 1); continue; }
         b.life -= dt; b.vy -= G * 0.25 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
         const gh = height(b.x, b.z);
         if (b.y < gh + 0.25) { b.y = gh + 0.25; b.vy = Math.abs(b.vy) * 0.6; }
         let dead = b.life <= 0 || Math.abs(b.x) > arena.half || Math.abs(b.z) > arena.half ||
           arena.circles.some(c => b.y < c.h && dist(b.x, b.z, c.x, c.z) < c.r);
         if (!dead) for (const o of sim.vehicles) {
-          if (o.id === b.owner || b.y > o.y + 3 || b.y < o.y - 0.5) continue;
+          if (o.id === b.owner || o.buried || b.y > o.y + 3 || b.y < o.y - 0.5) continue;
           if (circlesOf(o).some(([cx, cz]) => dist(cx, cz, b.x, b.z) < o.r + 0.35)) {
             const n = hyp(b.vx, b.vz) || 1;
             shove(o, b.vx / n, b.vz / n, 2200, 0);
-            damage(o, 5, sim.vehicles[b.owner], 'ball');
+            damage(o, 5 * sim.vehicles[b.owner].stats.arm, sim.vehicles[b.owner], 'ball');
             emit('ballhit', { x: b.x, y: b.y, z: b.z });
             dead = true; break;
           }
@@ -543,7 +583,7 @@
           else if (p.kind === 'nitro') v.t.super = 7;
           else if (p.kind === 'power') v.t.power = 8;
           else if (p.kind === 'shield') v.t.shield = 6;
-          else v.score.scrap += 8;
+          else { v.score.scrap += Math.round((mode.rules === 'rush' ? 4 : 8) * v.stats.loot); if (mode.rules === 'rush') v.score.points++; }
           v.score.pickups++;
           emit('pickup', { id: v.id, kind: p.kind, x: p.x, y: p.y + 1, z: p.z });
           sim.pickups.splice(i, 1);
@@ -558,7 +598,7 @@
         s.px = s.x + Math.sin(s.a) * s.len; s.pz = s.z + Math.cos(s.a) * s.len;
         const tx = Math.cos(s.a), tz = -Math.sin(s.a), tip = s.speed * s.len;
         for (const v of sim.vehicles) {
-          if (v.y > height(s.px, s.pz) + 2.6 || sim.time - (v.hitLock.sweep || -9) < 1) continue;
+          if (v.buried || v.y > height(s.px, s.pz) + 2.6 || sim.time - (v.hitLock.sweep || -9) < 1) continue;
           if (!circlesOf(v).some(([cx, cz]) => dist(cx, cz, s.px, s.pz) < v.r + s.r)) continue;
           v.hitLock.sweep = sim.time;
           shove(v, tx, tz, 1400 * tip * 1.2, 6);
@@ -627,6 +667,9 @@
       projectiles(dt);
       pickups(dt);
       hazards(dt);
+      SS.arsenal.step(sim, dt);
+      if (arena.pads || arena.stampers) SS.stepGadgets(sim, dt);
+      if (rules) rules.step(sim, dt);
       if (sim.boss) SS.stepBoss(sim, dt);
       if (mode.dummies) {
         for (const p of sim.props) if (p.gone && sim.time - p.gone > 12 && vs.every(v => dist(v.x, v.z, p.x, p.z) > 6)) { p.gone = 0; emit('respawnProp', { id: p.id }); }
@@ -643,8 +686,11 @@
       v.x = x; v.z = z; v.y = height(x, z) + 1; v.vx = v.vz = v.vy = v.w = 0; v.roll = v.pitch = 0; v.t.flip = 0; v.grounded = false;
     };
 
-    sim.place = v => 1 + sim.vehicles.filter(o => o !== v && (o.alive ? (v.alive ? o.hp / o.maxHp > v.hp / v.maxHp : true) : !v.alive && o.diedAt > v.diedAt)).length;
+    sim.place = v => mode.timed ? 1 + sim.vehicles.filter(o => o !== v && o.score.points > v.score.points).length : 1 + sim.vehicles.filter(o => o !== v && (o.alive ? (v.alive ? o.hp / o.maxHp > v.hp / v.maxHp : true) : !v.alive && o.diedAt > v.diedAt)).length;
 
+    sim.won = v => sim.boss ? v.alive && !sim.boss.alive : mode.timed ? sim.over && sim.place(v) === 1 : v.alive && sim.vehicles.every(o => o === v || !o.alive);
+
+    sim.arsenal = { mark: m => SS.arsenal.mark(sim, m) };
     return sim;
   };
 })(typeof window !== 'undefined' ? window : globalThis);

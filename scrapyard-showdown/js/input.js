@@ -3,12 +3,21 @@
   const SS = window.SS;
   const keys = new Set(), stick = { id: null, x: 0, y: 0 }, held = { fire: false, rear: false, brake: false, ability: false };
   let onKey = () => {};
+  // A tap shorter than one frame still counts: it is remembered until the game has had a chance to see it.
+  const taps = {};
+  const tap = name => { taps[name] = performance.now(); };
+  const tapped = name => {
+    if (!taps[name]) return false;
+    if (performance.now() - taps[name] > 50) taps[name] = 0;
+    return true;
+  };
+  const TAP_KEYS = { KeyE: 'fire', KeyQ: 'rear', ShiftLeft: 'ability', ShiftRight: 'ability' };
 
   const GAME_KEYS = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
   window.addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
     if (GAME_KEYS.includes(e.code) && SS.input.active) e.preventDefault();
-    if (!e.repeat) onKey(e.code);
+    if (!e.repeat) { onKey(e.code); if (TAP_KEYS[e.code]) tap(TAP_KEYS[e.code]); }
     keys.add(e.code);
   });
   window.addEventListener('keyup', e => keys.delete(e.code));
@@ -42,10 +51,11 @@
     zone.addEventListener('pointermove', move);
     zone.addEventListener('pointerup', end);
     zone.addEventListener('pointercancel', end);
+    // The attack buttons work with a finger or the mouse.
     for (const [id, name] of [['t-fire', 'fire'], ['t-rear', 'rear'], ['t-brake', 'brake'], ['t-ability', 'ability']]) {
       const b = document.getElementById(id);
       const set = v => e => { e.preventDefault(); held[name] = v; b.classList.toggle('down', v); };
-      b.addEventListener('pointerdown', e => { set(true)(e); try { b.setPointerCapture(e.pointerId); } catch { /* synthetic event */ } });
+      b.addEventListener('pointerdown', e => { set(true)(e); tap(name); try { b.setPointerCapture(e.pointerId); } catch { /* synthetic event */ } });
       for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, set(false));
       b.addEventListener('contextmenu', e => e.preventDefault());
     }
@@ -59,9 +69,9 @@
     if (down('KeyW', 'ArrowUp')) out.throttle += 1;
     if (down('KeyS', 'ArrowDown')) out.throttle -= 1;
     out.brake = down('Space') || held.brake;
-    out.fire = down('KeyE') || held.fire;
-    out.fireRear = down('KeyQ') || held.rear;
-    out.ability = down('ShiftLeft', 'ShiftRight') || held.ability;
+    out.fire = tapped('fire') || down('KeyE') || held.fire;
+    out.fireRear = tapped('rear') || down('KeyQ') || held.rear;
+    out.ability = tapped('ability') || down('ShiftLeft', 'ShiftRight') || held.ability;
     if (stick.id !== null) {
       const { x, y } = stick;
       if (Math.abs(x) > 0.12) out.steer = SS.clamp(x * 1.25, -1, 1);
@@ -87,6 +97,6 @@
   SS.input = {
     active: false, read, setupTouch,
     onKey: f => { onKey = f; },
-    clear() { keys.clear(); held.fire = held.rear = held.brake = held.ability = false; stick.id = null; stick.x = stick.y = 0; },
+    clear() { keys.clear(); for (const k in taps) taps[k] = 0; held.fire = held.rear = held.brake = held.ability = false; stick.id = null; stick.x = stick.y = 0; },
   };
 })();

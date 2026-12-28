@@ -29,7 +29,8 @@
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   const garage = SS.createGarage(canvas);
-  let match = null, matchLoad = null, matchMode = null, last = 0;
+  let match = null, matchLoad = null, matchMode = null, matchCup = false, matchArena = null, last = 0;
+  SS.initIcons(renderer);
 
   function resize() {
     const w = window.innerWidth, h = window.innerHeight;
@@ -43,14 +44,24 @@
     autoQuality,
     inMatch: () => !!match,
     showCar: load => garage.show(load),
+    /* mode is an id from SS.MODES, or 'cup' to play the next event of the Junkyard Cup. */
     startMatch(mode, loadout) {
       app.leaveMatch();
-      matchMode = mode;
+      const set = SS.progress.save.settings;
+      matchCup = mode === 'cup';
+      if (matchCup && !SS.progress.save.cup) SS.progress.cup.start(SS.progress.loadout().driver);
+      const event = matchCup ? SS.CUP.events[SS.progress.save.cup.event] : { mode, boss: set.boss, arena: set.arena };
+      const ids = Object.keys(SS.ARENAS);
+      // Bosses fight at home; "random" picks somewhere other than last time.
+      const arena = event.mode === 'boss' ? undefined : event.arena === 'random' ? ids.filter(a => a !== matchArena)[(Math.random() * (ids.length - (matchArena ? 1 : 0))) | 0] : event.arena;
+      matchArena = arena || matchArena;
+      matchMode = mode; mode = event.mode;
       matchLoad = loadout || (mode === 'test' ? SS.progress.loadout() : null);
       match = SS.createMatch({
-        mode, difficulty: SS.progress.save.settings.difficulty, loadout: matchLoad || SS.progress.loadout(), quality: quality(),
+        mode, boss: event.boss, arena, rivals: matchCup && mode !== 'boss' ? SS.progress.save.cup.rivals : null, difficulty: SS.progress.save.settings.difficulty, loadout: matchLoad || SS.progress.loadout(), quality: quality(),
         onEnd: r => {
           const out = SS.progress.finish(r);
+          if (matchCup) out.cup = SS.progress.cup.record(r);
           SS.ui.state.result = { r, out };
           SS.ui.show('results');
           for (const g of out.goals) SS.ui.toast(`★ ${g.name} +3 stars`);
@@ -60,7 +71,7 @@
       SS.input.active = true;
       garage.active = false;
       $('hud').hidden = false;
-      SS.audio.unlock(); SS.audio.music(true);
+      SS.audio.unlock(); SS.audio.music(true, mode === 'boss' ? 'boss' : arena);
       SS.ui.show(null);
       resize();
     },
@@ -77,7 +88,7 @@
       if (!match || match.paused || match.over) return;
       match.paused = true;
       SS.audio.engine(null); SS.input.clear();
-      SS.ui.show('pause');
+      SS.ui.state.cup = matchCup; SS.ui.show('pause');
     },
     resume() { if (match) { match.paused = false; SS.input.clear(); SS.ui.show(null); } },
     fullscreen() {
