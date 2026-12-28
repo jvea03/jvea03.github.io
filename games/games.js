@@ -17,8 +17,8 @@ const GAMES = [
   { id: 'windup', name: 'Windup Showdown', url: '/windup-showdown/', art: 'windup', unranked: true,
     added: '2026-12-27', find: 'shooter blaster arena duel fps first person 3d toys robots battle 1v1 cork',
     how: 'Keyboard and mouse, phone or tablet',
-    earn: 'Win a match in each of the 3 arenas: 2 stars on Easy, 3 on Normal and 5 on Hard, once each.',
-    stars() { const w = json('windup-showdown-1').w || {}; let n = 0; for (const a of [0, 1, 2]) [2, 3, 5].forEach((v, l) => { if (w[a + '-' + l]) n += v; }); return n; } },
+    earn: 'Win a match in any of the 6 arenas: 2 stars on Easy, 3 on Normal and 5 on Hard, once each, up to 30.',
+    stars() { const w = json('windup-showdown-1').w || {}; let n = 0; for (const a of [0, 1, 2, 3, 4, 5]) [2, 3, 5].forEach((v, l) => { if (w[a + '-' + l]) n += v; }); return Math.min(30, n); } },
   { id: 'boot', name: 'Boot Brawl', url: '/boot-brawl/', art: 'boot', featured: true,
     added: '2026-12-23', find: 'soccer football sports ball 3d robots cartoon kick goal',
     how: 'Phone, tablet, keyboard and mouse, or controller',
@@ -62,15 +62,14 @@ const GAMES = [
       }
       return n;
     } },
-];
-  { id: 'legends', name: 'Little Legends', url: '/little-legends/', art: 'legends', unranked: true,
-    added: '2026-12-27', find: 'survivors survival roguelite pixel action hero knight dragon robot mushroom boss fight',
-    how: 'Phone, tablet, keyboard or controller',
-    earn: '3 stars for each of the 10 legend goals: survive, level up, fuse, evolve and beat the Baron.',
-    stars() { return Object.keys(json('lga-little-legends').g || {}).length * 3; } },
   { id: 'parade', name: 'Pop Parade', url: '/pop-parade/', art: 'parade', unranked: true,
     added: '2026-12-27', find: 'balloons balloon pop shapes tap reflex parade goose comic boss',
     how: 'Phone, tablet or computer',
     earn: '1 star for each of the 30 levels you pass.',
     stars() { return Object.keys(json('lga-pop-parade').g || {}).filter(k => /^L\d+$/.test(k)).length; } },
-
+  { id: 'scrapyard', name: 'Scrapyard Showdown', url: '/scrapyard-showdown/', art: 'scrapyard', unranked: true,
+    added: '2026-12-27', find: 'demolition derby cars trucks vehicle combat crash smash build garage 3d monster truck',
+    how: 'Phone, tablet, keyboard or controller',
+    earn: '3 stars for each of the 10 achievements: wreck rivals, fly, win derbies and collect parts.',
+    stars() { return Object.keys(json('lga-scrapyard-showdown').g || {}).length * 3; } },
+];
