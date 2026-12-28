@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Windup Showdown</title>
+<meta name="description" content="Wind-up tin toys duel with corks, marbles and rubber bands. Pick your kit and win the round. Free in your browser.">
+<meta name="theme-color" content="#147a7e">
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700;900&display=swap">
+<style>
+:root{--ink:#2b1d2e;--cream:#fff1d0;--red:#e4442f;--teal:#147a7e;--gold:#f5b526;--paper:#fffaf0}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:var(--teal);color:var(--ink);font:500 16px/1.4 Rubik,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+h1,h2,.big{font-family:Bungee,Rubik,sans-serif;font-weight:400;line-height:1}
+
+/* menu */
+#menu{position:fixed;inset:0 auto 0 0;width:min(590px,100%);overflow:auto;padding:22px max(24px,env(safe-area-inset-right)) 110px max(24px,env(safe-area-inset-left));background:var(--cream);border-right:6px solid var(--ink)}
+#menu h1{font-size:clamp(34px,6vw,50px);color:var(--red)}
+#menu h1 span{display:block;color:var(--teal)}
+#menu>p{margin:10px 0 0;max-width:46ch}
+#menu h2{font-size:17px;margin:22px 0 8px}
+.back{color:var(--ink);font-weight:700;display:inline-block;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.opt{flex:1 1 0;min-width:84px;padding:10px;border-radius:10px;background:var(--paper);border:3px solid #d9c49a;text-align:left;font-weight:700;line-height:1.2}
+.opt small{display:block;font-weight:500;font-size:13px;margin-top:4px;color:#5d4a57}
+.opt[aria-pressed=true]{border-color:var(--ink);background:var(--gold)}
+.opt[aria-pressed=true] small{color:var(--ink)}
+.opt i{font-style:normal;display:block;font-size:13px;margin-top:6px}
+.kit{display:grid;grid-template-columns:64px 1fr;gap:8px 10px;align-items:start}
+.kit>b{padding-top:11px}
+#about{min-height:44px;margin-top:10px;font-size:15px}
+#go{position:fixed;left:0;bottom:0;width:min(590px,100%);padding:14px max(24px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));background:var(--cream);border-right:6px solid var(--ink)}
+.cta{width:100%;padding:15px;border-radius:12px;background:var(--red);color:#fff;font:400 23px/1 Bungee,Rubik,sans-serif}
+.cta:hover{background:#c93421}
+.keys{font-size:14px;columns:2;padding:0;list-style:none}
+.keys b{display:inline-block;min-width:92px}
+
+/* in play */
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 2px 0 rgba(43,29,46,.65)}
+#score{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--ink);padding:8px 14px;border-radius:12px}
+#score .pips{display:flex;gap:5px}
+.pips i{width:16px;height:16px;border-radius:50%;background:#5b4a5e}
+#us i.on{background:#35c4c0}#them i.on{background:#ff6a4d}
+#clock{font-size:22px;min-width:50px;text-align:center}
+#alive{position:absolute;top:58px;left:50%;transform:translateX(-50%);font-weight:700;font-size:14px;white-space:nowrap}
+#cross{position:absolute;left:50%;top:50%;width:0;height:0;--g:7px}
+#cross i{position:absolute;background:#fff;box-shadow:0 0 0 1.5px var(--ink)}
+#cross i:nth-child(1){width:2px;height:9px;left:-1px;bottom:var(--g)}#cross i:nth-child(2){width:2px;height:9px;left:-1px;top:var(--g)}
+#cross i:nth-child(3){height:2px;width:9px;top:-1px;right:var(--g)}#cross i:nth-child(4){height:2px;width:9px;top:-1px;left:var(--g)}
+#mark{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;opacity:0}
+#mark path{stroke:#fff;stroke-width:3;fill:none}
+#scope{position:absolute;inset:0;background:radial-gradient(circle at center,transparent 0 34vmin,var(--ink) 34.4vmin)}
+#hurt{position:absolute;inset:0;opacity:0;box-shadow:inset 0 0 130px 30px var(--red)}
+#from{position:absolute;left:50%;top:50%;width:0;height:0;opacity:0}
+#from::after{content:"";position:absolute;left:-26px;top:-120px;width:52px;height:14px;background:var(--red);border-radius:50% 50% 0 0/100% 100% 0 0}
+#life{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:230px}
+#life .big,#ammo{display:inline-block;background:var(--ink);border-radius:10px;padding:6px 12px;text-shadow:none}
+#life .big{font-size:32px}
+.bar{height:14px;border-radius:7px;background:var(--ink);overflow:hidden;margin-top:6px;border:3px solid var(--ink)}
+.bar i{display:block;height:100%;width:100%;background:#35c4c0;border-radius:4px}
+#arms{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));text-align:right}
+#ammo{font-size:32px}
+#slots{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
+#slots div{position:relative;overflow:hidden;background:var(--ink);border-radius:8px;padding:6px 10px;font-weight:700;font-size:13px;opacity:.75;text-shadow:none}
+#slots div.on{background:var(--gold);color:var(--ink);opacity:1}
+#slots div.wait{opacity:.45}
+#feed{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));text-align:right;font-weight:700;font-size:14px}
+#feed p{background:var(--ink);border-radius:8px;padding:5px 10px;margin-bottom:5px;width:max-content;margin-left:auto;text-shadow:none}
+.t0{color:#59dcd7}.t1{color:#ff917b}
+#banner{position:absolute;left:0;right:0;top:23%;text-align:center}
+#banner .big{font-size:clamp(34px,8vw,76px)}
+#banner p{font-weight:700;font-size:18px;margin-top:8px}
+.num{position:absolute;left:0;top:0;font:400 20px Bungee,sans-serif;will-change:transform}
+.num.x{color:var(--gold);font-size:27px}
+
+/* touch */
+#touch{position:fixed;inset:0;pointer-events:none}
+#touch button{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;background:rgba(43,29,46,.62);color:#fff;font-weight:700;font-size:13px;border:3px solid rgba(255,255,255,.75);width:62px;height:62px;padding:0}
+#touch button.held{background:var(--gold);color:var(--ink)}
+#touch #tFire{width:88px;height:88px;right:26px;bottom:118px;background:rgba(228,68,47,.85)}
+#tJump{right:128px;bottom:104px}#tSkid{right:128px;bottom:176px}#tAim{right:36px;bottom:216px}
+#tSwap{right:200px;bottom:104px}#tLoad{right:200px;bottom:176px}#tGad{right:108px;bottom:248px}
+#touch #tPause{left:max(14px,env(safe-area-inset-left));top:14px;width:52px;height:52px}
+#stick{position:absolute;width:120px;height:120px;margin:-60px;border-radius:50%;border:3px solid rgba(255,255,255,.7);background:rgba(43,29,46,.35)}
+#stick i{position:absolute;left:33px;top:33px;width:48px;height:48px;border-radius:50%;background:#fff}
+body.touch #slots,body.touch .keys,body.touch #keysHead{display:none}
+body.touch #life{bottom:auto;top:max(14px,env(safe-area-inset-top));left:80px;width:120px}
+body.touch #life .big{font-size:24px}
+
+/* dialogs */
+.sheet{position:fixed;inset:0;display:grid;place-items:safe center center;background:rgba(43,29,46,.62);overflow:auto;padding:16px}
+.sheet>div{width:min(460px,100%);background:var(--cream);border:5px solid var(--ink);border-radius:18px;padding:24px}
+.sheet h2{font-size:34px;color:var(--red);margin-bottom:10px}
+.sheet p{margin-bottom:14px}
+.sheet label{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:10px;margin-bottom:12px;font-weight:700}
+.sheet input{width:100%;accent-color:var(--red)}
+.sheet .row{margin-top:10px}
+.plain{flex:1;padding:12px;border-radius:12px;border:3px solid var(--ink);font-weight:700;background:var(--paper)}
+#stars{font-weight:700;color:var(--teal)}
+@media(max-width:560px){.kit{grid-template-columns:1fr}.kit>b{padding:0}.keys{columns:1}.opt{padding:9px}}
+@media(max-height:480px){#banner{top:25%}#touch #tFire{bottom:84px}#tJump{bottom:70px}#tSkid{bottom:140px}#tSwap{bottom:70px}#tLoad{bottom:140px}#tAim{bottom:182px}#tGad{bottom:212px}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Windup Showdown arena"></canvas>
+
+<main id="menu">
+  <a class="back" href="/games/">Back to the arcade</a>
+  <h1>Windup<span>Showdown</span></h1>
+  <p>Wind-up toys, one round at a time. Knock out the other side to score. First to 4 wins the match. The key on a rival's back takes double damage.</p>
+  <h2>Arena</h2><div class="row" id="oArena"></div>
+  <h2>Match</h2><div class="row" id="oSize"></div>
+  <h2>Rivals</h2><div class="row" id="oLevel"></div>
+  <h2>Your kit</h2><div class="kit" id="oKit"></div><p id="about" role="status"></p>
+  <h2>Your toy</h2><div class="row" id="oToy"></div>
+  <h2 id="keysHead">Controls</h2>
+  <ul class="keys"><li><b>W A S D</b> move</li><li><b>Mouse</b> look</li><li><b>Left click</b> fire</li><li><b>Right click</b> aim</li><li><b>Space</b> jump</li><li><b>Shift</b> skid</li><li><b>1 2 3, wheel</b> swap</li><li><b>Q</b> gadget</li><li><b>R</b> reload</li><li><b>Esc</b> pause</li></ul>
+</main>
+<div id="go"><button class="cta" id="play">Play</button></div>
+
+<div id="hud" hidden>
+  <div id="hurt"></div><div id="scope" hidden></div>
+  <div id="cross"><i></i><i></i><i></i><i></i></div>
+  <svg id="mark" viewBox="0 0 30 30"><path d="M3 3l8 8M27 3l-8 8M3 27l8-8M27 27l-8-8"/></svg>
+  <div id="from"></div>
+  <div id="score"><div class="pips" id="us"></div><div class="big" id="clock"></div><div class="pips" id="them"></div></div>
+  <div id="alive"></div><div id="feed"></div>
+  <div id="life"><span class="big" id="hp">100</span><div class="bar"><i id="hpbar"></i></div></div>
+  <div id="arms"><div class="big" id="ammo"></div><div id="slots"></div></div>
+  <div id="banner" role="status"></div><div id="nums"></div>
+</div>
+<div id="touch" hidden>
+  <div id="stick" hidden><i></i></div>
+  <button id="tPause">Pause</button><button id="tFire">Fire</button><button id="tJump">Jump</button><button id="tSkid">Skid</button>
+  <button id="tAim">Aim</button><button id="tSwap">Swap</button><button id="tLoad">Reload</button><button id="tGad">Gadget</button>
+</div>
+
+<div class="sheet" id="pause" hidden><div>
+  <h2>Paused</h2>
+  <label>Look speed<input id="sens" type="range" min=".3" max="2.5" step=".1"></label>
+  <label>Sound<input id="vol" type="range" min="0" max="1" step=".05"></label>
+  <label>Music<input id="mus" type="range" min="0" max="1" step=".05"></label>
+  <b>Kit for the next round</b><div class="kit" id="pKit" style="margin:8px 0 14px"></div>
+  <button class="cta" id="resume">Resume</button>
+  <div class="row"><button class="plain" id="quit">Leave match</button></div>
+</div></div>
+<div class="sheet" id="over" hidden><div>
+  <h2 id="oTitle"></h2><p id="oText"></p><p id="stars"></p>
+  <button class="cta" id="again">Play again</button>
+  <div class="row"><button class="plain" id="home">Menu</button><button class="plain" id="arcade">Arcade</button></div>
+</div></div>
+<div class="sheet" id="broken" hidden><div><h2>Can't start</h2><p>This game needs 3D graphics (WebGL) and an internet connection. Check both, then reload the page.</p><button class="cta" onclick="location.reload()">Reload</button></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="toys.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

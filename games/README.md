@@ -13,7 +13,7 @@ Each game gives up to 30 stars. The arcade reads the games' saves, adds the star
 
 1. Host it on jvea03.github.io, so the arcade can read its save.
 2. Put a 4:3 picture (1200x900, `.webp`, one big character, no text) in `games/art/`, name it in `art`, and add an entry to `games.js` with a short `id`, the date it was `added` (`YYYY-MM-DD`, puts it in New), `find` (words people might search for) and a `stars()` that returns 0 to 30.
-3. Add the `id` in every list in `firestore.rules` (the allowed keys, the 0 to 30 check, the sum and the `plays` list) and publish the rules before the page.
+3. Add the `id` in every list in `firestore.rules` (the allowed keys, the 0 to 30 check, the sum and the `plays` list) and publish the rules before the page. If the page has to go first, give the game `unranked: true` in `games.js`: its stars count in the player's browser but are left out of the leaderboard and play counts. Remove that line once the rules are published.
 
 ## Front page sections
 
@@ -27,6 +27,10 @@ Play counts are open to anyone, so they can be pushed up on purpose. Treat them 
 
 
 Saves live in the player's browser, so a determined player can edit them. The rules cap every game at 30 stars, but cannot prove a win.
+
+## Update Windup Showdown
+
+Its source is the `windup-showdown` folder of the private `browser-games` repository. Copy `index.html`, `toys.js` and `game.js` over `windup-showdown/`. `games.js` reads `w` in its save key `windup-showdown-1`.
 
 ## Update Wacky Derby
 
