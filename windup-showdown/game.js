@@ -42,7 +42,7 @@ const KEY = 'windup-showdown-1';
 let save = {}; try { save = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
 save = { w: {}, kit: ['cork', 'pea', 'ruler', 'jack'], toy: 'Bolt', arena: 0, size: 0, level: 0, skin: 'Classic', finish: 'Original', sens: 1, vol: .7, mus: .35, auto: true, ...save };
 for (let i = 0; i < 4; i++) if (!W[save.kit[i]] || W[save.kit[i]].s !== i) save.kit[i] = ['cork', 'pea', 'ruler', 'jack'][i];
-const earned = () => { let n = 0; for (let a = 0; a < 3; a++) LEVEL.forEach((l, j) => { if (save.w[a + '-' + j]) n += l.star; }); return n; };
+const earned = () => { let n = 0; for (let a = 0; a < K.ARENAS.length; a++) LEVEL.forEach((l, j) => { if (save.w[a + '-' + j]) n += l.star; }); return min(30, n); };
 for (const [k, L, d] of [['skin', K.PAINT, 'Classic'], ['finish', K.FINISH, 'Original']]) if (!L[save[k]] || L[save[k]].need > earned()) save[k] = d;
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} };
 
@@ -83,23 +83,49 @@ function tune() {
 // ---------- scene ----------
 const scene = new T.Scene(), camera = new T.PerspectiveCamera(76, 1, .04, 420); scene.add(camera);
 const sky = new T.HemisphereLight(0xffffff, 0xc79a6b, .42), sun = new T.DirectionalLight(0xffffff, .95); scene.add(sky, sun, sun.target);
-{ // a soft studio for reflections: pale room, bright window panels, warm floor
-  const room = new T.Scene(), add = (g, c, x, y, z) => { const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(c === '#ffffff' ? 2.6 : .55), side: T.DoubleSide })); m.position.set(x, y, z); room.add(m); return m; };
-  add(new T.BoxGeometry(20, 12, 20), '#8fa0ad', 0, 4, 0); add(new T.BoxGeometry(19, .2, 19), '#a8764a', 0, -1.8, 0); add(new T.BoxGeometry(8, .2, 5), '#ffffff', 2, 9.5, 2); add(new T.BoxGeometry(.2, 5, 6), '#ffffff', -9.5, 4, -2); add(new T.BoxGeometry(5, 3, .2), '#ffffff', 5, 4, 9.5);
-  const p = new T.PMREMGenerator(gl); scene.environment = p.fromScene(room, .03).texture; p.dispose();
+const rooms = {};
+function studio(i, L) { // a soft studio for reflections, coloured to suit the arena: room, bright window panels, floor
+  if (rooms[i]) return rooms[i];
+  const room = new T.Scene(), add = (g, c, x, y, z) => { const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(c === '#ffffff' ? L.panel : .55), side: T.DoubleSide })); m.position.set(x, y, z); room.add(m); return m; };
+  add(new T.BoxGeometry(20, 12, 20), L.room, 0, 4, 0); add(new T.BoxGeometry(19, .2, 19), L.base, 0, -1.8, 0); add(new T.BoxGeometry(8, .2, 5), '#ffffff', 2, 9.5, 2); add(new T.BoxGeometry(.2, 5, 6), '#ffffff', -9.5, 4, -2); add(new T.BoxGeometry(5, 3, .2), '#ffffff', 5, 4, 9.5);
+  const p = new T.PMREMGenerator(gl); const t = p.fromScene(room, .03).texture; p.dispose(); return rooms[i] = t;
 }
 const spot1 = new T.PointLight(0xffd28a, 0, 7, 2); scene.add(spot1); let glint = 0;   // lights the scene for a moment when a blaster fires
-sun.position.set(13, 28, 15); sun.castShadow = true; sun.shadow.mapSize.setScalar(matchMedia('(pointer: coarse)').matches ? 1024 : 2048); sun.shadow.radius = 2.5; Object.assign(sun.shadow.camera, { left: -23, right: 23, top: 21, bottom: -21, near: 1, far: 70 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
+sun.position.set(13, 28, 15); sun.castShadow = true; sun.shadow.mapSize.setScalar(matchMedia('(pointer: coarse)').matches ? 1024 : 4096); sun.shadow.radius = 2.5; Object.assign(sun.shadow.camera, { left: -23, right: 23, top: 21, bottom: -21, near: 1, far: 70 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
 const touch = matchMedia('(pointer: coarse)').matches; let ratio = min(devicePixelRatio, touch ? 1.4 : 1.75);
-function fit() { gl.setPixelRatio(ratio); gl.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; aside(); }
+function fit() { gl.setPixelRatio(ratio); gl.setSize(innerWidth, innerHeight, false); if (post) post.size(); camera.aspect = innerWidth / innerHeight; aside(); }
 function aside() { const wide = state === 'menu' && innerWidth > 700 && innerWidth > innerHeight; if (wide) camera.setViewOffset(innerWidth, innerHeight, -min(590, innerWidth) / 2, 0, innerWidth, innerHeight); else camera.clearViewOffset(); camera.updateProjectionMatrix(); }
 let state = 'menu', A, solids = [], arenaAt = -1, map, cols, rows;
+// Glow and colour: the scene is drawn off screen, bright spots are blurred at two sizes and added back.
+let rich = true;
+const post = (() => {
+  if (!gl.capabilities.isWebGL2 || !gl.getContext().getExtension('EXT_color_buffer_float')) return null;
+  const o = { type: T.HalfFloatType, format: T.RGBAFormat, minFilter: T.LinearFilter, magFilter: T.LinearFilter }, main = new T.WebGLMultisampleRenderTarget(4, 4, o), flat = { ...o, depthBuffer: false }, R = [4, 4, 4, 4].map(() => new T.WebGLRenderTarget(4, 4, flat));
+  const vs = 'varying vec2 u; void main() { u = uv; gl_Position = vec4(position.xy, 0., 1.); }', shade = (fs, un) => new T.ShaderMaterial({ vertexShader: vs, fragmentShader: 'varying vec2 u; uniform sampler2D a;' + fs, uniforms: { a: { value: null }, ...un }, depthTest: false, depthWrite: false, toneMapped: false });
+  const pick = shade('uniform vec2 d; void main() { vec3 c = vec3(0.); for (int i = 0; i < 4; i++) c += min(texture2D(a, u + d * vec2(float(i / 2) - .5, mod(float(i), 2.) - .5) * 2.).rgb, vec3(6.)); c *= .25; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(1.35, 2.3, l), 1.); }', { d: { value: new T.Vector2() } });
+  const blur = shade('uniform vec2 d; void main() { vec3 c = texture2D(a, u).rgb * .227; c += (texture2D(a, u + d * 1.385).rgb + texture2D(a, u - d * 1.385).rgb) * .316; c += (texture2D(a, u + d * 3.231).rgb + texture2D(a, u - d * 3.231).rgb) * .0703; gl_FragColor = vec4(c, 1.); }', { d: { value: new T.Vector2() } });
+  const last = shade('uniform sampler2D b, c; void main() { vec3 x = texture2D(a, u).rgb + texture2D(b, u).rgb * .4 + texture2D(c, u).rgb * .45; x = mix(x, .6 + .42 * (1. - exp(-(x - .6) / .42)), step(.6, x)); float g = dot(x, vec3(.2126, .7152, .0722)); x = max(mix(vec3(g), x, 1.1), 0.); vec3 s = mix(x * 12.92, 1.055 * pow(x, vec3(.41666)) - .055, step(.0031308, x)); s = mix(s, s * s * (3. - 2. * s), .16); float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453); gl_FragColor = vec4(s + (n - .5) / 255., 1.); }', { b: { value: null }, c: { value: null } });
+  const stage = new T.Scene(), eye = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), sheet = new T.Mesh(new T.PlaneGeometry(2, 2), last); sheet.frustumCulled = false; stage.add(sheet);
+  const pass = (m, from, to, x, y) => { sheet.material = m; m.uniforms.a.value = from.texture; if (m.uniforms.d) m.uniforms.d.value.set(x, y); gl.setRenderTarget(to); gl.render(stage, eye); };
+  return {
+    size() { const v = gl.getDrawingBufferSize(new T.Vector2()); main.setSize(v.x, v.y); R.forEach((r, i) => r.setSize(max(1, v.x >> (i < 2 ? 2 : 4)), max(1, v.y >> (i < 2 ? 2 : 4)))); },
+    draw() {
+      gl.setRenderTarget(main); gl.render(scene, camera); const s = gl.shadowMap.autoUpdate; gl.shadowMap.autoUpdate = false;
+      pass(pick, main, R[0], 1 / main.width, 1 / main.height); pass(blur, R[0], R[1], 1 / R[0].width, 0); pass(blur, R[1], R[0], 0, 1 / R[0].height);
+      pass(blur, R[0], R[2], 1 / R[2].width, 0); pass(blur, R[2], R[3], 0, 1 / R[2].height); pass(blur, R[3], R[2], 2 / R[2].width, 0); pass(blur, R[2], R[3], 0, 2 / R[2].height);
+      last.uniforms.b.value = R[0].texture; last.uniforms.c.value = R[3].texture; pass(last, main, null); gl.shadowMap.autoUpdate = s;
+    },
+  };
+})();
+const paint = () => { if (post && rich) post.draw(); else gl.render(scene, camera); };
 function build(i) {
   if (arenaAt === i) return; if (A) { scene.remove(A.group); A.group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
   arenaAt = i; A = K.arena(i); motes(A); solids = A.solids; scene.add(A.group); scene.fog = new T.Fog(K.col(A.fog), 45, 240); sun.color = K.col(A.sun); chart();
+  const L = A.light, c = sun.shadow.camera, r = hypot(A.hx, A.hz) + 1; scene.environment = studio(i, L); sun.intensity = L.sun; sky.intensity = L.sky; sky.color = K.col(L.top); sky.groundColor = K.col(L.low); Object.assign(c, { left: -r, right: r, top: r * .92, bottom: -r * .92 }); c.updateProjectionMatrix();
 }
 
-function motes(A) { const n = 130, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = (random() * 2 - 1) * A.hx; p[i * 3 + 1] = .4 + random() * 7; p[i * 3 + 2] = (random() * 2 - 1) * A.hz; } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); A.motes = new T.Points(g, new T.PointsMaterial({ color: 0xffffff, size: .045, transparent: true, opacity: .6, depthWrite: false })); A.group.add(A.motes); }
+const speckle = (() => { const c = document.createElement("canvas"); c.width = c.height = 32; const x = c.getContext("2d"), q = x.createRadialGradient(16, 16, 0, 16, 16, 16); q.addColorStop(0, "#fff"); q.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = q; x.fillRect(0, 0, 32, 32); return new T.CanvasTexture(c); })();
+function motes(A) { const n = 130, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = (random() * 2 - 1) * A.hx; p[i * 3 + 1] = .4 + random() * 7; p[i * 3 + 2] = (random() * 2 - 1) * A.hz; } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); A.motes = new T.Points(g, new T.PointsMaterial({ color: 0xffffff, map: speckle, size: .07, transparent: true, opacity: .6, depthWrite: false })); A.group.add(A.motes); }
 
 // ---------- solids ----------
 function hits(x, y, z, r = R, h = H) { let t = null; for (const b of solids) if (x + r > b.x0 && x - r < b.x1 && z + r > b.z0 && z - r < b.z1 && y + h > b.y0 && y < b.y1 && (!t || b.y1 > t.y1)) t = b; return t; }
@@ -249,6 +275,12 @@ function trail(a, b, k) { const d = b.clone().sub(a), l = d.length(); if (l < .5
 function clean() { for (const l of [shots, bits, fades]) { for (const o of l) scene.remove(o.m); l.length = 0; } }
 
 // ---------- rivals and teammates ----------
+// Nearest cell a toy can walk on, for toys standing on or right beside something bouncy.
+function foothold(c) {
+  if (map[c] <= 20) return c; const x = c % cols, y = floor(c / cols); let best = c, d = 1e9;
+  for (let j = max(0, y - 5); j <= min(rows - 1, y + 5); j++) for (let i = max(0, x - 5); i <= min(cols - 1, x + 5); i++) { const l = hypot(i - x, j - y); if (map[j * cols + i] <= 20 && l < d) { d = l; best = j * cols + i; } }
+  return best;
+}
 function think(a, dt) {
   const L = a.team ? LEVEL[save.level] : LEVEL[1], w = a.want; w.fire = w.jump = false; if (state !== 'play') { w.x = w.z = 0; return; }
   if ((a.tk -= dt) <= 0) {
@@ -265,7 +297,8 @@ function think(a, dt) {
   if ((a.goT -= dt) <= 0 || !a.path.length) {
     a.goT = .7 + random() * .9; const here = cell(a.p); let goal = cell(f.p);
     if (a.see || a.hp < 35 && random() < .6) { const like = a.see ? W0.like : 14; let top = -1e9; for (let i = 0; i < 14; i++) { const x = clamp(here % cols + floor(random() * 13) - 6, 0, cols - 1), y = clamp(floor(here / cols) + floor(random() * 13) - 6, 0, rows - 1), c = y * cols + x; if (map[c] > 20) continue; const [X, Z] = spot(c), l = hypot(X - f.p.x, Z - f.p.z), s = -abs(l - like) + random() * 5 + map[c] * 1.2; if (s > top) { top = s; goal = c; } } }
-    if (map[goal] > 20) goal = here; a.path = route(here, goal);
+    const start = foothold(here); a.path = route(start, foothold(goal)); if (start !== here) a.path.unshift(start);
+    if (!a.path.length) { const x = clamp(here % cols + floor(random() * 5) - 2, 0, cols - 1), y = clamp(floor(here / cols) + floor(random() * 5) - 2, 0, rows - 1); a.path = [foothold(y * cols + x)]; }   // no way through: shuffle about and try again
   }
   w.x = w.z = 0;
   if (a.path.length) {
@@ -333,10 +366,10 @@ function finish(team) {
   say(team < 0 ? 'Draw' : team ? 'They win the round' : 'You win the round', last ? '' : `${wins[0]} to ${wins[1]}`);
 }
 function done() {
-  state = 'over'; free(); const won = wins[0] > wins[1], k = save.arena + '-' + save.level, fresh = won && !save.w[k]; if (won) { save.w[k] = 1; keep(); }
+  const before = earned(); state = 'over'; free(); const won = wins[0] > wins[1], k = save.arena + '-' + save.level, fresh = won && !save.w[k]; if (won) { save.w[k] = 1; keep(); }
   $('oTitle').textContent = won ? 'You win!' : 'So close'; $('oText').textContent = `${wins[0]} to ${wins[1]} on ${A.name}, ${LEVEL[save.level].n}.`;
-  $('stars').textContent = fresh ? `You earned ${LEVEL[save.level].star} arcade stars.` : won ? 'You already have the stars for this one. Try another arena or tougher rivals.' : `Win here for ${LEVEL[save.level].star} arcade stars.`;
-  if (fresh) { const now = earned(), was = now - LEVEL[save.level].star, got = [...Object.entries(K.PAINT).map(e => [e[0] + ' toy skin', e[1].need]), ...Object.entries(K.FINISH).map(e => [e[0] + ' blaster skin', e[1].need])].filter(e => e[1] > was && e[1] <= now).map(e => e[0]); if (got.length) $('stars').textContent += ` Unlocked: ${got.join(', ')}.`; }
+  const gain = earned() - before; $('stars').textContent = fresh ? gain ? `You earned ${gain} arcade ${gain === 1 ? 'star' : 'stars'}.` : 'Arena beaten! You already have all 30 arcade stars.' : won ? 'You already have the stars for this one. Try another arena or tougher rivals.' : `Win here for ${LEVEL[save.level].star} arcade stars.`;
+  if (fresh) { const now = earned(), was = before, got = [...Object.entries(K.PAINT).map(e => [e[0] + ' toy skin', e[1].need]), ...Object.entries(K.FINISH).map(e => [e[0] + ' blaster skin', e[1].need])].filter(e => e[1] > was && e[1] <= now).map(e => e[0]); if (got.length) $('stars').textContent += ` Unlocked: ${got.join(', ')}.`; }
   if (won && !fresh || fresh) spark(camera.position.clone().add(aim(me.yaw, 0).multiplyScalar(4)), 40, ['#f5b526', '#35c4c0', '#e4442f'], 6); $('over').hidden = false; $('touch').hidden = true; $('again').focus();
 }
 function menu() { state = 'menu'; free(); clean(); for (const a of all) { scene.remove(a.m.g); if (a.tag) a.tag.remove(); } all = []; if (view && view.gun) camera.remove(view.gun); for (const i of ['hud', 'touch', 'pause', 'over']) $(i).hidden = true; $('menu').hidden = $('go').hidden = false; camera.fov = 45; options(); showDoll(); aside(); }
@@ -381,11 +414,12 @@ function look(dt, t) {
 // ---------- the loop ----------
 let last = 0, spareT = 0, slow = 0, count = 0;
 function tick(now) {
-  requestAnimationFrame(tick); const dt = min(.08, (now - last) / 1000 || 0); last = now; run(dt, now / 1000); gl.render(scene, camera);
-  if (dt > .024 && state === 'play') slow++; else slow = max(0, slow - 1); if (slow > 90 && ratio > .7) { ratio *= .8; slow = 0; fit(); }
+  requestAnimationFrame(tick); const dt = min(.08, (now - last) / 1000 || 0); last = now; run(dt, now / 1000); paint();
+  if (dt > .024 && state === 'play') slow++; else slow = max(0, slow - 1); if (slow > 90 && (post && rich || ratio > .7)) { if (post && rich) rich = false; else ratio *= .8; slow = 0; fit(); }
 }
 function run(dt, t) {
   tune();
+  if (A.group.userData.tick && state !== 'pause') A.group.userData.tick(t);
   if (state === 'menu') { if (doll) { doll.key.rotation.z += dt * 4; doll.g.rotation.y = PI + .45 + sin(t * .7) * .35; doll.body.position.y = abs(sin(t * 2.4)) * .03; if (doll.spin) doll.spin.rotation.y += dt * 14; } return; }
   if (state === 'pause') return;
   if (slowmo > 0) { slowmo -= dt; dt *= .35; } shake *= Math.exp(-dt * 9); glint = max(0, glint - dt * 11); spot1.intensity = glint * 2.2; if (A.motes) { A.motes.position.x = sin(t * .13) * .8; A.motes.position.y = sin(t * .21) * .3; }
@@ -455,7 +489,7 @@ for (const n of ['gesturestart', 'dblclick', 'selectstart']) document.addEventLi
 
 // ---------- menu ----------
 let doll;
-function showDoll() { build(save.arena); if (doll) scene.remove(doll.g); doll = K.toy(save.toy, 0, save.skin); const b = K.blaster(save.kit[0], save.finish); b.scale.setScalar(1.15); doll.hand.add(b); const z = A.hz - 3.4, x = [1.6, 0, -2.2][save.arena]; doll.g.position.set(x, 0, z); scene.add(doll.g); camera.position.set(x, 1.35, z + 4.4); camera.rotation.set(-.09, 0, 0, 'YXZ'); }
+function showDoll() { build(save.arena); if (doll) scene.remove(doll.g); doll = K.toy(save.toy, 0, save.skin); const b = K.blaster(save.kit[0], save.finish); b.scale.setScalar(1.15); doll.hand.add(b); const z = A.hz - 3.4, x = A.x; doll.g.position.set(x, 0, z); scene.add(doll.g); camera.position.set(x, 1.35, z + 4.4); camera.rotation.set(-.09, 0, 0, 'YXZ'); }
 function pickers(box, list, now, set) { box.replaceChildren(...list.map(([v, n, d, x, sw, shut]) => { const b = el('button', 'opt', n); if (sw) { const c = el('span', 'sw'); c.style.background = sw; b.prepend(c); } b.disabled = !!shut; b.type = 'button'; b.setAttribute('aria-pressed', String(v === now)); if (d) b.append(el('small', '', d)); if (x) b.append(el('i', '', x)); b.onclick = () => { wake(); play('tick'); const i = [...box.children].indexOf(b); set(v); keep(); if (box.children[i]) box.children[i].focus({ preventScroll: true }); }; return b; })); }
 function kit(box) {
   box.replaceChildren(...SLOT.flatMap((s, i) => { const r = el('div', 'row'); pickers(r, Object.keys(W).filter(k => W[k].s === i).map(k => [k, W[k].n, W[k].era || 'Toy box']), save.kit[i], k => { save.kit[i] = k; if (state === 'menu') { $('about').textContent = W[k].d; showDoll(); } [...r.children].forEach(c => c.setAttribute('aria-pressed', String(c.firstChild.textContent === W[k].n))); }); return [el('b', '', s), r]; }));
@@ -466,10 +500,11 @@ function options() {
   pickers($('oLevel'), LEVEL.map((l, i) => [i, l.n, save.w[save.arena + '-' + i] ? 'Stars earned' : `Win for ${l.star} stars`]), save.level, i => { save.level = i; options(); });
   pickers($('oToy'), K.NAMES.map(n => [n, TOY_NAME[n]]), save.toy, n => { save.toy = n; options(); showDoll(); }); kit($('oKit'));   const have = earned(), shelf = (id, L, key) => pickers($(id), Object.keys(L).map(n => [n, n, L[n].need > have ? `${L[n].need} stars` : '', '', L[n].a ? `linear-gradient(120deg,${L[n].a} 55%,${L[n].b} 55%)` : 'linear-gradient(120deg,#b8703a 55%,#e8ac3c 55%)', L[n].need > have]), save[key], n => { save[key] = n; options(); showDoll(); });
   shelf('oSkin', K.PAINT, 'skin'); shelf('oFinish', K.FINISH, 'finish'); $('skinNote').textContent = have >= 30 ? 'You have every skin.' : `Win matches to earn stars and unlock skins. You have ${have} of 30.`;
+  if (post) pickers($('oGfx'), [[true, 'Rich', 'Glow and deeper colour'], [false, 'Fast', 'Smoother on older devices']], save.rich, v => { save.rich = rich = v; options(); }); else $('gfx').hidden = true;
   pickers($('oAuto'), [[true, 'Fires by itself', 'When you aim at a rival'], [false, 'Fire button only', 'You choose every shot']], save.auto, v => { save.auto = v; options(); }); if (!$('about').textContent) $('about').textContent = W[save.kit[0]].d;
 }
 for (const k of ['sens', 'vol', 'mus']) { $(k).value = save[k]; $(k).oninput = e => { save[k] = +e.target.value; volume(); keep(); }; }
 $('play').onclick = $('again').onclick = begin; $('resume').onclick = resume; $('quit').onclick = $('home').onclick = menu; $('arcade').onclick = () => { location.href = '/games/'; };
-addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 300)); menu(); fit(); requestAnimationFrame(tick);
-if (location.hostname === 'localhost') window.WS = { get s() { return { state, all, me, wins, clock, A, solids, map, cols, shots, view }; }, save, run, begin, menu, round, camera, scene, gl, route, cell, sees, K, V, set state(x) { state = x; }, draw: () => gl.render(scene, camera) };
+if (save.rich === undefined) save.rich = !touch; rich = save.rich; addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 300)); menu(); fit(); requestAnimationFrame(tick);
+if (location.hostname === 'localhost') window.WS = { get s() { return { state, all, me, wins, clock, A, solids, map, cols, shots, view }; }, save, run, begin, menu, round, camera, scene, gl, route, cell, sees, K, V, set state(x) { state = x; }, draw: paint, set rich(v) { rich = v; } };
 })();
