@@ -1,0 +1,46 @@
+{
+  "warrior": {
+    "name": "Warrior", "blurb": "Front-line fighter. Heavy armour, big swings, little magic.",
+    "strengths": "High health and attack", "weaknesses": "Slow, weak to magic",
+    "hp": 46, "mp": 10, "hpGrow": 9, "mpGrow": 1.2,
+    "base": { "str": 10, "def": 7, "int": 2, "mnd": 3, "dex": 5, "agi": 4, "vit": 8, "lck": 4 },
+    "grow": { "str": 1.7, "def": 1.2, "int": 0.2, "mnd": 0.4, "dex": 0.7, "agi": 0.5, "vit": 1.3, "lck": 0.4 },
+    "atk": { "str": 1 }, "mag": { "int": 1 },
+    "weapons": ["sword", "greatsword", "axe", "spear"], "armor": ["leather", "chain", "heavy"], "offhand": ["shield", "buckler"],
+    "row": "front", "start": ["sword1", "leather1"], "skill": "power_strike", "favor": ["str", "vit"],
+    "tree": ["power_strike", "toughness", "shield_bash", "battle_cry", "whirlwind", "weapon_mastery", "berserker_rage"]
+  },
+  "wizard": {
+    "name": "Wizard", "blurb": "Fire, ice and lightning. Find the weakness, end the fight.",
+    "strengths": "Best elemental damage", "weaknesses": "Fragile, relies on MP",
+    "hp": 30, "mp": 30, "hpGrow": 5, "mpGrow": 4.6,
+    "base": { "str": 3, "def": 3, "int": 11, "mnd": 6, "dex": 4, "agi": 5, "vit": 4, "lck": 4 },
+    "grow": { "str": 0.3, "def": 0.5, "int": 1.6, "mnd": 1.0, "dex": 0.5, "agi": 0.6, "vit": 0.6, "lck": 0.4 },
+    "atk": { "str": 0.4, "int": 0.5 }, "mag": { "int": 1 },
+    "weapons": ["staff", "wand"], "armor": ["cloth", "robe"], "offhand": ["tome"],
+    "row": "back", "start": ["wand1", "cloth1"], "skill": "fireball", "favor": ["int", "int"],
+    "tree": ["fireball", "ice_lance", "lightning_bolt", "arcane_mind", "arcane_shield", "elemental_focus", "meteor"]
+  },
+  "rogue": {
+    "name": "Rogue", "blurb": "Strikes first, strikes twice, and is gone before the reply.",
+    "strengths": "Fast, high critical chance", "weaknesses": "Light armour, few area attacks",
+    "hp": 36, "mp": 15, "hpGrow": 6.6, "mpGrow": 1.8,
+    "base": { "str": 6, "def": 4, "int": 3, "mnd": 3, "dex": 10, "agi": 9, "vit": 5, "lck": 8 },
+    "grow": { "str": 0.8, "def": 0.7, "int": 0.3, "mnd": 0.4, "dex": 1.6, "agi": 1.2, "vit": 0.8, "lck": 0.9 },
+    "atk": { "str": 0.4, "dex": 0.85 }, "mag": { "dex": 0.8 },
+    "weapons": ["dagger", "sword"], "armor": ["cloth", "leather"], "offhand": ["buckler"],
+    "row": "front", "start": ["dagger1", "leather1"], "skill": "backstab", "favor": ["dex", "agi"],
+    "tree": ["backstab", "nimble", "poison_blade", "smoke_bomb", "shadow_step", "keen_edge", "critical_strike"]
+  },
+  "cleric": {
+    "name": "Cleric", "blurb": "Keeps the party standing, and burns the undead with holy light.",
+    "strengths": "Healing, revival, light magic", "weaknesses": "Slow to win fights alone",
+    "hp": 38, "mp": 26, "hpGrow": 6.4, "mpGrow": 3.8,
+    "base": { "str": 5, "def": 5, "int": 5, "mnd": 10, "dex": 4, "agi": 4, "vit": 6, "lck": 5 },
+    "grow": { "str": 0.7, "def": 0.8, "int": 0.6, "mnd": 1.7, "dex": 0.5, "agi": 0.5, "vit": 0.9, "lck": 0.5 },
+    "atk": { "str": 0.6, "mnd": 0.5 }, "mag": { "mnd": 0.92 },
+    "weapons": ["mace", "staff"], "armor": ["cloth", "robe", "chain"], "offhand": ["shield", "tome"],
+    "row": "back", "start": ["mace1", "cloth1"], "skill": "heal", "favor": ["mnd", "vit"],
+    "tree": ["heal", "holy_light", "purify", "devotion", "blessing", "greater_heal", "resurrection"]
+  }
+}

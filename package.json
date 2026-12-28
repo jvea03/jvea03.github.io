@@ -1,0 +1,30 @@
+{
+  "name": "legends-of-the-fallen-kingdom",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "An original 2D pixel-art fantasy RPG that runs in the browser.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "assets": "tsx tools/generate-assets.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/jacquard-24": "^6.0.0",
+    "@fontsource/jersey-15": "^6.0.0",
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

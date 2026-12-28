@@ -1,0 +1,1085 @@
+{
+ "gear": {
+  "sword1": {
+   "name": "Militia Sword",
+   "slot": "weapon",
+   "type": "sword",
+   "icon": "sword",
+   "tier": 1,
+   "stats": {
+    "atk": 7
+   },
+   "price": 30
+  },
+  "sword2": {
+   "name": "Steel Longsword",
+   "slot": "weapon",
+   "type": "sword",
+   "icon": "sword",
+   "tier": 2,
+   "stats": {
+    "atk": 13
+   },
+   "price": 130
+  },
+  "sword3": {
+   "name": "Knightly Blade",
+   "slot": "weapon",
+   "type": "sword",
+   "icon": "sword",
+   "tier": 3,
+   "stats": {
+    "atk": 20
+   },
+   "price": 320
+  },
+  "greatsword1": {
+   "name": "Woodcutter Blade",
+   "slot": "weapon",
+   "type": "greatsword",
+   "icon": "greatsword",
+   "tier": 1,
+   "stats": {
+    "atk": 10,
+    "spd": -2
+   },
+   "price": 45,
+   "two": true
+  },
+  "greatsword2": {
+   "name": "Iron Greatsword",
+   "slot": "weapon",
+   "type": "greatsword",
+   "icon": "greatsword",
+   "tier": 2,
+   "stats": {
+    "atk": 18,
+    "spd": -2
+   },
+   "price": 145,
+   "two": true
+  },
+  "greatsword3": {
+   "name": "Executioner",
+   "slot": "weapon",
+   "type": "greatsword",
+   "icon": "greatsword",
+   "tier": 3,
+   "stats": {
+    "atk": 27,
+    "spd": -2
+   },
+   "price": 335,
+   "two": true
+  },
+  "dagger1": {
+   "name": "Paring Knife",
+   "slot": "weapon",
+   "type": "dagger",
+   "icon": "dagger",
+   "tier": 1,
+   "stats": {
+    "atk": 6,
+    "crit": 4,
+    "spd": 1
+   },
+   "price": 30
+  },
+  "dagger2": {
+   "name": "Twinfang Dirk",
+   "slot": "weapon",
+   "type": "dagger",
+   "icon": "dagger",
+   "tier": 2,
+   "stats": {
+    "atk": 11,
+    "crit": 6,
+    "spd": 1
+   },
+   "price": 130
+  },
+  "dagger3": {
+   "name": "Night Stiletto",
+   "slot": "weapon",
+   "type": "dagger",
+   "icon": "dagger",
+   "tier": 3,
+   "stats": {
+    "atk": 17,
+    "crit": 8,
+    "spd": 1
+   },
+   "price": 320
+  },
+  "axe1": {
+   "name": "Hatchet",
+   "slot": "weapon",
+   "type": "axe",
+   "icon": "axe",
+   "tier": 1,
+   "stats": {
+    "atk": 8,
+    "spd": -1
+   },
+   "price": 30
+  },
+  "axe2": {
+   "name": "Bearded Axe",
+   "slot": "weapon",
+   "type": "axe",
+   "icon": "axe",
+   "tier": 2,
+   "stats": {
+    "atk": 15,
+    "spd": -1
+   },
+   "price": 130
+  },
+  "axe3": {
+   "name": "War Axe",
+   "slot": "weapon",
+   "type": "axe",
+   "icon": "axe",
+   "tier": 3,
+   "stats": {
+    "atk": 23,
+    "spd": -1
+   },
+   "price": 320
+  },
+  "spear1": {
+   "name": "Boar Spear",
+   "slot": "weapon",
+   "type": "spear",
+   "icon": "spear",
+   "tier": 1,
+   "stats": {
+    "atk": 7,
+    "def": 1
+   },
+   "price": 30
+  },
+  "spear2": {
+   "name": "Partisan",
+   "slot": "weapon",
+   "type": "spear",
+   "icon": "spear",
+   "tier": 2,
+   "stats": {
+    "atk": 13,
+    "def": 2
+   },
+   "price": 130
+  },
+  "spear3": {
+   "name": "Winged Lance",
+   "slot": "weapon",
+   "type": "spear",
+   "icon": "spear",
+   "tier": 3,
+   "stats": {
+    "atk": 20,
+    "def": 3
+   },
+   "price": 320
+  },
+  "staff1": {
+   "name": "Ash Staff",
+   "slot": "weapon",
+   "type": "staff",
+   "icon": "staff",
+   "tier": 1,
+   "stats": {
+    "atk": 4,
+    "mag": 7,
+    "mp": 4
+   },
+   "price": 45,
+   "two": true
+  },
+  "staff2": {
+   "name": "Runed Staff",
+   "slot": "weapon",
+   "type": "staff",
+   "icon": "staff",
+   "tier": 2,
+   "stats": {
+    "atk": 7,
+    "mag": 13,
+    "mp": 8
+   },
+   "price": 145,
+   "two": true
+  },
+  "staff3": {
+   "name": "Stormcaller Staff",
+   "slot": "weapon",
+   "type": "staff",
+   "icon": "staff",
+   "tier": 3,
+   "stats": {
+    "atk": 11,
+    "mag": 20,
+    "mp": 14
+   },
+   "price": 335,
+   "two": true
+  },
+  "wand1": {
+   "name": "Hazel Wand",
+   "slot": "weapon",
+   "type": "wand",
+   "icon": "wand",
+   "tier": 1,
+   "stats": {
+    "atk": 3,
+    "mag": 6
+   },
+   "price": 30
+  },
+  "wand2": {
+   "name": "Crystal Wand",
+   "slot": "weapon",
+   "type": "wand",
+   "icon": "wand",
+   "tier": 2,
+   "stats": {
+    "atk": 5,
+    "mag": 11
+   },
+   "price": 130
+  },
+  "wand3": {
+   "name": "Comet Wand",
+   "slot": "weapon",
+   "type": "wand",
+   "icon": "wand",
+   "tier": 3,
+   "stats": {
+    "atk": 8,
+    "mag": 17
+   },
+   "price": 320
+  },
+  "mace1": {
+   "name": "Iron Mace",
+   "slot": "weapon",
+   "type": "mace",
+   "icon": "mace",
+   "tier": 1,
+   "stats": {
+    "atk": 6,
+    "mag": 4
+   },
+   "price": 30
+  },
+  "mace2": {
+   "name": "Flanged Mace",
+   "slot": "weapon",
+   "type": "mace",
+   "icon": "mace",
+   "tier": 2,
+   "stats": {
+    "atk": 11,
+    "mag": 8
+   },
+   "price": 130
+  },
+  "mace3": {
+   "name": "Sunburst Mace",
+   "slot": "weapon",
+   "type": "mace",
+   "icon": "mace",
+   "tier": 3,
+   "stats": {
+    "atk": 17,
+    "mag": 12
+   },
+   "price": 320
+  },
+  "cloth1": {
+   "name": "Travel Clothes",
+   "slot": "chest",
+   "type": "cloth",
+   "icon": "cloth",
+   "tier": 1,
+   "stats": {
+    "def": 2,
+    "mdef": 2
+   },
+   "price": 28
+  },
+  "cloth2": {
+   "name": "Padded Vest",
+   "slot": "chest",
+   "type": "cloth",
+   "icon": "cloth",
+   "tier": 2,
+   "stats": {
+    "def": 4,
+    "mdef": 4
+   },
+   "price": 120
+  },
+  "cloth3": {
+   "name": "Silken Garb",
+   "slot": "chest",
+   "type": "cloth",
+   "icon": "cloth",
+   "tier": 3,
+   "stats": {
+    "def": 7,
+    "mdef": 6
+   },
+   "price": 300
+  },
+  "leather1": {
+   "name": "Hide Jerkin",
+   "slot": "chest",
+   "type": "leather",
+   "icon": "leather",
+   "tier": 1,
+   "stats": {
+    "def": 3,
+    "eva": 1
+   },
+   "price": 28
+  },
+  "leather2": {
+   "name": "Studded Leather",
+   "slot": "chest",
+   "type": "leather",
+   "icon": "leather",
+   "tier": 2,
+   "stats": {
+    "def": 6,
+    "eva": 2
+   },
+   "price": 120
+  },
+  "leather3": {
+   "name": "Shadow Leather",
+   "slot": "chest",
+   "type": "leather",
+   "icon": "leather",
+   "tier": 3,
+   "stats": {
+    "def": 10,
+    "eva": 3
+   },
+   "price": 300
+  },
+  "chain1": {
+   "name": "Ring Shirt",
+   "slot": "chest",
+   "type": "chain",
+   "icon": "chain",
+   "tier": 1,
+   "stats": {
+    "def": 4,
+    "mdef": 1
+   },
+   "price": 28
+  },
+  "chain2": {
+   "name": "Chain Hauberk",
+   "slot": "chest",
+   "type": "chain",
+   "icon": "chain",
+   "tier": 2,
+   "stats": {
+    "def": 8,
+    "mdef": 2
+   },
+   "price": 120
+  },
+  "chain3": {
+   "name": "Templar Mail",
+   "slot": "chest",
+   "type": "chain",
+   "icon": "chain",
+   "tier": 3,
+   "stats": {
+    "def": 13,
+    "mdef": 3
+   },
+   "price": 300
+  },
+  "heavy1": {
+   "name": "Dented Plate",
+   "slot": "chest",
+   "type": "heavy",
+   "icon": "heavy",
+   "tier": 1,
+   "stats": {
+    "def": 6,
+    "spd": -1
+   },
+   "price": 28
+  },
+  "heavy2": {
+   "name": "Iron Plate",
+   "slot": "chest",
+   "type": "heavy",
+   "icon": "heavy",
+   "tier": 2,
+   "stats": {
+    "def": 11,
+    "spd": -1
+   },
+   "price": 120
+  },
+  "heavy3": {
+   "name": "Knight Plate",
+   "slot": "chest",
+   "type": "heavy",
+   "icon": "heavy",
+   "tier": 3,
+   "stats": {
+    "def": 17,
+    "spd": -1
+   },
+   "price": 300
+  },
+  "robe1": {
+   "name": "Novice Robe",
+   "slot": "chest",
+   "type": "robe",
+   "icon": "robe",
+   "tier": 1,
+   "stats": {
+    "def": 2,
+    "mdef": 3,
+    "mp": 5
+   },
+   "price": 28
+  },
+  "robe2": {
+   "name": "Adept Robe",
+   "slot": "chest",
+   "type": "robe",
+   "icon": "robe",
+   "tier": 2,
+   "stats": {
+    "def": 4,
+    "mdef": 6,
+    "mp": 10
+   },
+   "price": 120
+  },
+  "robe3": {
+   "name": "Starwoven Robe",
+   "slot": "chest",
+   "type": "robe",
+   "icon": "robe",
+   "tier": 3,
+   "stats": {
+    "def": 6,
+    "mdef": 10,
+    "mp": 16
+   },
+   "price": 300
+  },
+  "shield1": {
+   "name": "Oak Shield",
+   "slot": "offhand",
+   "type": "shield",
+   "icon": "shield",
+   "tier": 1,
+   "stats": {
+    "def": 3
+   },
+   "price": 25
+  },
+  "shield2": {
+   "name": "Kite Shield",
+   "slot": "offhand",
+   "type": "shield",
+   "icon": "shield",
+   "tier": 2,
+   "stats": {
+    "def": 6
+   },
+   "price": 110
+  },
+  "shield3": {
+   "name": "Bulwark",
+   "slot": "offhand",
+   "type": "shield",
+   "icon": "shield",
+   "tier": 3,
+   "stats": {
+    "def": 10
+   },
+   "price": 270
+  },
+  "buckler1": {
+   "name": "Buckler",
+   "slot": "offhand",
+   "type": "buckler",
+   "icon": "buckler",
+   "tier": 1,
+   "stats": {
+    "def": 2,
+    "eva": 2
+   },
+   "price": 25
+  },
+  "buckler2": {
+   "name": "Spiked Buckler",
+   "slot": "offhand",
+   "type": "buckler",
+   "icon": "buckler",
+   "tier": 2,
+   "stats": {
+    "def": 4,
+    "eva": 3
+   },
+   "price": 110
+  },
+  "buckler3": {
+   "name": "Duelist Buckler",
+   "slot": "offhand",
+   "type": "buckler",
+   "icon": "buckler",
+   "tier": 3,
+   "stats": {
+    "def": 6,
+    "eva": 4
+   },
+   "price": 270
+  },
+  "tome1": {
+   "name": "Primer",
+   "slot": "offhand",
+   "type": "tome",
+   "icon": "tome",
+   "tier": 1,
+   "stats": {
+    "mag": 3,
+    "mp": 3
+   },
+   "price": 25
+  },
+  "tome2": {
+   "name": "Grimoire",
+   "slot": "offhand",
+   "type": "tome",
+   "icon": "tome",
+   "tier": 2,
+   "stats": {
+    "mag": 6,
+    "mp": 6
+   },
+   "price": 110
+  },
+  "tome3": {
+   "name": "Codex of Tides",
+   "slot": "offhand",
+   "type": "tome",
+   "icon": "tome",
+   "tier": 3,
+   "stats": {
+    "mag": 9,
+    "mp": 10
+   },
+   "price": 270
+  },
+  "helm1": {
+   "name": "Iron Cap",
+   "slot": "helmet",
+   "type": "heavy",
+   "icon": "helm",
+   "tier": 1,
+   "stats": {
+    "def": 2
+   },
+   "price": 22
+  },
+  "hood1": {
+   "name": "Wool Hood",
+   "slot": "helmet",
+   "type": "cloth",
+   "icon": "hood",
+   "tier": 1,
+   "stats": {
+    "def": 1,
+    "mdef": 1
+   },
+   "price": 18
+  },
+  "gloves1": {
+   "name": "Work Gloves",
+   "slot": "gloves",
+   "type": "any",
+   "icon": "gloves",
+   "tier": 1,
+   "stats": {
+    "def": 1,
+    "dex": 1
+   },
+   "price": 16
+  },
+  "boots1": {
+   "name": "Worn Boots",
+   "slot": "boots",
+   "type": "any",
+   "icon": "boots",
+   "tier": 1,
+   "stats": {
+    "def": 1,
+    "spd": 1
+   },
+   "price": 16
+  },
+  "necklace1": {
+   "name": "Bead Cord",
+   "slot": "necklace",
+   "type": "any",
+   "icon": "necklace",
+   "tier": 1,
+   "stats": {
+    "hp": 6
+   },
+   "price": 30
+  },
+  "ring1": {
+   "name": "Copper Band",
+   "slot": "ring",
+   "type": "any",
+   "icon": "ring",
+   "tier": 1,
+   "stats": {
+    "lck": 1
+   },
+   "price": 30
+  },
+  "charm1": {
+   "name": "Lucky Charm",
+   "slot": "accessory",
+   "type": "any",
+   "icon": "charm",
+   "tier": 1,
+   "stats": {
+    "mp": 4
+   },
+   "price": 30
+  },
+  "helm2": {
+   "name": "Steel Helm",
+   "slot": "helmet",
+   "type": "heavy",
+   "icon": "helm",
+   "tier": 2,
+   "stats": {
+    "def": 4
+   },
+   "price": 90
+  },
+  "hood2": {
+   "name": "Ranger Hood",
+   "slot": "helmet",
+   "type": "cloth",
+   "icon": "hood",
+   "tier": 2,
+   "stats": {
+    "def": 2,
+    "mdef": 3
+   },
+   "price": 80
+  },
+  "gloves2": {
+   "name": "Riveted Gloves",
+   "slot": "gloves",
+   "type": "any",
+   "icon": "gloves",
+   "tier": 2,
+   "stats": {
+    "def": 2,
+    "dex": 2
+   },
+   "price": 70
+  },
+  "boots2": {
+   "name": "Marching Boots",
+   "slot": "boots",
+   "type": "any",
+   "icon": "boots",
+   "tier": 2,
+   "stats": {
+    "def": 2,
+    "spd": 2
+   },
+   "price": 70
+  },
+  "necklace2": {
+   "name": "Garnet Pendant",
+   "slot": "necklace",
+   "type": "any",
+   "icon": "necklace",
+   "tier": 2,
+   "stats": {
+    "hp": 14
+   },
+   "price": 110
+  },
+  "ring2": {
+   "name": "Jade Ring",
+   "slot": "ring",
+   "type": "any",
+   "icon": "ring",
+   "tier": 2,
+   "stats": {
+    "lck": 2
+   },
+   "price": 110
+  },
+  "charm2": {
+   "name": "Moon Charm",
+   "slot": "accessory",
+   "type": "any",
+   "icon": "charm",
+   "tier": 2,
+   "stats": {
+    "mp": 8
+   },
+   "price": 110
+  },
+  "helm3": {
+   "name": "Crested Helm",
+   "slot": "helmet",
+   "type": "heavy",
+   "icon": "helm",
+   "tier": 3,
+   "stats": {
+    "def": 7
+   },
+   "price": 230
+  },
+  "hood3": {
+   "name": "Seer Cowl",
+   "slot": "helmet",
+   "type": "cloth",
+   "icon": "hood",
+   "tier": 3,
+   "stats": {
+    "def": 4,
+    "mdef": 5
+   },
+   "price": 210
+  },
+  "gloves3": {
+   "name": "Gauntlets",
+   "slot": "gloves",
+   "type": "any",
+   "icon": "gloves",
+   "tier": 3,
+   "stats": {
+    "def": 4,
+    "dex": 3
+   },
+   "price": 190
+  },
+  "boots3": {
+   "name": "Windstep Boots",
+   "slot": "boots",
+   "type": "any",
+   "icon": "boots",
+   "tier": 3,
+   "stats": {
+    "def": 3,
+    "spd": 3
+   },
+   "price": 190
+  },
+  "necklace3": {
+   "name": "Saint Medallion",
+   "slot": "necklace",
+   "type": "any",
+   "icon": "necklace",
+   "tier": 3,
+   "stats": {
+    "hp": 26
+   },
+   "price": 260
+  },
+  "ring3": {
+   "name": "Signet of Kings",
+   "slot": "ring",
+   "type": "any",
+   "icon": "ring",
+   "tier": 3,
+   "stats": {
+    "lck": 4
+   },
+   "price": 260
+  },
+  "charm3": {
+   "name": "Dragon Charm",
+   "slot": "accessory",
+   "type": "any",
+   "icon": "charm",
+   "tier": 3,
+   "stats": {
+    "mp": 14
+   },
+   "price": 260
+  }
+ },
+ "uniques": {
+  "dragonslayer": {
+   "name": "Dragonslayer",
+   "base": "sword2",
+   "stats": {
+    "atk": 21,
+    "str": 3,
+    "crit": 3
+   },
+   "element": "fire",
+   "lore": "Its edge is still warm. Attacks deal fire damage."
+  },
+  "staff_eternity": {
+   "name": "Staff of Eternity",
+   "base": "staff2",
+   "stats": {
+    "atk": 8,
+    "mag": 22,
+    "mp": 18,
+    "int": 2
+   },
+   "lore": "The crystal shows tomorrow, slightly out of focus."
+  },
+  "shadowfang": {
+   "name": "Shadowfang",
+   "base": "dagger2",
+   "stats": {
+    "atk": 18,
+    "crit": 16,
+    "spd": 3
+   },
+   "element": "dark",
+   "lore": "It casts no shadow. You might."
+  },
+  "guardian_shield": {
+   "name": "Guardian's Shield",
+   "base": "shield2",
+   "stats": {
+    "def": 11,
+    "hp": 34,
+    "mnd": 3
+   },
+   "lore": "Somebody held a door with this. The door never opened."
+  }
+ },
+ "rarities": {
+  "common": {
+   "name": "Common",
+   "color": "#b9b4b0",
+   "affixes": 0,
+   "mult": 1,
+   "weight": 56,
+   "price": 1
+  },
+  "uncommon": {
+   "name": "Uncommon",
+   "color": "#6fd06a",
+   "affixes": 1,
+   "mult": 1.08,
+   "weight": 29,
+   "price": 1.6
+  },
+  "rare": {
+   "name": "Rare",
+   "color": "#5aa8f0",
+   "affixes": 2,
+   "mult": 1.16,
+   "weight": 12,
+   "price": 2.6
+  },
+  "epic": {
+   "name": "Epic",
+   "color": "#bf7af0",
+   "affixes": 3,
+   "mult": 1.26,
+   "weight": 3,
+   "price": 4.5
+  },
+  "legendary": {
+   "name": "Legendary",
+   "color": "#ff9d3c",
+   "affixes": 0,
+   "mult": 1,
+   "weight": 0,
+   "price": 8
+  },
+  "mythic": {
+   "name": "Mythic",
+   "color": "#ff5a56",
+   "affixes": 4,
+   "mult": 1.5,
+   "weight": 0,
+   "price": 14
+  }
+ },
+ "affixes": [
+  {
+   "stat": "str",
+   "per": 1.2,
+   "pre": "Mighty"
+  },
+  {
+   "stat": "def",
+   "per": 1.2,
+   "pre": "Sturdy"
+  },
+  {
+   "stat": "int",
+   "per": 1.2,
+   "pre": "Sage"
+  },
+  {
+   "stat": "mnd",
+   "per": 1.2,
+   "pre": "Pious"
+  },
+  {
+   "stat": "dex",
+   "per": 1.2,
+   "pre": "Precise"
+  },
+  {
+   "stat": "agi",
+   "per": 1.0,
+   "pre": "Swift"
+  },
+  {
+   "stat": "vit",
+   "per": 1.2,
+   "pre": "Hale"
+  },
+  {
+   "stat": "lck",
+   "per": 1.4,
+   "pre": "Lucky"
+  },
+  {
+   "stat": "hp",
+   "per": 6,
+   "pre": "Hearty"
+  },
+  {
+   "stat": "mp",
+   "per": 4,
+   "pre": "Glowing"
+  },
+  {
+   "stat": "crit",
+   "per": 1.6,
+   "pre": "Keen"
+  },
+  {
+   "stat": "res_fire",
+   "per": 7,
+   "pre": "Emberproof"
+  },
+  {
+   "stat": "res_ice",
+   "per": 7,
+   "pre": "Frostproof"
+  },
+  {
+   "stat": "res_dark",
+   "per": 7,
+   "pre": "Hallowed"
+  },
+  {
+   "stat": "res_earth",
+   "per": 7,
+   "pre": "Rootproof"
+  }
+ ],
+ "goods": {
+  "potion": {
+   "name": "Red Tonic",
+   "icon": "potion",
+   "price": 18,
+   "desc": "Restores 45 HP.",
+   "use": {
+    "hp": 45
+   },
+   "target": "ally"
+  },
+  "hipotion": {
+   "name": "Amber Tonic",
+   "icon": "hipotion",
+   "price": 60,
+   "desc": "Restores 130 HP.",
+   "use": {
+    "hp": 130
+   },
+   "target": "ally"
+  },
+  "ether": {
+   "name": "Blue Draught",
+   "icon": "ether",
+   "price": 45,
+   "desc": "Restores 25 MP.",
+   "use": {
+    "mp": 25
+   },
+   "target": "ally"
+  },
+  "antidote": {
+   "name": "Bitterleaf",
+   "icon": "antidote",
+   "price": 12,
+   "desc": "Cures poison, burning, paralysis and other ailments.",
+   "use": {
+    "cleanse": true
+   },
+   "target": "ally"
+  },
+  "phoenix": {
+   "name": "Ember Plume",
+   "icon": "phoenix",
+   "price": 90,
+   "desc": "Revives a fallen ally with 40% HP.",
+   "use": {
+    "revive": 40
+   },
+   "target": "fallen"
+  },
+  "bomb": {
+   "name": "Goblin Bomb",
+   "icon": "bomb",
+   "price": 30,
+   "desc": "Fire damage to every enemy. Battle only.",
+   "use": {
+    "damage": 30,
+    "element": "fire"
+   },
+   "target": "enemies"
+  },
+  "petal": {
+   "name": "Moonpetal",
+   "icon": "petal",
+   "price": 0,
+   "desc": "Cool to the touch, and faintly glowing. Sister Ilse needs three.",
+   "key": true
+  },
+  "cryptkey": {
+   "name": "Crypt Key",
+   "icon": "key",
+   "price": 0,
+   "desc": "A heavy key from the west wing of the Hollow Crypt.",
+   "key": true
+  },
+  "sealshard": {
+   "name": "Seal Shard",
+   "icon": "shardkey",
+   "price": 0,
+   "desc": "A sliver of the broken seal. Letters of a dead empire crawl across it.",
+   "key": true
+  }
+ }
+}

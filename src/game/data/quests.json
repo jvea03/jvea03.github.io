@@ -1,0 +1,37 @@
+{
+  "seal": {
+    "title": "The Shattered Seal", "type": "Main", "giver": "Elder Maelis",
+    "desc": "Seven nights ago a bell nobody rang tolled under the Whisperwood, and the forest has been wrong ever since. Maelis believes a seal has broken in the old crypt.",
+    "steps": [
+      { "text": "Find the crypt in the northeast of the Whisperwood", "kind": "flag", "key": "visited_crypt" },
+      { "text": "Open the way to the crypt's heart", "kind": "flag", "key": "gate_open" },
+      { "text": "Defeat whatever broke the seal", "kind": "flag", "key": "warden_dead" },
+      { "text": "Return to Elder Maelis", "kind": "talk", "key": "elder" }
+    ],
+    "reward": { "xp": 260, "gold": 300, "skillPts": 1 }
+  },
+  "wolves": {
+    "title": "Teeth at the Fence", "type": "Bounty", "giver": "Farmer Dunstan",
+    "desc": "Dunstan has lost three sheep and most of his temper. Thin out the wolves in the Whisperwood.",
+    "steps": [
+      { "text": "Defeat Thicket Wolves", "kind": "kill", "key": "wolf", "count": 4 },
+      { "text": "Tell Dunstan the fence is safe", "kind": "talk", "key": "farmer" }
+    ],
+    "reward": { "xp": 70, "gold": 90, "gear": { "slot": "accessory", "rarity": "uncommon" } }
+  },
+  "petals": {
+    "title": "Moonpetals for Ilse", "type": "Companion", "giver": "Sister Ilse",
+    "desc": "The chapel's fever patients need moonpetal tea. The flowers grow by still water in the Whisperwood, and Ilse would go herself if she had someone to walk with.",
+    "steps": [
+      { "text": "Gather moonpetals in the Whisperwood", "kind": "item", "key": "petal", "count": 3 },
+      { "text": "Bring them to Sister Ilse", "kind": "talk", "key": "ilse" }
+    ],
+    "reward": { "xp": 60, "gold": 40, "goods": { "ether": 2 } }
+  },
+  "web": {
+    "title": "Caught in the Web", "type": "Hidden", "giver": "A voice in the trees",
+    "desc": "Someone is wrapped in spider silk in the southern hollow, and is being surprisingly rude about it.",
+    "steps": [ { "text": "Drive off the Gloom Spiders", "kind": "flag", "key": "wren_free" } ],
+    "reward": { "xp": 60, "gold": 0 }
+  }
+}

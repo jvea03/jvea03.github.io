@@ -1,0 +1,728 @@
+{
+ "village": {
+  "name": "Emberfell",
+  "theme": "grass",
+  "music": "town",
+  "rows": [
+   "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+   "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+   "TTT....,.....T......,.....T......,.TTTTT",
+   "TT.....................,............TTTT",
+   "TT..............................,...TTTT",
+   "TT....................................TT",
+   "TT.,....1.........2..........3......b.TT",
+   "TT......a..,......e......,...i.......TTT",
+   "TT..l...:.......l.:...l......:...l...,TT",
+   "TT......:.........:..........:........TT",
+   "TTb.....:..,...^..:.....J....:.....,..TT",
+   "TT......::::::::::::::::::::::........TT",
+   "TT..........W::::::::..................T",
+   "TT.,........&::::U:::.....~~~~~~.......T",
+   "TT...........::::::::...~~~~~~~~~..,.b.T",
+   "TT......4....:::M::::..~~~~~~~~~~......T",
+   "TT..$...c.....:::::.....~~~~~~~~~k.....T",
+   "TT.,....:......:::...,...~~~~~!........T",
+   "TT......:::::::::::::::::::::::::::::@>>",
+   "TT..............:............l..::::::>>",
+   "TT..b...........:........,.............T",
+   "TT....ffffff....:...............,......T",
+   "TT....f,...f.,..:...ff.fffff..........TT",
+   "TT....f..,.f....:...f......f...,.b...TTT",
+   "TT....f....E....::::::.C.B.f........TTTT",
+   "TT....ffffff........f......f..,....TTTTT",
+   "TTT.............,...ffffffff......TTTTTT",
+   "TTTTT...,...TT..........TT......TTTTTTTT",
+   "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+   "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+  ],
+  "weather": true,
+  "legend": {
+   "1": {
+    "kind": "house",
+    "variant": 0,
+    "to": "hall",
+    "at": "in"
+   },
+   "2": {
+    "kind": "house",
+    "variant": 1,
+    "to": "smithy",
+    "at": "in"
+   },
+   "3": {
+    "kind": "house",
+    "variant": 2,
+    "to": "inn",
+    "at": "in"
+   },
+   "4": {
+    "kind": "house",
+    "variant": 3,
+    "to": "chapel",
+    "at": "in"
+   },
+   "a": {
+    "kind": "spawn",
+    "id": "hall"
+   },
+   "e": {
+    "kind": "spawn",
+    "id": "smithy"
+   },
+   "i": {
+    "kind": "spawn",
+    "id": "inn"
+   },
+   "c": {
+    "kind": "spawn",
+    "id": "chapel"
+   },
+   ">": {
+    "kind": "exit",
+    "to": "forest",
+    "at": "west"
+   },
+   "@": {
+    "kind": "spawn",
+    "id": "east"
+   },
+   "^": {
+    "kind": "spawn",
+    "id": "start"
+   },
+   "W": {
+    "kind": "waystone",
+    "id": "village"
+   },
+   "&": {
+    "kind": "spawn",
+    "id": "stone"
+   },
+   "U": {
+    "kind": "obj",
+    "frame": "well",
+    "text": "The water is cold and very clear. Something down there has thrown your coin back."
+   },
+   "M": {
+    "kind": "sign",
+    "text": "EMBERFELL. North: the Hall, the Smithy, the Lantern Inn. West: the Chapel. East: the Whisperwood (closed for the foreseeable)."
+   },
+   "E": {
+    "kind": "npc",
+    "id": "farmer"
+   },
+   "J": {
+    "kind": "npc",
+    "id": "bram"
+   },
+   "k": {
+    "kind": "npc",
+    "id": "child"
+   },
+   "!": {
+    "kind": "npc",
+    "id": "fisher"
+   },
+   "$": {
+    "kind": "npc",
+    "id": "widow"
+   }
+  }
+ },
+ "hall": {
+  "name": "Elder's Hall",
+  "theme": "inside",
+  "music": "town",
+  "rows": [
+   "#############",
+   "#############",
+   "#h..n._.k.n.#",
+   "#...._E_....#",
+   "#..__RRR__..#",
+   "#.t__RRR__t.#",
+   "#..__RRR__..#",
+   "#.___RRR___.#",
+   "#____R@R____#",
+   "######<######"
+  ],
+  "legend": {
+   "<": {
+    "kind": "exit",
+    "to": "village",
+    "at": "hall"
+   },
+   "@": {
+    "kind": "spawn",
+    "id": "in"
+   },
+   "E": {
+    "kind": "npc",
+    "id": "elder"
+   },
+   "h": {
+    "kind": "obj",
+    "frame": "shelf",
+    "wide": 2,
+    "text": "Village ledgers. Two hundred years of rainfall, births and arguments about sheep."
+   },
+   "n": {
+    "kind": "obj",
+    "frame": "shelf",
+    "wide": 1,
+    "text": "A history of the Seven Kingdoms. The chapter on the eighth has been cut out."
+   },
+   "k": {
+    "kind": "obj",
+    "frame": "hearth",
+    "wide": 2,
+    "light": 70
+   },
+   "t": {
+    "kind": "obj",
+    "frame": "table",
+    "wide": 1
+   }
+  }
+ },
+ "smithy": {
+  "name": "Hedda's Smithy",
+  "theme": "inside",
+  "music": "town",
+  "rows": [
+   "###########",
+   "###########",
+   "#r.h.._r..#",
+   "#____S____#",
+   "#cccc_cccc#",
+   "#_________#",
+   "#_a_____b_#",
+   "#_________#",
+   "#____@____#",
+   "#####<#####"
+  ],
+  "legend": {
+   "<": {
+    "kind": "exit",
+    "to": "village",
+    "at": "smithy"
+   },
+   "@": {
+    "kind": "spawn",
+    "id": "in"
+   },
+   "S": {
+    "kind": "npc",
+    "id": "smith"
+   },
+   "r": {
+    "kind": "obj",
+    "frame": "rack",
+    "wide": 2,
+    "text": "Steel, oiled and waiting."
+   },
+   "h": {
+    "kind": "obj",
+    "frame": "hearth",
+    "wide": 2,
+    "light": 80
+   },
+   "c": {
+    "kind": "obj",
+    "frame": "counter"
+   },
+   "a": {
+    "kind": "obj",
+    "frame": "anvil",
+    "text": "Still warm. Hedda would like you to stop touching it."
+   },
+   "b": {
+    "kind": "obj",
+    "frame": "barrel"
+   }
+  }
+ },
+ "inn": {
+  "name": "The Lantern Inn",
+  "theme": "inside",
+  "music": "town",
+  "rows": [
+   "#############",
+   "#############",
+   "#h.ccc_b_b_b#",
+   "#...K_______#",
+   "#___________#",
+   "#_t___RR__t_#",
+   "#_____RR____#",
+   "#_t_______P_#",
+   "#_____@_____#",
+   "######<######"
+  ],
+  "legend": {
+   "<": {
+    "kind": "exit",
+    "to": "village",
+    "at": "inn"
+   },
+   "@": {
+    "kind": "spawn",
+    "id": "in"
+   },
+   "K": {
+    "kind": "npc",
+    "id": "innkeep"
+   },
+   "h": {
+    "kind": "obj",
+    "frame": "hearth",
+    "wide": 2,
+    "light": 80
+   },
+   "c": {
+    "kind": "obj",
+    "frame": "counter"
+   },
+   "b": {
+    "kind": "obj",
+    "frame": "bed"
+   },
+   "t": {
+    "kind": "obj",
+    "frame": "table",
+    "wide": 2
+   },
+   "P": {
+    "kind": "npc",
+    "id": "patron"
+   }
+  }
+ },
+ "chapel": {
+  "name": "Chapel of the Dawn",
+  "theme": "inside",
+  "music": "town",
+  "rows": [
+   "#############",
+   "#############",
+   "#q._._A.._.q#",
+   "#____RIR____#",
+   "#____RRR____#",
+   "#_b__RRR__b_#",
+   "#____RRR____#",
+   "#_b__RRR__b_#",
+   "#____R@R____#",
+   "######<######"
+  ],
+  "legend": {
+   "<": {
+    "kind": "exit",
+    "to": "village",
+    "at": "chapel"
+   },
+   "@": {
+    "kind": "spawn",
+    "id": "in"
+   },
+   "I": {
+    "kind": "npc",
+    "id": "ilse"
+   },
+   "A": {
+    "kind": "obj",
+    "frame": "altar",
+    "wide": 2,
+    "light": 50,
+    "text": "A candle for each patient. There are more candles than last week."
+   },
+   "q": {
+    "kind": "obj",
+    "frame": "brazier1",
+    "light": 50
+   },
+   "b": {
+    "kind": "obj",
+    "frame": "bed"
+   }
+  }
+ },
+ "forest": {
+  "name": "The Whisperwood",
+  "theme": "wood",
+  "music": "forest",
+  "bg": "forest",
+  "rows": [
+   "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+   "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+   "TTTTTTTTTTTTTTTTTTTTTTTTTTT~TTTTTTTTTTTTTTTTTTTTTT",
+   "TTTTTTTTTTTTTTTTTTTTTTTTTT~~~TTTTTTTTTTTTTTTTTTTTT",
+   "TTTTTTTTTTTTTTTTTTTTTTTTTT~~~~TTTTTTTTT.....TTTTTT",
+   "TTTTTTTTTTTTTTTTTTTTTTTTTTT~~~TTTTTTTTT.......TTTT",
+   "TTTTT,..TTTTTTTTTTTTTTTTTTT~~~TTTTTTTT...K......TT",
+   "TTTT...,.TTTTTTT.TTTTTTTTTT~~~TTTTTT.....%...,..TT",
+   "TTT..3...TTTTT...T...TTTTTT~~~TTTTTT.,...:..*...TT",
+   "TT..r....bTTT.~~~.....TTTT~~~TTTTTTT.,,...:...1.TT",
+   "TTT,..G,.\"...~~~~~.P.,.TTT~~~TTTTTTT.....:.....,.T",
+   "TTTm.....b..~~~~~~~....TTT~~~TTTTTTTT...*.......TT",
+   "TTTTT..TTT..,~~~~~~......T~~~TTTTTTTT.,:......T,TT",
+   "TTTTTTTTTT....~~~:.....,TT~~~~TTTTTT,.::...b...TTT",
+   "TTTTTTTTTTT.P....:......TTT~~~TTTTTT..:..,T.TTTTTT",
+   "TTTTTTTTTTTT.,.*.:..P..TTTT~~~TTTTTT..:.,TTTTTTTTT",
+   "TTTTTTTTTTT......:...,..TTTT~~~T.....::..TTTTTTTTT",
+   "TTTTTTTTTTTT....mS....TTTTT~~~~......:..TTTTTTTTTT",
+   "TTTTTTTTTTTTT.T..::,.TTTTTT~~~m.,,,.*...TTTTTTTTTT",
+   "TTTTTTTTTTTTTTTT..*..TTTTT~~~~.r...:.....TTTTTTTTT",
+   "TTTTTTTTTTTTTTTTbb::..TTTT~~~r...::....,,TTTTTTTTT",
+   "TTTTTTTTTTTTTTTTT,,:b.TTT~~~~..:::::..m..TTTTTTTTT",
+   "TTTTTTTTTTTTTTTTT..::..TT~~~..::*,.:.....TTTTTTTTT",
+   "TTTTTTTTTTTTTTTTTT..:..TTT~~=:....,:.,.TTTTTTTTTTT",
+   "TTTTTTTTTTTTTTTTTT..::.rTT~==......:..TTTTTTTTTTTT",
+   "TTTTTTTTTTTTTTTTTT..,:....===~TTT..:..TTTTTTTTTTTT",
+   "TTTTTTTTTTTTTTTTT...*:....:==~TTT.,:m.TTTTTTTTTTTT",
+   "TTTTTTT.T..TTTTT....b:..::.~~~TTT.,:m.TTTTTTTTTTTT",
+   "TTTT,...W.m.b........::::.m~~~TTT..:..TTTTTTTTTTTT",
+   "..,.b...&..s.....::::::....~~~TTT..:..TTTTTTTTTTTT",
+   "<:.......r..::::::.........~~~TT...:.,..TTTTTTTTTT",
+   "<:@::::::::::...,m,.....*..~~~TT..*:.,bb..TTTTTTTT",
+   "<:,....m,................,T~~~~....:.......TTTTTTT",
+   "...,....m....TTTTTT..,,,.TTT~~~,,..:...*...TTTTTTT",
+   "TTT,b......,TTTTTTTTTTTTTTTT~~~.m...:.....T.TTTTTT",
+   "TTTTTT.....TTTTTTTTTTTTTTTTT~~~......r.,..TTTTTTTT",
+   "TTTTTTTTTTTTTTTTTTTTTTTTTTTT~~~..m...N..r,.TTTTTTT",
+   "TTTTTTTTTTTTTTTTTTTTTTTTTTT~~~~...,.,.2...TTTTTTTT",
+   "TTTTTTTTTTTTTTTTTTTTTTTTTT~~~~TTT......,.TTTTTTTTT",
+   "TTTTTTTTTTTTTTTTTTTTTTTTTT~~~TTTT.T.TTTTTTTTTTTTTT",
+   "TTTTTTTTTTTTTTTTTTTTTTTTTT~~~TTTTTTTTTTTTTTTTTTTTT",
+   "TTTTTTTTTTTTTTTTTTTTTTTTTT~~~TTTTTTTTTTTTTTTTTTTTT",
+   "TTTTTTTTTTTTTTTTTTTTTTTTTT~~~TTTTTTTTTTTTTTTTTTTTT",
+   "TTTTTTTTTTTTTTTTTTTTTTTTTTT~TTTTTTTTTTTTTTTTTTTTTT"
+  ],
+  "weather": true,
+  "ambient": 0.18,
+  "groups": [
+   [
+    "slime",
+    "slime"
+   ],
+   [
+    "wolf"
+   ],
+   [
+    "wolf",
+    "slime"
+   ],
+   [
+    "goblin"
+   ],
+   [
+    "goblin",
+    "slime"
+   ],
+   [
+    "wolf",
+    "wolf"
+   ],
+   [
+    "spider",
+    "slime"
+   ],
+   [
+    "goblin",
+    "wolf"
+   ]
+  ],
+  "legend": {
+   "<": {
+    "kind": "exit",
+    "to": "village",
+    "at": "east"
+   },
+   "@": {
+    "kind": "spawn",
+    "id": "west"
+   },
+   "W": {
+    "kind": "waystone",
+    "id": "forest"
+   },
+   "&": {
+    "kind": "spawn",
+    "id": "stone"
+   },
+   "K": {
+    "kind": "crypt",
+    "to": "crypt",
+    "at": "in"
+   },
+   "%": {
+    "kind": "spawn",
+    "id": "crypt"
+   },
+   "1": {
+    "kind": "chest",
+    "id": "f1",
+    "tier": 1,
+    "rarity": "uncommon",
+    "gold": 40
+   },
+   "2": {
+    "kind": "chest",
+    "id": "f2",
+    "tier": 2,
+    "rarity": "rare",
+    "goods": {
+     "potion": 2
+    }
+   },
+   "3": {
+    "kind": "chest",
+    "id": "f3",
+    "tier": 2,
+    "rarity": "epic",
+    "rich": true,
+    "secret": true
+   },
+   "N": {
+    "kind": "npc",
+    "id": "wren"
+   },
+   "P": {
+    "kind": "gather",
+    "item": "petal"
+   },
+   "S": {
+    "kind": "sign",
+    "text": "STILLWATER. The moonpetals bloom at the pond. Pick what you need, and thank the water."
+   },
+   "\"": {
+    "kind": "thicket"
+   },
+   "*": {
+    "kind": "roam"
+   },
+   "G": {
+    "kind": "foe",
+    "id": "goldslime",
+    "group": [
+     "goldslime"
+    ],
+    "rare": true
+   }
+  }
+ },
+ "crypt": {
+  "name": "The Hollow Crypt",
+  "theme": "crypt",
+  "music": "dungeon",
+  "bg": "crypt",
+  "rows": [
+   "############################################",
+   "############################################",
+   "############################################",
+   "############################################",
+   "############################################",
+   "############################################",
+   "#################o__o_V____o################",
+   "#########_____###_____%_____################",
+   "#########__3__###__p_____p__################",
+   "#########_____www___________################",
+   "#########_____###___________################",
+   "#########_g___###_______W___################",
+   "#################o______&___################",
+   "######################_#####################",
+   "######################_#####################",
+   "######################Q#####################",
+   "######################_#####################",
+   "####________##__g______________##o_______###",
+   "####_B_1____##_______o_________##___2__D_###",
+   "####________##___p_________p___##________###",
+   "####________##______*__________##________###",
+   "####___H________________________L________###",
+   "####________##___p_______*_p___##___*____###",
+   "####________##_________________##________###",
+   "####_*___g__##________________g##_g____*_###",
+   "####g_______#########___#########_______g###",
+   "#####################___####################",
+   "#####################___####################",
+   "#####################___####################",
+   "################____S___A____###############",
+   "################_____________###############",
+   "################__p_____*_p__###############",
+   "################_____________###############",
+   "################___*_______4_###############",
+   "################__p_______p__###############",
+   "################_____________###############",
+   "################______@_____g###############",
+   "######################>#####################",
+   "############################################",
+   "############################################"
+  ],
+  "ambient": 0.72,
+  "groups": [
+   [
+    "skeleton"
+   ],
+   [
+    "wisp"
+   ],
+   [
+    "skeleton",
+    "wisp"
+   ],
+   [
+    "skeleton",
+    "skeleton"
+   ],
+   [
+    "spider",
+    "spider",
+    "skeleton"
+   ]
+  ],
+  "legend": {
+   ">": {
+    "kind": "exit",
+    "to": "forest",
+    "at": "crypt"
+   },
+   "@": {
+    "kind": "spawn",
+    "id": "in"
+   },
+   "S": {
+    "kind": "sign",
+    "text": "Carved over older letters: LIGHT THE THREE THAT GUARD HER REST, AND THE WAY WILL REMEMBER YOU."
+   },
+   "A": {
+    "kind": "brazier",
+    "id": "b1"
+   },
+   "B": {
+    "kind": "brazier",
+    "id": "b2"
+   },
+   "D": {
+    "kind": "brazier",
+    "id": "b3"
+   },
+   "L": {
+    "kind": "lock",
+    "item": "cryptkey",
+    "id": "lock1"
+   },
+   "Q": {
+    "kind": "gate",
+    "id": "gate_open"
+   },
+   "1": {
+    "kind": "chest",
+    "id": "c1",
+    "goods": {
+     "cryptkey": 1
+    },
+    "gold": 60
+   },
+   "2": {
+    "kind": "chest",
+    "id": "c2",
+    "tier": 2,
+    "rarity": "rare",
+    "goods": {
+     "hipotion": 2
+    }
+   },
+   "3": {
+    "kind": "chest",
+    "id": "c3",
+    "unique": true,
+    "rich": true,
+    "secret": true
+   },
+   "4": {
+    "kind": "chest",
+    "id": "c4",
+    "goods": {
+     "potion": 2,
+     "ether": 1
+    }
+   },
+   "H": {
+    "kind": "foe",
+    "id": "guard",
+    "group": [
+     "guard"
+    ],
+    "once": true
+   },
+   "W": {
+    "kind": "waystone",
+    "id": "crypt"
+   },
+   "&": {
+    "kind": "spawn",
+    "id": "stone"
+   },
+   "V": {
+    "kind": "exit",
+    "to": "sanctum",
+    "at": "in"
+   },
+   "%": {
+    "kind": "spawn",
+    "id": "down"
+   },
+   "*": {
+    "kind": "roam"
+   }
+  }
+ },
+ "sanctum": {
+  "name": "The Rootbound Sanctum",
+  "theme": "sanctum",
+  "music": "dungeon",
+  "bg": "sanctum",
+  "rows": [
+   "#######################",
+   "#######################",
+   "###########_###########",
+   "#######__o___o__#######",
+   "######__o_____o__######",
+   "#####______X______#####",
+   "####_______________####",
+   "####_p___________p_####",
+   "###___________o_____###",
+   "###_________________###",
+   "###_o_o_________o___###",
+   "###_______________o_###",
+   "###_________________###",
+   "####_p___________p__###",
+   "####_______________####",
+   "#####_____________#####",
+   "######___________######",
+   "#######_o_______#######",
+   "#########_____#########",
+   "#########__@__#########",
+   "###########<###########",
+   "#######################"
+  ],
+  "ambient": 0.62,
+  "legend": {
+   "<": {
+    "kind": "exit",
+    "to": "crypt",
+    "at": "down"
+   },
+   "@": {
+    "kind": "spawn",
+    "id": "in"
+   },
+   "X": {
+    "kind": "foe",
+    "id": "warden",
+    "group": [
+     "warden"
+    ],
+    "once": true,
+    "boss": true
+   }
+  }
+ }
+}
