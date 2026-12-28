@@ -33,15 +33,16 @@
   }
 
   const main = (LL.main = {
-    start(heroId) {
+    start(heroId, worldId) {
+      worldId = worldId || 'meadows';
       LL.audio.unlock(); LL.audio.mood('play');
       LL.input.clear(); LL.ui.hide(); LL.ui.hudReset();
-      game = new LL.Game(heroId, 'meadows', hooks());
+      game = new LL.Game(heroId, worldId, hooks());
       game.viewRadius = LL.render.radius;
       runStars = []; checkAt = 0; acc = 0; state = 'play';
       $('hud').hidden = false;
       $('btn-fuse').hidden = true; $('bossbar').hidden = true; $('fusion-timer').hidden = true;
-      game.banner(LL.HEROES[heroId].name, 'Mushroom Meadows', 2);
+      game.banner(LL.HEROES[heroId].name, game.world.name, 2);
     },
     pause() {
       if (state !== 'play' || game.over) return;

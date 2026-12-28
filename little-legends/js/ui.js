@@ -63,7 +63,7 @@
       play.dataset.focus = 1;
       show(el('div', 'panel',
         el('h1', '', 'Little', el('br'), 'Legends'),
-        el('p', 'sub', 'Tiny heroes. Enormous hordes. Survive the Mushroom Meadows, fuse with your friends and bonk the Baron.'),
+        el('p', 'sub', 'Tiny heroes. Enormous hordes. Ten legends, five worlds: survive, fuse with your friends and bonk every boss.'),
         play,
         el('div', 'row',
           button('How to play', '', () => UI.help()),
@@ -78,10 +78,10 @@
       const P = LL.progress;
       let chosen = P.isOpen(P.save.last) ? P.save.last : 'bonk';
       const grid = el('div', 'heroes'), info = el('p', 'sub'), cards = {};
-      const hint = { spore: 'Rescue from a cage to unlock', quack: 'Rescue from a cage to unlock', frosty: 'Rescue from a cage to unlock' };
+      let world = LL.WORLDS[P.save.world] ? P.save.world : 'meadows';
       const pick = id => {
         const h = LL.HEROES[id];
-        if (!P.isOpen(id)) { info.textContent = h.name + ' is still out there. ' + hint[id] + '.'; return; }
+        if (!P.isOpen(id)) { info.textContent = 'Someone is still out there. Rescue them from a cage, then beat the world\u2019s final boss to keep them.'; return; }
         chosen = id;
         for (const k in cards) cards[k].classList.toggle('sel', k === id);
         info.textContent = h.title + '. ' + h.perk + '. "' + h.quip + '"';
@@ -94,12 +94,25 @@
         cards[id] = card;
         grid.append(card);
       }
-      const worlds = el('div', 'worlds');
-      for (const k in LL.WORLDS) worlds.append(el('span', LL.WORLDS[k].ready ? '' : 'soon', LL.WORLDS[k].name + (LL.WORLDS[k].ready ? '' : ' (soon)')));
-      const go = button('Start run', 'big green', () => { P.save.last = chosen; P.write(); LL.main.start(chosen); });
+      const worlds = el('div', 'worlds'), worldInfo = el('p', 'worldinfo'), tabs = {};
+      const pickWorld = k => {
+        world = k;
+        for (const n in tabs) tabs[n].classList.toggle('sel', n === k);
+        const W = LL.WORLDS[k];
+        worldInfo.textContent = 'Difficulty ' + '\u2605'.repeat(W.level) + '\u2606'.repeat(5 - W.level) + '  \u00b7  Boss: ' + LL.BOSSES[W.boss].name + '  \u00b7  ' + W.bossAt.toLocaleString() + ' to defeat';
+      };
+      for (const k in LL.WORLDS) {
+        const b = el('button', '', (P.save.cleared.includes(k) ? '\u2713 ' : '') + LL.WORLDS[k].name);
+        b.type = 'button';
+        b.onclick = () => { LL.audio.unlock(); LL.audio.play('click'); pickWorld(k); };
+        tabs[k] = b;
+        worlds.append(b);
+      }
+      const go = button('Start run', 'big green', () => { P.save.last = chosen; P.save.world = world; P.write(); LL.main.start(chosen, world); });
       go.dataset.focus = 1;
-      show(el('div', 'panel', el('h2', '', 'Choose your legend'), grid, info, worlds, el('div', 'row', button('Back', '', () => UI.title()), go)), true);
+      show(el('div', 'panel', el('h2', '', 'Choose your legend'), grid, info, worlds, worldInfo, el('div', 'row', button('Back', '', () => UI.title()), go)), true);
       pick(chosen);
+      pickWorld(world);
     },
 
     help() {
@@ -108,9 +121,11 @@
         'Attacks are automatic. You only have to stay alive and in the right place.',
         'Grab crystals to level up, then pick one of three upgrades (keys 1, 2, 3).',
         'Stand beside a cage to rescue a legend and FUSE. Press Space or the round button to fuse again when it glows.',
+        'Beat the world\u2019s final boss to keep the legends you rescued.',
         'Red, orange and purple markings show where an attack is about to land. Get off them.',
         'Max your signature attack and take its partner card to forge a legendary weapon.',
-        'Defeating enemies earns points. Fill the meter to call out Queen Honeybottom, then fill it again for Baron Von Toadstool.',
+        'Every enemy you defeat fills the meter. Fill it to call out a boss, then fill it again for the world\u2019s final boss.',
+        'One run can carry up to five different abilities, so choose a build.',
         'Esc or P pauses. F is fullscreen. M mutes.',
       ];
       const list = el('ul', 'goals');
@@ -123,7 +138,7 @@
     records() {
       const P = LL.progress, goals = el('ul', 'goals'), scores = el('ul', 'goals');
       for (const [id, text] of P.GOALS) goals.append(el('li', P.got[id] ? 'on' : '', el('span', '', text), el('i', '', '★★★')));
-      for (const s of P.save.scores) scores.append(el('li', 'on', el('span', '', LL.HEROES[s.hero].name + (s.won ? ' (won)' : '') + '  ·  ' + LL.time(s.time) + '  ·  Lv ' + s.level + '  ·  ' + s.kills + ' KO'), el('i', '', s.score.toLocaleString())));
+      for (const s of P.save.scores) scores.append(el('li', 'on', el('span', '', LL.HEROES[s.hero].name + (s.won ? ' (won)' : '') + '  ' + LL.WORLDS[s.world || 'meadows'].name + '  ·  ' + LL.time(s.time) + '  ·  Lv ' + s.level + '  ·  ' + s.kills + ' KO'), el('i', '', s.score.toLocaleString())));
       if (!P.save.scores.length) scores.append(el('li', '', 'No runs yet.'));
       const back = button('Back', 'big', () => UI.title());
       back.dataset.focus = 1;
@@ -153,7 +168,7 @@
         el('div', 'box', el('p', '', have.join('  ·  '))),
         resume,
         toggles(),
-        el('div', 'row', button('Restart', '', () => LL.main.start(game.heroId)), button('Give up', '', () => LL.main.quit())),
+        el('div', 'row', button('Restart', '', () => LL.main.start(game.heroId, game.world.id)), button('Give up', '', () => LL.main.quit())),
       ), true);
     },
 
@@ -179,15 +194,16 @@
 
     results(run, news, stars) {
       const stat = (label, value) => el('div', '', el('b', '', value), label);
-      const again = button('Play again', 'big green', () => LL.main.start(run.hero));
+      const again = button('Play again', 'big green', () => LL.main.start(run.hero, run.world));
       again.dataset.focus = 1;
       const extra = [];
       for (const id of run.unlocked) extra.push(el('p', 'news', LL.HEROES[id].name + ' joins your roster!'));
+      for (const id of run.waiting) extra.push(el('p', 'news', 'Beat the final boss to keep ' + LL.HEROES[id].name + '.'));
       for (const t of stars) extra.push(el('p', 'stars', '★★★  ' + t));
       for (const t of news) extra.push(el('p', 'news', t + '!'));
       show(el('div', 'panel',
-        el('h2', '', run.won ? 'The meadow is saved!' : 'Bonked!'),
-        el('p', 'sub', run.won ? 'The Baron has agreed to lawn-sharing terms.' : 'Every legend needs a nap sometimes.'),
+        el('h2', '', run.won ? LL.WORLDS[run.world].winTitle : 'Bonked!'),
+        el('p', 'sub', run.won ? LL.WORLDS[run.world].winText : 'Every legend needs a nap sometimes.'),
         face(run.hero),
         el('div', 'box',
           el('div', 'stats', stat('Score', run.score.toLocaleString()), stat('Survived', LL.time(run.time)), stat('Level', run.level), stat('Defeated', run.kills), stat('Damage', run.damage.toLocaleString()), stat('Arcade stars', LL.progress.stars() + '/30')),
@@ -220,12 +236,12 @@
       set('hpw', Math.round(p.hp / p.maxHp * 100), v => { $('hpbar').firstElementChild.style.width = v + '%'; });
       set('hpt', Math.ceil(p.hp) + ' / ' + p.maxHp, v => { $('hpbar').lastElementChild.textContent = v; });
       set('clock', LL.time(game.t), v => { $('clock').textContent = v; });
-      const next = game.nextBoss(), shown = game.bossState === 'none' ? Math.min(game.points, next.points) : -1;
-      set('goal', shown + '/' + next.points, () => {
+      const next = game.nextBoss(), shown = game.bossState === 'none' ? Math.min(game.tally, next.count) : -1;
+      set('goal', shown + '/' + next.count, () => {
         $('goal').hidden = shown < 0; // the boss health bar takes over during a fight
         if (shown < 0) return;
-        $('goal').firstElementChild.textContent = 'Boss: ' + shown.toLocaleString() + ' / ' + next.points.toLocaleString() + ' pts';
-        $('goal').querySelector('i').style.width = shown / next.points * 100 + '%';
+        $('goal').firstElementChild.textContent = 'Boss: ' + shown.toLocaleString() + ' / ' + next.count.toLocaleString() + ' defeated';
+        $('goal').querySelector('i').style.width = shown / next.count * 100 + '%';
       });
       set('kills', game.kills, v => { $('kills').textContent = v; });
       set('fusion', game.fusion ? game.fusion.name + ' ' + Math.ceil(game.fusion.time) + 's' : '', v => { $('fusion-timer').textContent = v; $('fusion-timer').hidden = !v; });

@@ -1,7 +1,7 @@
 /* Saves: unlocks, settings and records in "little-legends-save"; arcade stars in "lga-little-legends". */
 (function () {
   const KEY = 'little-legends-save', STARS = 'lga-little-legends';
-  const fresh = () => ({ unlocked: [], settings: { sfx: true, music: true, shake: true, numbers: true }, scores: [], wins: [], best: { time: 0, kills: 0, level: 0 }, runs: 0, last: 'bonk' });
+  const fresh = () => ({ unlocked: [], settings: { sfx: true, music: true, shake: true, numbers: true }, scores: [], wins: [], best: { time: 0, kills: 0, level: 0 }, runs: 0, last: 'bonk', world: 'meadows', cleared: [] });
   const save = Object.assign(fresh(), LL.store.get(KEY, {}));
   save.settings = Object.assign(fresh().settings, save.settings);
   save.best = Object.assign(fresh().best, save.best);
@@ -13,12 +13,12 @@
     ['fuse', 'Rescue a legend and fuse', r => r.fused],
     ['level15', 'Reach level 15', r => r.level >= 15],
     ['evolve', 'Forge a legendary weapon', r => r.evolved],
-    ['survive7', 'Survive for 7 minutes', r => r.time >= 420],
+    ['survive7', 'Survive for 5 minutes', r => r.time >= 300],
     ['kills750', 'Defeat 750 enemies in one run', r => r.kills >= 750],
-    ['level25', 'Reach level 25', r => r.level >= 25],
-    ['friends', 'Unlock all six legends', () => Object.keys(LL.HEROES).every(isOpen)],
-    ['baron', 'Defeat Baron Von Toadstool', r => r.won],
-    ['champions', 'Beat the Baron with 3 different legends', () => save.wins.length >= 3],
+    ['level25', 'Reach level 18', r => r.level >= 18],
+    ['friends', 'Unlock six legends', () => Object.keys(LL.HEROES).filter(isOpen).length >= 6],
+    ['baron', 'Defeat Baron Von Toadstool', r => r.won && r.world === 'meadows'],
+    ['champions', 'Beat a final boss with 3 different legends', () => save.wins.length >= 3],
   ];
   function isOpen(id) { return LL.STARTERS.includes(id) || save.unlocked.includes(id); }
   function write() { LL.store.set(KEY, save); }
@@ -41,7 +41,8 @@
       if (run.kills > best.kills) { best.kills = run.kills; news.push('Most enemies defeated'); }
       if (run.level > best.level) { best.level = run.level; news.push('Highest level'); }
       if (run.won && !save.wins.includes(run.hero)) save.wins.push(run.hero);
-      const entry = { score: run.score, hero: run.hero, time: Math.floor(run.time), kills: run.kills, level: run.level, won: run.won };
+      if (run.won && !save.cleared.includes(run.world)) save.cleared.push(run.world);
+      const entry = { score: run.score, world: run.world, hero: run.hero, time: Math.floor(run.time), kills: run.kills, level: run.level, won: run.won };
       save.scores.push(entry);
       save.scores.sort((a, b) => b.score - a.score);
       if (save.scores[0] === entry && save.runs > 1) news.unshift('New high score');

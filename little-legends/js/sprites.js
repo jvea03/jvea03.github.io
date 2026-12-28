@@ -41,8 +41,22 @@
     g.translate(src.width, 0); g.scale(-1, 1); g.drawImage(src, 0, 0);
     return c;
   }
+  /* light from above: brighten top edges, darken undersides */
+  function shade(c) {
+    const g = c.getContext('2d'), img = g.getImageData(0, 0, c.width, c.height), d = img.data, w = c.width, h = c.height;
+    const empty = (x, y) => x < 0 || y < 0 || x >= w || y >= h || d[(y * w + x) * 4 + 3] < 200;
+    const change = [];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (empty(x, y)) continue;
+      const k = empty(x, y - 1) ? 1.22 : empty(x, y + 1) ? 0.68 : empty(x, y + 2) || empty(x + 1, y) ? 0.84 : 1;
+      if (k !== 1) change.push((y * w + x) * 4, k);
+    }
+    for (let i = 0; i < change.length; i += 2) for (let n = 0; n < 3; n++) d[change[i] + n] = Math.min(255, d[change[i] + n] * change[i + 1]);
+    g.putImageData(img, 0, 0);
+    return c;
+  }
   function make(w, h, draw) {
-    const frames = [0, 1].map(f => { const c = canvas(w, h); draw(painter(c.getContext('2d')), f); return outline(c); });
+    const frames = [0, 1].map(f => { const c = canvas(w, h); draw(painter(c.getContext('2d')), f); return outline(shade(c)); });
     const set = list => ({ r: list, l: list.map(mirror) });
     return { w, h, normal: set(frames), flash: set(frames.map(c => tint(c, '#fff', 1))), ice: set(frames.map(c => tint(c, '#7fd8ff', 0.65))) };
   }
@@ -207,4 +221,5 @@
   LL.makeCanvas = canvas;
   LL.painter = painter;
   LL.outline = outline;
+  LL.art = { DEFS, ICONS, eyes, feet, INK };
 })();

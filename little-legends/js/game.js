@@ -2,7 +2,7 @@
 (function () {
   const TAU = LL.TAU, CELL = 40, MAX_GEMS = 220;
   const CAGE_TIMES = [60, 200, 340, 480];
-  const FUSE_TIME = 30, FIRST_FUSE = 35;
+  const FUSE_TIME = 15, FIRST_FUSE = 15;
 
   class Game {
     constructor(heroId, worldId, hooks) {
@@ -19,7 +19,7 @@
       this.enemies = []; this.shots = []; this.foeShots = []; this.zones = []; this.gems = []; this.items = []; this.tele = [];
       this.timers = []; this.grid = new Map();
       this.spawnDebt = 0; this.waveIndex = 0; this.eventIndex = 0; this.hazardAt = world.hazard.from;
-      this.pendingLevels = 0; this.points = 0; this.midDone = false; this.boss = null; this.bossState = 'none'; this.endAt = 0;
+      this.pendingLevels = 0; this.tally = 0; this.midDone = false; this.boss = null; this.bossState = 'none'; this.endAt = 0;
       // Legend Fusion
       this.cage = null; this.cageIndex = 0; this.friends = []; this.helper = null; this.fusion = null;
       this.charge = 0; this.partnerIndex = 0; this.everFused = false; this.unlockedNow = [];
@@ -60,6 +60,10 @@
         if (d < bd) { bd = d; best = e; }
       }
       return best;
+    }
+    beam(x, y, a, len, w, dmg, elems, color) {
+      LL.fx.shape({ kind: 'beam', x, y, a, len, w, color, life: 0.22 });
+      for (const e of this.enemies) if (!e.dead && LL.inStrip(e.x, e.y, x, y, a, len, w + e.r * 2)) this.hit(e, dmg, { elems, from: this.p, push: 30 });
     }
     random(x, y, range, skip) {
       const list = this.enemies.filter(e => !e.dead && !(skip && skip.has(e)) && (e.x - x) ** 2 + (e.y - y) ** 2 < range * range);
@@ -121,8 +125,8 @@
     kill(e) {
       e.dead = true;
       this.kills++;
-      if (this.bossState === 'none') this.points += e.def.xp * (e.elite ? 6 : 1);
-      if (!this.fusion) this.charge = Math.min(100, this.charge + (e.elite ? 25 : 0.7));
+      if (this.bossState === 'none') this.tally++; // every enemy counts once toward the next boss
+      if (!this.fusion) this.charge = Math.min(100, this.charge + (e.elite ? 12 : 0.35));
       LL.fx.burst(e.x, e.y, e.def.puff, e.boss ? 80 : e.elite ? 30 : 8, e.boss ? 200 : 70, e.boss ? 1 : 0.4);
       LL.audio.play('kill');
       if (e.def.ai === 'burst') this.telegraph({ kind: 'circle', x: e.x, y: e.y, r: 24, time: 0.65, damage: e.damage, color: '#ff7aa8', done: () => { LL.fx.burst(e.x, e.y, '#ffb3c8', 16, 110); LL.audio.play('boom'); } });
@@ -165,11 +169,12 @@
     spawn(type, x, y, elite) {
       const def = LL.ENEMIES[type];
       const minutes = this.t / 60;
-      const scale = 1 + minutes * 0.35 + minutes * minutes * 0.2;
+      // a harder world builds up over the first four minutes, so every legend gets going
+      const tough = 1 + (this.world.tough - 1) * Math.min(1, minutes / 4), scale = (1 + minutes * 0.35 + minutes * minutes * 0.2) * tough;
       const hp = def.hp * scale * (elite ? 16 : 1);
       const e = {
         def, x, y, hp, maxHp: hp, r: def.r * (elite ? 1.8 : 1), speed: def.speed * (elite ? 0.9 : 1) * (1 + minutes * 0.035) * LL.rand(0.9, 1.1),
-        damage: def.damage * (1 + minutes * 0.18), elite: !!elite, kx: 0, ky: 0, face: 1, flash: 0, frozen: 0, chill: 0, burn: 0, poison: 0,
+        damage: def.damage * (1 + minutes * 0.18) * (1 + (tough - 1) * 0.6), elite: !!elite, kx: 0, ky: 0, face: 1, flash: 0, frozen: 0, chill: 0, burn: 0, poison: 0,
         cd: LL.rand(1, 3), wob: LL.rand(0, TAU), age: 0, state: 'walk',
       };
       this.clampToWorld(e);
@@ -209,21 +214,47 @@
           } else { const q = this.spawnPoint(); this.spawn(ev.type, q.x, q.y, true); }
         }
         const next = this.nextBoss();
-        if (this.points >= next.points) { this.midDone = true; this.startBoss(next.id); }
+        if (this.tally >= next.count) { this.midDone = true; this.startBoss(next.id); }
       }
-      if (this.t >= this.hazardAt && this.bossState !== 'dead') { // fairy rings erupt underfoot
+      if (this.t >= this.hazardAt && this.bossState !== 'dead') {
         this.hazardAt = this.t + w.hazard.every;
-        for (let i = 0; i < 3; i++) {
-          const x = this.p.x + (i ? LL.rand(-110, 110) : 0), y = this.p.y + (i ? LL.rand(-80, 80) : 0);
-          this.telegraph({ kind: 'circle', x, y, r: 26, time: 1.5, damage: w.hazard.damage, color: '#ffd23c', hitsEnemies: 40,
-            done: () => { LL.fx.burst(x, y, '#fff3e0', 14, 100); LL.audio.play('cloud'); } });
-        }
+        this.hazard(w.hazard);
       }
     }
-    /* which boss the points are building toward */
+    /* each world's ground trouble, always shown before it lands */
+    hazard(h) {
+      const p = this.p, color = h.color;
+      const near = (i, x, y) => ({ x: p.x + (i ? LL.rand(-x, x) : 0), y: p.y + (i ? LL.rand(-y, y) : 0) });
+      if (h.kind === 'ring') for (let i = 0; i < 3; i++) {
+        const q = near(i, 110, 80);
+        this.telegraph({ kind: 'circle', x: q.x, y: q.y, r: 26, time: 1.5, damage: h.damage, color, hitsEnemies: 40,
+          done: () => { LL.fx.burst(q.x, q.y, '#fff3e0', 14, 100); LL.audio.play('cloud'); } });
+      } else if (h.kind === 'roll') { // a tumbleweed stampede sweeps across one lane
+        const left = Math.random() < 0.5, x = p.x + (left ? -200 : 200), y = p.y + LL.rand(-14, 14), a = left ? 0 : Math.PI, len = 400, wide = 34;
+        this.telegraph({ kind: 'line', x, y, a, len, w: wide, time: 1.4, color, done: () => {
+          if (LL.inStrip(p.x, p.y, x, y, a, len, wide)) this.hurt(h.damage);
+          for (const e of this.enemies) if (!e.dead && LL.inStrip(e.x, e.y, x, y, a, len, wide)) this.damage(e, 40, false, false);
+          for (let i = 0; i < 46; i++) LL.fx.spark(x + Math.cos(a) * LL.rand(0, len), y + LL.rand(-14, 14), Math.cos(a) * 190, LL.rand(-20, 20), i % 2 ? '#b98a4a' : '#e8c880', 0.45, 3);
+          LL.audio.play('cannon');
+        } });
+      } else if (h.kind === 'icicle') for (let i = 0; i < 7; i++) {
+        const q = near(i, 130, 100);
+        this.later(i * 0.16, () => this.telegraph({ kind: 'circle', x: q.x, y: q.y, r: 17, time: 1.1, damage: h.damage, color, hitsEnemies: 30,
+          done: () => { LL.fx.burst(q.x, q.y, '#dff6ff', 12, 90); LL.audio.play('frost'); } }));
+      } else if (h.kind === 'lava') for (let i = 0; i < 2; i++) { // erupts, then stays hot for a while
+        const q = near(i, 90, 70);
+        this.telegraph({ kind: 'circle', x: q.x, y: q.y, r: 24, time: 1.4, damage: h.damage, color, hitsEnemies: 40,
+          done: () => { this.zone({ kind: 'lava', x: q.x, y: q.y, r: 22, life: 5, hostile: true, damage: h.damage }); LL.audio.play('boom'); } });
+      } else if (h.kind === 'rift') { // drags you in, then pops
+        const a = Math.random() * TAU, x = p.x + Math.cos(a) * 45, y = p.y + Math.sin(a) * 45;
+        this.telegraph({ kind: 'circle', x, y, r: 40, time: 2, damage: h.damage, color, pull: 34, hitsEnemies: 50,
+          done: () => { LL.fx.burst(x, y, '#e9b8ff', 26, 130); LL.audio.play('boom'); } });
+      }
+    }
+    /* which boss the enemy count is building toward */
     nextBoss() {
       const w = this.world;
-      return w.midBoss && !this.midDone ? { id: w.midBoss, points: w.midBossPoints } : { id: w.boss, points: w.bossPoints };
+      return w.midBoss && !this.midDone ? { id: w.midBoss, count: w.midBossAt } : { id: w.boss, count: w.bossAt };
     }
     startBoss(id) {
       const boss = LL.BOSSES[id];
@@ -236,7 +267,7 @@
       this.later(2.5, () => {
         // health follows how hard you are hitting, so the fight lasts about a minute for any build
         const hp = Math.round(boss.health(this.dps));
-        const y = this.p.y > 220 ? this.p.y - 150 : this.p.y + 150;
+        const y = this.p.y > 220 ? this.p.y - 100 : this.p.y + 100; // close enough to be seen arriving
         const b = { def: boss.def, x: this.p.x, y, hp, maxHp: hp, r: boss.def.r, speed: boss.def.speed, damage: boss.def.damage, boss: boss, kx: 0, ky: 0, face: 1, flash: 0, frozen: 0, chill: 0, burn: 0, poison: 0, cd: 2, step: 0, busy: 0, age: 0, wob: 0 };
         this.enemies.push(b);
         this.boss = b; this.bossState = 'fight';
@@ -255,11 +286,13 @@
         return;
       }
       this.bossState = 'dead'; this.won = true;
+      // beating the world's boss is what lets the legends you rescued stay
+      for (const id of this.friends) if (LL.progress.unlock(id)) this.unlockedNow.push(id);
       this.tele.length = 0; this.foeShots.length = 0; this.timers.length = 0;
       for (const e of this.enemies) if (!e.dead) { e.dead = true; LL.fx.burst(e.x, e.y, e.def.puff, 6, 60); }
       LL.fx.quake(7); LL.fx.flash = 0.8;
       for (let i = 0; i < 8; i++) this.later(i * 0.2, () => { LL.fx.burst(b.x + LL.rand(-30, 30), b.y + LL.rand(-30, 30), LL.pick(['#ffd23c', '#ff6be0', '#59e1ff']), 30, 150, 0.8); LL.audio.play('boom'); });
-      this.banner('VICTORY!', '"Fine. Keep the lawn."', 3);
+      this.banner('VICTORY!', b.boss.defeat, 3);
       this.endAt = this.t + 3;
       LL.audio.play('win');
     }
@@ -272,9 +305,10 @@
     summary() {
       const time = Math.min(this.t, 3600);
       return {
-        hero: this.heroId, time, level: this.p.level, kills: this.kills, won: this.won,
+        world: this.world.id, hero: this.heroId, time, level: this.p.level, kills: this.kills, won: this.won,
         fused: this.everFused, evolved: this.weapon.evo || this.evolved.length > 0,
         damage: Math.round(this.damageDone), unlocked: this.unlockedNow.slice(),
+        waiting: this.friends.filter(id => !LL.progress.isOpen(id)),
         score: Math.floor(this.kills * 10 + time * 5 + this.p.level * 100 + (this.won ? 10000 + Math.max(0, 900 - time) * 20 : 0)),
       };
     }
@@ -292,15 +326,16 @@
       }
       if (w.lvl < LL.WEAPON_MAX) {
         const partner = LL.UPGRADES.find(u => u.id === hero.evolveWith);
-        pool.push({ id: 'weapon', name: hero.attack, hero: this.heroId, color: hero.color, weight: 3, text: 'Stronger signature attack', note: 'Level ' + (w.lvl + 1) + ' of ' + LL.WEAPON_MAX + '. Maxed + ' + partner.name + ' = legendary' });
+        pool.push({ id: 'weapon', name: hero.attack, hero: this.heroId, color: hero.color, weight: 5.5, text: 'Stronger signature attack', note: 'Level ' + (w.lvl + 1) + ' of ' + LL.WEAPON_MAX + '. Maxed + ' + partner.name + ' = legendary' });
       }
+      const carried = LL.UPGRADES.filter(u => u.ability && this.taken[u.id]).length;
       for (const u of LL.UPGRADES) {
         const have = this.taken[u.id] || 0;
-        if (have >= u.max) continue;
+        if (have >= u.max || (u.ability && !have && carried >= LL.ABILITY_SLOTS)) continue;
         const ev = LL.EVOLUTIONS.find(e => e.base === u.id);
         let note = have ? 'Level ' + (have + 1) + ' of ' + u.max : 'New';
         if (ev && !this.evolved.includes(ev.id)) note += '. Level ' + ev.level + ' + ' + LL.UPGRADES.find(x => x.id === ev.need).name + ' evolves';
-        pool.push({ id: u.id, name: u.name, icon: u.id, color: u.color, text: u.text, note, weight: have && u.ability ? 1.6 : u.id === hero.evolveWith && !have ? 1.6 : 1 });
+        pool.push({ id: u.id, name: u.name, icon: u.id, color: u.color, text: u.text, note, weight: u.ability ? (have ? 1.8 : 0.55) : u.id === hero.evolveWith && !have ? 1.8 : have ? 1.3 : 1 });
       }
       const out = legend.slice(0, 2);
       while (out.length < 3 && pool.length) {
@@ -351,18 +386,18 @@
           this.cage = null;
           this.friends.push(c.id);
           this.partnerIndex = this.friends.length - 1;
-          if (LL.progress.unlock(c.id)) this.unlockedNow.push(c.id);
           this.helper = { id: c.id, x: c.x, y: c.y, cd: 0.5, face: 1 };
           LL.fx.burst(c.x, c.y, LL.HEROES[c.id].color, 40, 150, 0.8);
           LL.audio.play('rescue');
           this.startFusion(c.id, FIRST_FUSE);
+          if (!LL.progress.isOpen(c.id)) this.banner(this.fusion.name + '!', 'Beat the final boss to keep ' + LL.HEROES[c.id].name, 3);
         }
       }
       if (this.fusion) {
         this.fusion.time -= dt;
         if (this.fusion.time <= 0) { this.fusion = null; this.charge = 0; this.banner('Fusion ended', 'Charge it up again', 1.4); }
         else if (Math.random() < 0.5) LL.fx.spark(p.x + LL.rand(-8, 8), p.y + LL.rand(-6, 8), 0, -30, LL.HEROES[this.fusion.id].color, 0.5);
-      } else if (this.friends.length) this.charge = Math.min(100, this.charge + dt * 1.6);
+      } else if (this.friends.length) this.charge = Math.min(100, this.charge + dt * 0.8);
 
       const h = this.helper;
       if (h && (!this.fusion || this.fusion.id !== h.id)) { // the rescued legend sticks around and helps
@@ -371,14 +406,22 @@
         h.x += (tx - h.x) * k; h.y += (ty - h.y) * k;
         h.cd -= dt;
         if (h.cd <= 0 && h.id !== 'bonk' && h.id !== 'ember') {
-          h.cd = LL.WEAPONS[h.id].cooldown * 2 / p.stats.haste;
-          LL.WEAPONS[h.id].fire(this, { lvl: 2, evo: false, power: 0.5, elems: [LL.HEROES[h.id].element], x: h.x, y: h.y });
+          h.cd = LL.WEAPONS[h.id].cooldown * 3.5 / p.stats.haste;
+          this.buddyFire(h.id, 0.6, { lvl: 1, evo: false, power: 0.35, elems: [LL.HEROES[h.id].element], x: h.x, y: h.y });
         } else if (h.cd <= 0) { // melee friends nip whatever is close to them
           const e = this.nearest(h.x, h.y, 40);
-          h.cd = e ? 0.7 : 0.15;
-          if (e) { LL.fx.ring(e.x, e.y, 12, LL.HEROES[h.id].color, 0.2); this.hit(e, 16, { elems: [LL.HEROES[h.id].element], from: h }); }
+          h.cd = e ? 1.1 : 0.15;
+          if (e) { LL.fx.ring(e.x, e.y, 12, LL.HEROES[h.id].color, 0.2); this.hit(e, 11, { elems: [LL.HEROES[h.id].element], from: h }); }
         }
       }
+    }
+    /* a buddy's attack uses its own small size and ignores your extra-projectile and area upgrades */
+    buddyFire(id, size, w) {
+      const p = this.p, mine = p.stats;
+      p.stats = Object.assign({}, mine, { area: size, extra: 0 });
+      const retry = LL.WEAPONS[id].fire(this, w);
+      p.stats = mine;
+      return retry;
     }
     startFusion(id, time) {
       this.fusion = { id, time, cd: 0.4, name: LL.fusionName(this.heroId, id) };
@@ -435,7 +478,7 @@
       }
       const f = this.fusion;
       if (f && (f.cd -= dt) <= 0) { // the partner's attack fires from you, carrying both elements
-        const retry = LL.WEAPONS[f.id].fire(this, { lvl: Math.max(3, w.lvl), evo: false, power: 0.85, elems, x: p.x, y: p.y });
+        const retry = this.buddyFire(f.id, 0.75, { lvl: Math.max(2, w.lvl), evo: false, power: 0.75, elems, x: p.x, y: p.y });
         f.cd = retry || LL.WEAPONS[f.id].cooldown / s.haste;
       }
       for (const id in LL.ABILITIES) {
@@ -521,6 +564,20 @@
           e.state = 'wind'; e.cd = 0.7; e.dx = dx / d; e.dy = dy / d;
           this.telegraph({ kind: 'line', follow: e, x: e.x, y: e.y, a: Math.atan2(dy, dx), len: 105, w: e.r * 2, time: 0.7, color: '#ff8a2a' });
         }
+      } else if (e.def.ai === 'hop') { // sits, then springs
+        e.cd -= dt;
+        const k = e.cd < 0.35 ? 2.7 : 0.15;
+        vx *= k; vy *= k;
+        if (e.cd <= 0) e.cd = 0.9;
+      } else if (e.def.ai === 'blink') { // drifts slowly, then jumps closer
+        e.cd -= dt;
+        vx *= 0.65; vy *= 0.65;
+        if (e.cd <= 0 && d > 70 && d < 260) {
+          LL.fx.burst(e.x, e.y, e.def.puff, 6, 40);
+          e.x += dx / d * 45; e.y += dy / d * 45;
+          LL.fx.burst(e.x, e.y, '#ffffff', 5, 40);
+          e.cd = LL.rand(2.2, 3.2);
+        }
       } else if (e.def.ai === 'spit') {
         e.cd -= dt;
         if (d < 85) { vx = -vx; vy = -vy; } else if (d < 130) vx = vy = 0;
@@ -528,7 +585,7 @@
         if (e.cd <= 0) {
           if (e.state === 'wind') {
             const n = e.elite ? 5 : 1, a = Math.atan2(dy, dx);
-            for (let i = 0; i < n; i++) this.enemyShot(e.x, e.y - 3, Math.cos(a + (i - (n - 1) / 2) * 0.3) * 78, Math.sin(a + (i - (n - 1) / 2) * 0.3) * 78, e.damage, 'seed');
+            for (let i = 0; i < n; i++) this.enemyShot(e.x, e.y - 3, Math.cos(a + (i - (n - 1) / 2) * 0.3) * 78, Math.sin(a + (i - (n - 1) / 2) * 0.3) * 78, e.damage, this.world.theme === 'snow' ? 'snow' : 'seed');
           }
           e.state = 'walk'; e.cd = LL.rand(2.4, 3.4);
         }
@@ -539,8 +596,27 @@
     updateShots(dt) {
       for (let i = this.shots.length - 1; i >= 0; i--) {
         const s = this.shots[i];
+        let dead = false;
+        if (s.home) { // steer toward the closest enemy it has not touched
+          const e = this.nearest(s.x, s.y, 140, s.hits);
+          if (e) {
+            const v = Math.hypot(s.vx, s.vy), d = Math.hypot(e.x - s.x, e.y - s.y) || 1, k = Math.min(1, s.home * dt);
+            s.vx += ((e.x - s.x) / d * v - s.vx) * k; s.vy += ((e.y - s.y) / d * v - s.vy) * k;
+          }
+        }
+        if (s.back && (s.age += dt) > s.back) { // boomerang: come home, hitting everything again
+          if (!s.turned) { s.turned = true; s.hits.clear(); }
+          const dx = this.p.x - s.x, dy = this.p.y - s.y, d = Math.hypot(dx, dy) || 1, k = Math.min(1, 7 * dt);
+          s.vx += (dx / d * 230 - s.vx) * k; s.vy += (dy / d * 230 - s.vy) * k;
+          if (d < 9) dead = true;
+        }
+        if (s.bounce) {
+          if (Math.abs(s.x - this.p.x) > 105) s.vx = (s.x > this.p.x ? -1 : 1) * Math.abs(s.vx);
+          if (Math.abs(s.y - this.p.y) > 75) s.vy = (s.y > this.p.y ? -1 : 1) * Math.abs(s.vy);
+          if ((s.again += dt) > 0.6) { s.again = 0; s.hits.clear(); }
+        }
         s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
-        let dead = s.life <= 0;
+        if (s.life <= 0) dead = true;
         this.eachNear(s.x, s.y, s.r, e => {
           if (dead || s.hits.has(e)) return;
           s.hits.add(e);
@@ -569,6 +645,21 @@
       for (let i = this.zones.length - 1; i >= 0; i--) {
         const z = this.zones[i];
         z.t += dt; z.tick -= dt;
+        if (z.hostile) { // hot ground hurts only you
+          if (z.t < z.life && (this.p.x - z.x) ** 2 + (this.p.y - z.y) ** 2 < z.r * z.r) this.hurt(z.damage);
+          if (z.t >= z.life) this.zones.splice(i, 1);
+          continue;
+        }
+        if (z.kind === 'mine') {
+          let trip = z.t >= z.life;
+          if (!trip && z.t > 0.2) this.eachNear(z.x, z.y, z.r, () => { trip = true; });
+          if (trip) {
+            this.zones.splice(i, 1);
+            this.explode(z.x, z.y, z.boom, z.dmg * this.p.stats.damage, '#ffc22e');
+            if (z.elems.length > 1) this.eachNear(z.x, z.y, z.boom, e => this.hit(e, z.dmg * 0.25, { elems: z.elems, sure: true, quiet: true }));
+          }
+          continue;
+        }
         if (z.drift) {
           const e = this.nearest(z.x, z.y, 120);
           if (e) { const d = Math.hypot(e.x - z.x, e.y - z.y) || 1; z.x += (e.x - z.x) / d * z.drift * dt; z.y += (e.y - z.y) / d * z.drift * dt; }
@@ -585,6 +676,10 @@
         const t = this.tele[i];
         if (!t) continue;
         t.t += dt;
+        if (t.pull) { // a rift drags you toward its middle
+          const dx = t.x - this.p.x, dy = t.y - this.p.y, d = Math.hypot(dx, dy) || 1;
+          if (d < t.r * 2.2 && d > 2) { this.p.x += dx / d * t.pull * dt; this.p.y += dy / d * t.pull * dt; this.clampToWorld(this.p); }
+        }
         if (t.follow) {
           if (t.follow.dead) { this.tele.splice(i, 1); continue; }
           t.x = t.follow.x; t.y = t.follow.y;
@@ -632,7 +727,7 @@
     gainXp(v) {
       const p = this.p;
       p.xp += v;
-      if (this.friends.length && !this.fusion) this.charge = Math.min(100, this.charge + v * 0.25);
+      if (this.friends.length && !this.fusion) this.charge = Math.min(100, this.charge + v * 0.12);
       while (p.xp >= p.need) {
         p.xp -= p.need; p.level++; this.pendingLevels++;
         p.need = Math.round(5 + p.level * 4 + p.level * p.level * 0.25);
