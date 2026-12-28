@@ -54,16 +54,17 @@ h2 { font-size: clamp(24px, 5vw, 34px); color: #ffd84a; text-shadow: 0 3px 0 #00
 .btn.green { background: #2f9e57; }
 .btn:hover { filter: brightness(1.12); }
 .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-.heroes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; }
+.heroes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; width: 100%; }
 .hero { background: #3a2b6b; border: 3px solid #000; border-radius: 14px; padding: 8px; min-width: 0; }
 .hero canvas { width: 72px; height: 78px; image-rendering: pixelated; }
 .hero b { display: block; }
 .hero small { display: block; font-weight: 400; color: #cdbff0; font-size: 12px; }
 .hero.sel { background: #5a3fb0; box-shadow: 0 0 0 4px #ffd84a; }
 .hero.locked canvas { filter: brightness(0) opacity(.55); }
-.worlds { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; font-size: 12px; }
-.worlds span { padding: 4px 9px; border-radius: 20px; border: 2px solid #000; background: #2f9e57; }
-.worlds span.soon { background: #3a3357; color: #9d92c4; }
+.worlds { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; font-size: 13px; }
+.worlds button { padding: 7px 12px; border-radius: 20px; border: 2px solid #000; background: #3a3357; color: #d8d0f4; }
+.worlds button.sel { background: #2f9e57; color: #fff; box-shadow: 0 0 0 3px #ffd84a; }
+.worldinfo { font-size: 13px; color: #ffd84a; margin-top: -6px; }
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; }
 .card { background: #3a2b6b; border: 3px solid #000; border-radius: 16px; padding: 14px 10px; min-height: 170px; display: grid; align-content: start; justify-items: center; gap: 6px; box-shadow: inset 0 0 0 3px var(--c, #6e5bb0), 0 6px 0 #0007; animation: pop .25s ease-out; }
 .card canvas { width: 56px; height: 56px; image-rendering: pixelated; }
@@ -88,6 +89,10 @@ h2 { font-size: clamp(24px, 5vw, 34px); color: #ffd84a; text-shadow: 0 3px 0 #00
   .card canvas { grid-row: span 3; align-self: center; }
   .hero canvas { width: 54px; height: 58px; }
   .hero small { display: none; }
+  .heroes { gap: 6px; }
+  .hero { padding: 5px 2px; }
+  .hero b { font-size: 12px; }
+  .hero canvas { width: 44px; height: 48px; }
 }
 @media (max-height: 560px) and (min-width: 561px) {
   #screen { padding: 8px; }
@@ -98,10 +103,15 @@ h2 { font-size: clamp(24px, 5vw, 34px); color: #ffd84a; text-shadow: 0 3px 0 #00
   .btn.big { min-height: 48px; font-size: 21px; }
 }
 
-/* phones held sideways: all six legends in one row */
+/* phones held sideways: keep legends and worlds compact */
 @media (max-height: 440px) and (min-width: 561px) {
-  .heroes { grid-template-columns: repeat(6, 1fr); gap: 6px; }
-  .hero b { font-size: 13px; }
-  .worlds { display: none; }
+  .heroes { gap: 5px; }
+  .hero { padding: 2px; }
+  .hero b { font-size: 11px; }
+  .hero canvas { width: 33px; height: 36px; }
+  .worlds { font-size: 11px; }
+  .worlds button { padding: 3px 8px; }
+  .worldinfo { display: none; }
+  h2 { font-size: 20px; }
   .card { min-height: 0; }
 }
