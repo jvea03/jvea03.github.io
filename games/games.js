@@ -3,6 +3,22 @@
 const MAX = 30;
 const read = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const json = k => { try { return JSON.parse(read(k)) || {}; } catch { return {}; } };
+// Godot games keep their save as a file in the browser's database instead. This reads one, or gives '' if there is none.
+const godotSave = path => new Promise(done => {
+  try {
+    const q = indexedDB.open('/userfs');
+    q.onupgradeneeded = () => q.transaction.abort();   // no Godot game played here yet: leave nothing behind
+    q.onerror = () => done('');
+    q.onsuccess = () => {
+      const db = q.result, end = t => { db.close(); done(t); };
+      try {
+        const r = db.transaction('FILE_DATA').objectStore('FILE_DATA').get('/userfs/godot/app_userdata/' + path);
+        r.onsuccess = () => end(r.result && r.result.contents ? new TextDecoder().decode(r.result.contents) : '');
+        r.onerror = () => end('');
+      } catch { end(''); }
+    };
+  } catch { done(''); }
+});
 const GAMES = [
   { id: 'ember', name: 'Ember Camp', url: '/ember-camp/', art: 'ember', unranked: true,
     added: '2026-12-27', find: 'survival forest night camp campfire fire monster spooky craft crafting chop trees explore rescue 3d',
@@ -62,6 +78,13 @@ const GAMES = [
       }
       return n;
     } },
+  { id: 'pickle', name: 'Pickle Brawl', url: '/pickle-brawl-website/', art: 'pickle', unranked: true,
+    added: '2026-12-27', find: 'pickleball tennis paddle sports ball court animals cat 3d online multiplayer friend two player 2 player tournament',
+    how: 'Phone, tablet or computer, alone or online with a friend',
+    earn: '2 stars for each round of your first tournament, then 5 for every tournament you win after that.',
+    save: '',
+    async load() { this.save = await godotSave('Pickle Brawl/save.cfg'); },
+    stars() { const n = k => +(this.save.match(new RegExp('^' + k + '=(\\d+)', 'm')) || [])[1] || 0, won = n('trophies'); return won ? Math.min(30, 5 + won * 5) : Math.min(10, n('stage') * 2); } },
   { id: 'legends', name: 'Little Legends', url: '/little-legends/', art: 'legends', unranked: true,
     added: '2026-12-27', find: 'survivors survival roguelite pixel action hero knight dragon robot mushroom boss fight',
     how: 'Phone, tablet, keyboard or controller',

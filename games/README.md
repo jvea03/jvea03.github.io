@@ -15,6 +15,8 @@ Each game gives up to 30 stars. The arcade reads the games' saves, adds the star
 2. Put a 4:3 picture (1200x900, `.webp`, one big character, no text) in `games/art/`, name it in `art`, and add an entry to `games.js` with a short `id`, the date it was `added` (`YYYY-MM-DD`, puts it in New), `find` (words people might search for) and a `stars()` that returns 0 to 30.
 3. Add the `id` in every list in `firestore.rules` (the allowed keys, the 0 to 30 check, the sum and the `plays` list) and publish the rules before the page. If the page has to go first, give the game `unranked: true` in `games.js`: its stars count in the player's browser but are left out of the leaderboard and play counts. Remove that line once the rules are published.
 
+A Godot web game keeps its save in the browser's database, not localStorage. Give its entry a `load()` that uses `godotSave`, like Pickle Brawl's.
+
 ## Front page sections
 
 - **Featured:** the game with `featured: true` in `games.js`. Move that to another game to change it.

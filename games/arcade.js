@@ -222,6 +222,8 @@
 
   // Runs at load, and again whenever the player comes back from a game.
   async function refresh() {
+    // Some saves take a moment to read. Never hold the page up for more than a second.
+    await Promise.race([Promise.all(GAMES.map(g => g.load && g.load())), new Promise(r => setTimeout(r, 1000))]);
     count(); draw();
     loadPlays().then(popular);
     if (online && player && Number(read('lga-sent')) !== ranked()) { try { await send(); } catch {} }
