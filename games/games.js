@@ -19,7 +19,30 @@ const godotSave = path => new Promise(done => {
     };
   } catch { done(''); }
 });
+// Legends of the Fallen Kingdom keeps each save slot as text in its own browser database. This reads every slot, or gives [] if there are none.
+const fallenSaves = () => new Promise(done => {
+  try {
+    const q = indexedDB.open('lofk');
+    q.onupgradeneeded = () => q.transaction.abort();   // not played here yet: leave nothing behind
+    q.onerror = () => done([]);
+    q.onsuccess = () => {
+      const db = q.result, end = v => { db.close(); done(v); };
+      try {
+        const st = db.transaction('saves').objectStore('saves'), r = ['auto', 'slot1', 'slot2', 'slot3'].map(k => st.get(k));
+        st.transaction.oncomplete = () => end(r.map(x => { try { return JSON.parse(JSON.parse(x.result).data); } catch { return {}; } }));
+        st.transaction.onerror = st.transaction.onabort = () => end([]);
+      } catch { end([]); }
+    };
+  } catch { done([]); }
+});
 const GAMES = [
+  { id: 'fallen', name: 'Legends of the Fallen Kingdom', url: '/legends-of-the-fallen-kingdom/', art: 'fallen', unranked: true,
+    added: '2026-12-28', find: 'rpg fantasy pixel adventure quest warrior wizard rogue cleric turn based battle dungeon village party boss',
+    how: 'Phone, tablet, keyboard or controller',
+    earn: '6 stars for each of the 4 quests you finish and 2 for each of the 3 companions in your party. Your best save counts.',
+    saves: [],
+    async load() { this.saves = await fallenSaves(); },
+    stars() { return Math.max(0, ...this.saves.map(s => Math.min(4, Object.values(s.quests || {}).filter(q => q && q.done).length) * 6 + Math.min(3, Math.max(0, (s.party || []).length - 1)) * 2)); } },
   { id: 'grudge', name: 'Grudgewood', url: '/grudgewood/', art: 'grudge', unranked: true,
     added: '2026-12-28', find: 'trees hate you forest traps troll rage funny comedy platformer jump hike obstacle course 3d',
     how: 'Phone, tablet, keyboard or controller',

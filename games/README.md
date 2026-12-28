@@ -38,6 +38,10 @@ Its source is the `windup-showdown` folder of the private `browser-games` reposi
 
 Its source is the `lantern-legends` folder of the private `browser-games` repository. Copy `index.html`, `art.js`, `data.js` and `game.js` over `lantern-legends/`. `games.js` reads the cleared stages, `st`, in its save key `lantern-legends-1`.
 
+## Update Legends of the Fallen Kingdom
+
+Made by SQuintero760. Its source is the `SQuintero760-LegendsoftheFallenKingdom-StageOne` branch (pull request 20). `legends-of-the-fallen-kingdom/` holds the built game, not the source: in the source folder run `npm ci`, `npm test` and `npm run build`, then replace everything except `LICENSES.txt` with the contents of `dist/`. `games.js` reads the finished quests and the party from its save slots, in the browser database `lofk`.
+
 ## Update Grudgewood
 
 Its source is the `grudgewood` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `view.js` and `game.js` over `grudgewood/`. `games.js` reads `s` (sections finished) and `a` (golden acorns) in its save key `grudgewood-1`.
