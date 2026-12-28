@@ -38,7 +38,7 @@ Its source is the `lantern-legends` folder of the private `browser-games` reposi
 
 ## Update Ember Camp
 
-Its source is the `ember-camp` folder of the private `browser-games` repository. Copy `index.html`, `models.js` and `game.js` over `ember-camp/`. `games.js` reads `n` (nights), `c` (campers) and `win` in its save key `ember-camp-1`.
+Its source is the `ember-camp` folder of the private `browser-games` repository. Copy `index.html`, `models.js`, `look.js` and `game.js` over `ember-camp/`. `games.js` reads `n` (nights), `c` (campers) and `win` in its save key `ember-camp-1`.
 
 ## Update Wacky Derby
 
