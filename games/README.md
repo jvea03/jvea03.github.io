@@ -32,6 +32,10 @@ Saves live in the player's browser, so a determined player can edit them. The ru
 
 Its source is the `windup-showdown` folder of the private `browser-games` repository. Copy `index.html`, `toys.js` and `game.js` over `windup-showdown/`. `games.js` reads `w` in its save key `windup-showdown-1`.
 
+## Update Lantern Legends
+
+Its source is the `lantern-legends` folder of the private `browser-games` repository. Copy `index.html`, `art.js`, `data.js` and `game.js` over `lantern-legends/`. `games.js` reads the cleared stages, `st`, in its save key `lantern-legends-1`.
+
 ## Update Wacky Derby
 
 Its source is the separate `wacky-derby` project. Copy its committed files over `wacky-derby/`, then hide the "In the stands" section (`<section hidden>`): live players only show up in the Claude version. Its save key `wacky-derby-1` is what `games.js` reads.

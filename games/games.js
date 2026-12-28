@@ -4,6 +4,11 @@ const MAX = 30;
 const read = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const json = k => { try { return JSON.parse(read(k)) || {}; } catch { return {}; } };
 const GAMES = [
+  { id: 'lantern', name: 'Lantern Legends', url: '/lantern-legends/', art: 'lantern', unranked: true,
+    added: '2026-12-27', find: 'anime pixel heroes squad team rpg summon collect idle auto battle boss raid waves lanterns',
+    how: 'Phone, tablet or computer',
+    earn: '1 star for each of the 30 story stages.',
+    stars() { const s = json('lantern-legends-1').st; return Array.isArray(s) ? Math.min(30, s.filter(Boolean).length) : 0; } },
   { id: 'windup', name: 'Windup Showdown', url: '/windup-showdown/', art: 'windup', unranked: true,
     added: '2026-12-27', find: 'shooter blaster arena duel fps first person 3d toys robots battle 1v1 cork',
     how: 'Keyboard and mouse, phone or tablet',
