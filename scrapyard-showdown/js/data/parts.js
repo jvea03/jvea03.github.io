@@ -4,7 +4,8 @@
    Numbers: chassis give the base values. Other parts change them:
      mass, hp        added
      force, top, grip, turn, ram    multiplied (1 = no change)
-     def             damage taken is multiplied by this (lower is tougher)            */
+     def             damage taken is multiplied by this (lower is tougher)
+     arm, cool, acool   weapon damage, weapon recharge time, special recharge time (multiplied) */
 (function (root) {
   const SS = root.SS;
 
@@ -17,7 +18,7 @@
   };
 
   SS.SLOTS = [
-    ['chassis', 'Chassis'], ['engine', 'Engine'], ['wheels', 'Wheels'], ['front', 'Front weapon'],
+    ['chassis', 'Chassis'], ['driver', 'Driver'], ['engine', 'Engine'], ['wheels', 'Wheels'], ['front', 'Front weapon'],
     ['rear', 'Rear weapon'], ['armor', 'Armor'], ['ability', 'Special'], ['paint', 'Paint'],
   ];
 
@@ -29,9 +30,37 @@
         mass: 800, hp: 215, force: 15500, top: 29, grip: 6.4, turn: 3.0, ram: 0.9, len: 3.8, wid: 2.1 },
       monster: { name: 'Monster Truck', rarity: 'rare', cost: 900, desc: 'Huge, tough and hits like a falling fridge. Slow to get going, and hurts when hit from the side.',
         mass: 2300, hp: 280, force: 29000, top: 23.5, grip: 6.4, turn: 1.95, ram: 1.04, len: 4.8, wid: 2.9 },
+      tub: { name: 'Runaway Bathtub', rarity: 'uncommon', cost: 500, desc: 'Still full of water. Slides beautifully and laughs at oil.',
+        mass: 1050, hp: 235, force: 18800, top: 27.5, grip: 5.2, turn: 2.75, ram: 0.96, len: 4.2, wid: 2.2, oilProof: true },
+      garbage: { name: 'Garbage Truck', rarity: 'rare', cost: 1000, desc: 'A rolling wall of yesterday\'s lunch. Enormous health, dreadful manners, glacial steering.',
+        mass: 2700, hp: 355, force: 31000, top: 22, grip: 6.6, turn: 1.8, ram: 1, len: 5.4, wid: 2.7, tippy: 0.8 },
+      sports: { name: 'Midlife Crisis', rarity: 'epic', cost: 1100, desc: 'The fastest thing in the yard. Made mostly of plastic and regret.',
+        mass: 1150, hp: 200, force: 24000, top: 33, grip: 8, turn: 2.5, ram: 0.94, len: 4.5, wid: 2.2 },
+      dozer: { name: 'Grumpy Bulldozer', rarity: 'epic', cost: 1300, desc: 'Rams like a landslide and barely notices the reply. A snail with a blade.',
+        mass: 2900, hp: 300, force: 33000, top: 20, grip: 9, turn: 2, ram: 1.16, len: 4.8, wid: 2.8, tippy: 0.6 },
       // Bosses. hidden keeps them out of the garage.
       betty: { hidden: true, name: 'Big Betty', rarity: 'legendary', cost: 0,
         mass: 9000, hp: 1200, force: 90000, top: 12, grip: 6, turn: 1.5, ram: 1, len: 9.6, wid: 6.4 },
+      compactor: { hidden: true, name: 'The Compactor', rarity: 'legendary', cost: 0,
+        mass: 11000, hp: 700, force: 100000, top: 9.5, grip: 7, turn: 1.3, ram: 1, len: 10.4, wid: 6 },
+      sergeant: { hidden: true, name: 'Drill Sergeant', rarity: 'legendary', cost: 0,
+        mass: 10000, hp: 950, force: 95000, top: 11, grip: 8, turn: 1.5, ram: 1, len: 9.8, wid: 5.8 },
+      junkking: { hidden: true, name: 'The Junk King', rarity: 'legendary', cost: 0,
+        mass: 10000, hp: 760, force: 95000, top: 11.5, grip: 6.5, turn: 1.5, ram: 1, len: 9.6, wid: 6.2 },
+    },
+    /* Who is at the wheel. Looks are in FACES in js/models.js; the perks are deliberately small. */
+    driver: {
+      guy: { name: 'Little Guy', rarity: 'common', cost: 0, perk: 'No perk', desc: 'The all-rounder. Big heart, tiny legs.' },
+      gary: { name: 'Grudge Gary', rarity: 'common', cost: 150, perk: 'Tougher, a bit slower', desc: 'Remembers everything.', hp: 25, top: 0.97 },
+      nellie: { name: 'Nervous Nellie', rarity: 'common', cost: 150, perk: 'Faster, more fragile', desc: 'Shoots from far away and runs.', top: 1.06, hp: -15 },
+      dot: { name: 'Daredevil Dot', rarity: 'uncommon', cost: 250, perk: 'Soft landings, quick off the line', desc: 'Never met a ramp she did not like.', force: 1.05, def: 1.03, softLanding: true },
+      mo: { name: 'Magpie Mo', rarity: 'uncommon', cost: 250, perk: 'Picks up 50% more scrap', desc: 'Cannot leave a shiny thing alone.', loot: 1.5 },
+      quack: { name: 'Captain Quack', rarity: 'uncommon', cost: 300, perk: 'Turns sharper, grips less', desc: 'A duck. Nobody has asked for a licence.', turn: 1.08, grip: 0.94 },
+      brutus: { name: 'Brutus', rarity: 'rare', cost: 400, perk: 'Rams harder, turns wider', desc: 'Always aims for the biggest dent.', ram: 1.08, turn: 0.96 },
+      pete: { name: 'Sneaky Pete', rarity: 'rare', cost: 400, perk: 'Weapons recharge faster, less health', desc: 'Waits until you look away.', cool: 0.88, hp: -10 },
+      chef: { name: 'Chef Scorch', rarity: 'rare', cost: 450, perk: 'Weapons hit harder, heavier', desc: 'Everything is better flambéed.', arm: 1.12, mass: 70 },
+      tilda: { name: 'Tank Tilda', rarity: 'epic', cost: 600, perk: 'Takes less damage, slower to start', desc: 'Picks on whoever is limping.', def: 0.93, force: 0.94 },
+      zap: { name: 'Professor Zap', rarity: 'epic', cost: 600, perk: 'Specials recharge faster', desc: 'Has a doctorate in lightning. Self-awarded.', acool: 0.82 },
     },
     engine: {
       stock: { name: 'Hand-me-down V6', rarity: 'common', cost: 0, desc: 'It starts most of the time.' },
@@ -59,12 +88,18 @@
       none: { name: 'Plain Bumper', rarity: 'common', cost: 0, desc: 'No gadgets and no extra weight.' },
       glove: { name: 'Boxing Glove Launcher', rarity: 'uncommon', cost: 220, desc: 'Punches rivals into next week. Modest damage, short reach.',
         mass: 90, weapon: 'glove', cd: 3.2 },
-      cannon: { name: 'Tennis Ball Cannon', rarity: 'common', cost: 120, desc: 'Three fuzzy shots that aim a little for you. Light damage.',
+      cannon: { name: 'Tennis Ball Cannon', rarity: 'common', cost: 0, desc: 'Three fuzzy shots that aim a little for you. Light damage.',
         mass: 70, weapon: 'cannon', cd: 1.5 },
       spinner: { name: 'Spinning Bumper', rarity: 'rare', cost: 550, desc: 'Shreds anyone you touch. Fire to overspin. Heavy nose, lazier steering.',
         mass: 230, turn: 0.9, weapon: 'spinner', cd: 8 },
       magnet: { name: 'Magnetic Bumper', rarity: 'epic', cost: 700, desc: 'Drags rivals and pickups toward your nose. No damage on its own, but adds punch to your rams.',
         mass: 150, weapon: 'magnet', cd: 6, ram: 1.28 },
+      saw: { name: 'Pizza Saw', rarity: 'uncommon', cost: 380, desc: 'Slings a spinning blade that bounces off walls and slices up to three rivals.',
+        mass: 110, weapon: 'saw', cd: 4 },
+      flame: { name: 'Hot Sauce Sprayer', rarity: 'rare', cost: 600, desc: 'A short, spicy cone of fire. Rivals keep burning after you stop.',
+        mass: 130, weapon: 'flame', cd: 6 },
+      rocket: { name: 'Leftover Firework', rarity: 'epic', cost: 900, desc: 'Curves toward whoever you point at, then goes off with a bang. Slow to reload.',
+        mass: 120, weapon: 'rocket', cd: 5.5 },
     },
     rear: {
       none: { name: 'Nothing', rarity: 'common', cost: 0, desc: 'Just a tailpipe.' },
@@ -76,6 +111,10 @@
         mass: 160, weapon: 'glove', cd: 3.8 },
       spinner: { name: 'Rear Spinner', rarity: 'epic', cost: 750, desc: 'Reversing into people becomes a lifestyle.',
         mass: 250, turn: 0.92, weapon: 'spinner', cd: 9 },
+      mine: { name: 'Whoopee Mine', rarity: 'uncommon', cost: 320, desc: 'Drops a cushion of doom. Pops whoever drives over it into the air, rudely.',
+        mass: 90, weapon: 'mine', cd: 5.5 },
+      bees: { name: 'Angry Beehive', rarity: 'rare', cost: 520, desc: 'Sends a swarm after the nearest rival. They sting until they get bored.',
+        mass: 70, weapon: 'bees', cd: 8 },
     },
     armor: {
       none: { name: 'Bare Metal', rarity: 'common', cost: 0, desc: 'Light and breezy.' },
@@ -93,7 +132,11 @@
       hop: { name: 'Pogo Jump', rarity: 'uncommon', cost: 240, desc: 'Leap over trouble. Land on a rival to stomp them.', cd: 5 },
       horn: { name: 'Mega Air Horn', rarity: 'rare', cost: 450, desc: 'HOOONK! Blows everyone nearby away.', cd: 10 },
       shield: { name: 'Soap Bubble Shield', rarity: 'epic', cost: 750, desc: 'Three seconds of shrugging off most damage. Long wait after.', cd: 15 },
+      zap: { name: 'Jumper Cables', rarity: 'epic', cost: 800, desc: 'Lightning hops between up to three rivals and stalls their engines.', cd: 11 },
       quake: { name: "Betty's Big Boot", rarity: 'legendary', cost: 0, prize: 'betty', prizeText: 'Beat Big Betty', desc: 'A leap with a huge shockwave when you land. Slow to recharge, and rivals can see it coming.', cd: 10 },
+      vac: { name: 'Pocket Compactor', rarity: 'legendary', cost: 0, prize: 'compactor', prizeText: 'Beat The Compactor', desc: 'Sucks everyone in close, then blasts them away again.', cd: 12 },
+      dig: { name: 'Borrowed Drill', rarity: 'legendary', cost: 0, prize: 'sergeant', prizeText: 'Beat Drill Sergeant', desc: 'Dive underground where nothing can touch you, then burst out and launch whoever is above.', cd: 11 },
+      decree: { name: 'Royal Decree', rarity: 'legendary', cost: 0, prize: 'junkking', prizeText: 'Beat The Junk King', desc: 'Junk falls from the sky on your three nearest rivals. They get a moment to move.', cd: 12 },
     },
     paint: {
       red: { name: 'Fire Engine', rarity: 'common', cost: 0, hex: 0xe8433a },
@@ -105,11 +148,13 @@
       pink: { name: 'Bubblegum', rarity: 'uncommon', cost: 90, hex: 0xff6fb5 },
       white: { name: 'Marshmallow', rarity: 'rare', cost: 150, hex: 0xf2efe6 },
       black: { name: 'Burnt Toast', rarity: 'rare', cost: 150, hex: 0x2b2d36 },
+      teal: { name: 'Swimming Pool', rarity: 'uncommon', cost: 90, hex: 0x1fb8b0 },
       gold: { name: 'Pure Gold', rarity: 'legendary', cost: 1200, hex: 0xffb51f },
+      trophy: { name: 'Trophy Chrome', rarity: 'legendary', cost: 0, prize: 'cup', prizeText: 'Win the Junkyard Cup', hex: 0xc9dcf2 },
     },
   };
 
-  SS.STARTER = { chassis: 'pickup', engine: 'stock', wheels: 'stock', front: 'none', rear: 'none', armor: 'none', ability: 'turbo', paint: 'red' };
+  SS.STARTER = { chassis: 'pickup', driver: 'guy', engine: 'stock', wheels: 'stock', front: 'cannon', rear: 'none', armor: 'none', ability: 'turbo', paint: 'red' };
 
   /* A loadout with every slot filled by a part that exists. */
   SS.cleanLoadout = l => {
@@ -120,16 +165,16 @@
 
   SS.computeStats = loadout => {
     const l = SS.cleanLoadout(loadout), c = SS.PARTS.chassis[l.chassis];
-    const s = { mass: c.mass, hp: c.hp, force: c.force, top: c.top, grip: c.grip, turn: c.turn, ram: c.ram, def: 1,
-      len: c.len, wid: c.wid, tippy: 1, bounce: 1, softLanding: false, noDrift: false, oilProof: false, offroad: false };
-    for (const slot of ['engine', 'wheels', 'front', 'rear', 'armor']) {
+    const s = { mass: c.mass, hp: c.hp, force: c.force, top: c.top, grip: c.grip, turn: c.turn, ram: c.ram, def: 1, arm: 1, cool: 1, acool: 1, loot: 1,
+      len: c.len, wid: c.wid, tippy: c.tippy || 1, bounce: 1, softLanding: false, noDrift: false, oilProof: !!c.oilProof, offroad: false };
+    for (const slot of ['driver', 'engine', 'wheels', 'front', 'rear', 'armor']) {
       const p = SS.PARTS[slot][l[slot]];
       s.mass += p.mass || 0;
       s.hp += p.hp || 0;
-      for (const k of ['force', 'top', 'grip', 'turn', 'ram', 'def']) if (p[k]) s[k] *= p[k];
+      for (const k of ['force', 'top', 'grip', 'turn', 'ram', 'def', 'arm', 'cool', 'acool', 'loot']) if (p[k]) s[k] *= p[k];
       for (const k of ['tippy', 'bounce', 'softLanding', 'noDrift', 'oilProof', 'offroad']) if (p[k] !== undefined) s[k] = p[k];
     }
-    if (l.chassis === 'monster') s.offroad = true;
+    if (['monster', 'garbage', 'dozer'].includes(l.chassis)) s.offroad = true;
     s.accel = s.force / s.mass;
     // Extra damage taken from the side and behind: nothing up to 1700 kg, then rising with weight.
     s.soft = SS.clamp((s.mass - 1700) / 2600, 0, 0.75);
@@ -143,12 +188,12 @@
     let dmg = s.ram * Math.sqrt(s.mass / 1400) * 100;
     for (const slot of ['front', 'rear']) {
       const w = SS.PARTS[slot][l[slot]].weapon;
-      dmg += { cannon: 18, glove: 16, spinner: 40 }[w] || 0;
+      dmg += ({ cannon: 18, glove: 16, spinner: 40, saw: 24, flame: 30, rocket: 28, mine: 18, bees: 20 }[w] || 0) * s.arm / s.cool;
     }
     const tough = s.hp / s.def;
     return [
       ['Max speed', bar(s.top, 17, 38), Math.round(s.top * 3.6) + ' km/h'],
-      ['Acceleration', bar(s.accel, 6, 28), s.accel.toFixed(1)],
+      ['Acceleration', bar(s.accel, 5, 28), s.accel.toFixed(1)],
       ['Handling', bar(s.turn * Math.pow(s.grip / 7, 0.3), 1.2, 4), (s.turn * Math.pow(s.grip / 7, 0.3)).toFixed(1)],
       ['Durability', bar(tough, 100, 700), Math.round(tough)],
       ['Weight', bar(s.mass, 400, 4200), Math.round(s.mass) + ' kg'],
