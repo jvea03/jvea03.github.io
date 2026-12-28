@@ -36,6 +36,10 @@ Its source is the `windup-showdown` folder of the private `browser-games` reposi
 
 Its source is the `lantern-legends` folder of the private `browser-games` repository. Copy `index.html`, `art.js`, `data.js` and `game.js` over `lantern-legends/`. `games.js` reads the cleared stages, `st`, in its save key `lantern-legends-1`.
 
+## Update Ember Camp
+
+Its source is the `ember-camp` folder of the private `browser-games` repository. Copy `index.html`, `models.js` and `game.js` over `ember-camp/`. `games.js` reads `n` (nights), `c` (campers) and `win` in its save key `ember-camp-1`.
+
 ## Update Wacky Derby
 
 Its source is the separate `wacky-derby` project. Copy its committed files over `wacky-derby/`, then hide the "In the stands" section (`<section hidden>`): live players only show up in the Claude version. Its save key `wacky-derby-1` is what `games.js` reads.

@@ -4,6 +4,11 @@ const MAX = 30;
 const read = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const json = k => { try { return JSON.parse(read(k)) || {}; } catch { return {}; } };
 const GAMES = [
+  { id: 'ember', name: 'Ember Camp', url: '/ember-camp/', art: 'ember', unranked: true,
+    added: '2026-12-27', find: 'survival forest night camp campfire fire monster spooky craft crafting chop trees explore rescue 3d',
+    how: 'Keyboard and mouse, phone or tablet',
+    earn: '1 star for each night you survive, up to 20. 2 for each of the 4 lost campers you bring home, and 2 more for seeing dawn after night 20 with everyone in camp.',
+    stars() { const s = json('ember-camp-1'), c = Array.isArray(s.c) ? s.c : []; return Math.min(20, +s.n || 0) + Math.min(4, c.filter(Boolean).length) * 2 + (s.win ? 2 : 0); } },
   { id: 'lantern', name: 'Lantern Legends', url: '/lantern-legends/', art: 'lantern', unranked: true,
     added: '2026-12-27', find: 'anime pixel heroes squad team rpg summon collect idle auto battle boss raid waves lanterns',
     how: 'Phone, tablet or computer',
