@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="MapDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/map_def.gd" id="1_0n5tj"]
+
+[resource]
+script = ExtResource("1_0n5tj")
+id = &"snow"
+display_name = "Snow Mountain"
+description = "A long, fast descent over sheet ice and frozen lakes."
+sort_order = 4
+unlock_level = 9
+scene_path = "res://scenes/maps/snow.tscn"
+reward_multiplier = 1.9
+difficulty = 5
+thumbnail = "res://assets/textures/maps/snow.jpg"
+par_speed = 40.0

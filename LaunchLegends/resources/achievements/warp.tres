@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AchievementDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/achievement_def.gd" id="1_3ggyh"]
+
+[resource]
+script = ExtResource("1_3ggyh")
+id = &"warp"
+title = "Double ton"
+description = "Reach 200 mph"
+sort_order = 9
+stat = &"best_speed_mph"
+target = 200.0
+reward_coins = 2500
+reward_parts = 8

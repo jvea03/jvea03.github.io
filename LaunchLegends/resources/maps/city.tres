@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="MapDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/map_def.gd" id="1_r0086"]
+
+[resource]
+script = ExtResource("1_r0086")
+id = &"city"
+display_name = "Futuristic City"
+description = "Neon highways and rooftop jumps, high above the streets."
+sort_order = 5
+unlock_level = 12
+scene_path = "res://scenes/maps/city.tscn"
+reward_multiplier = 2.3
+difficulty = 6
+thumbnail = "res://assets/textures/maps/city.jpg"
+par_speed = 37.0

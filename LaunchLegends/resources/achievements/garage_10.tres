@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AchievementDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/achievement_def.gd" id="1_p5ten"]
+
+[resource]
+script = ExtResource("1_p5ten")
+id = &"garage_10"
+title = "Full garage"
+description = "Own all 10 vehicles"
+sort_order = 15
+stat = &"vehicles_owned"
+target = 10.0
+reward_coins = 10000
+reward_parts = 20

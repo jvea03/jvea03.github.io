@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AchievementDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/achievement_def.gd" id="1_d2ud7"]
+
+[resource]
+script = ExtResource("1_d2ud7")
+id = &"tuner"
+title = "Tuner"
+description = "Buy 10 upgrades"
+sort_order = 16
+stat = &"upgrades_bought"
+target = 10.0
+reward_coins = 800
+reward_parts = 3

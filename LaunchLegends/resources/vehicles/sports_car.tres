@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="VehicleDef" load_steps=2 format=4]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_def.gd" id="1_i5xvr"]
+
+[resource]
+script = ExtResource("1_i5xvr")
+id = &"sports_car"
+display_name = "Sports Car"
+description = "Low, light and very fast on hard roads. Struggles on anything loose."
+sort_order = 7
+price = 22000
+unlock_level = 8
+mass = 1300.0
+top_speed = 222.0
+acceleration = 16.2
+braking = 34.0
+handling = 1.26
+traction = 37.0
+offroad = 0.12
+jump = 0.98
+air_control = 1.05
+launch_power = 1.42
+boost_power = 17.0
+boost_capacity = 2.9
+suspension_travel = 0.24
+suspension_stiffness = 1.25
+suspension_damping = 0.75
+wheel_radius = 0.35
+wheel_width = 0.32
+wheel_base = 2.6
+track_width = 1.66
+hull_size = Vector3(1.85, 0.7, 4.4)
+body_sections = PackedVector4Array(-2.2, 0.34, 0.46, 0.7, -2.05, 0.24, 0.6, 0.86, -1.4, 0.21, 0.78, 0.92, -0.6, 0.21, 0.8, 0.92, 0.5, 0.21, 0.84, 0.93, 1.3, 0.23, 0.94, 0.95, 1.9, 0.28, 0.88, 0.88, 2.15, 0.4, 0.76, 0.76)
+cabin_sections = PackedVector4Array(-0.75, 0.74, 0.8, 0.68, -0.05, 0.74, 1.16, 0.64, 0.5, 0.74, 1.22, 0.62, 1.1, 0.74, 1.12, 0.6, 1.8, 0.74, 0.9, 0.56)
+default_paint = Color(1, 0.37254903, 0.32156864, 1)
+default_spoiler = 2
+default_wheel = 1
+engine_sound = "sport"

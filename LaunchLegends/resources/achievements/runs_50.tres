@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AchievementDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/achievement_def.gd" id="1_xfjsf"]
+
+[resource]
+script = ExtResource("1_xfjsf")
+id = &"runs_50"
+title = "Regular"
+description = "Finish 50 runs"
+sort_order = 1
+stat = &"runs"
+target = 50.0
+reward_coins = 1500
+reward_parts = 5

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="UpgradeDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/upgrades/upgrade_def.gd" id="1_rrqjd"]
+
+[resource]
+script = ExtResource("1_rrqjd")
+id = &"weight"
+display_name = "Weight Reduction"
+description = "Lighter, so it accelerates, jumps and launches better."
+sort_order = 5
+base_cost = 260
+effects = Dictionary[StringName, float]({
+&"acceleration": 0.035,
+&"jump": 0.035,
+&"launch_power": 0.025,
+&"mass": -0.05
+})
+parts_cost = PackedInt32Array(0, 0, 2, 4)
+required_player_level = PackedInt32Array(1, 1, 4, 7)
