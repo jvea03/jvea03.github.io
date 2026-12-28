@@ -1,0 +1,221 @@
+/* Draws an arena from its layout in js/data/world.js, plus the scenery around it. */
+(function () {
+  const SS = window.SS, T = window.THREE, Kit = SS.Kit;
+  const RUBBER = 0x23242b, DARK = 0x2c2f38, STEEL = 0x8d97a5, RUST = 0x9a5231, CHROME = 0xdfe6ee;
+  const JUNK = [0xc4603a, 0x9a5231, 0x6f7d8c, 0x3f8fb5, 0xd9a13b, 0x5d9b58, 0xb34a4a, 0x7a6a8c];
+  const pick = (r, list) => list[(r() * list.length) | 0];
+
+  /* A flattened car, the building block of the perimeter wall and the scrap piles. */
+  function wreck(k, r, x, y, z, ry, s = 1) {
+    const c = pick(r, JUNK), rz = (r() - 0.5) * 0.16, cos = Math.cos(ry), sin = Math.sin(ry);
+    k.box(4 * s, 0.85 * s, 2.2 * s, c, x, y + 0.45 * s, z, 0, ry, rz);
+    k.box(1.9 * s, 0.55 * s, 2 * s, pick(r, JUNK), x - cos * 0.3 * s, y + 1.1 * s, z + sin * 0.3 * s, 0, ry, rz);
+    for (const a of [-1.3, 1.3]) for (const b of [-1.15, 1.15]) {
+      k.cyl(0.42 * s, 0.42 * s, 0.3 * s, RUBBER, x + (cos * a + sin * b) * s, y + 0.3 * s, z + (-sin * a + cos * b) * s, Math.PI / 2, ry, 0, 8);
+    }
+  }
+
+  const PROPS = {
+    barrel(k) {
+      k.cyl(0.7, 0.7, 1.5, 0xd8453c, 0, 0.75, 0);
+      for (const y of [0.35, 1.15]) k.cyl(0.74, 0.74, 0.14, 0xffc928, 0, y, 0);
+      k.cyl(0.55, 0.55, 0.06, DARK, 0, 1.52, 0);
+    },
+    crate(k) {
+      k.box(1.5, 1.4, 1.5, 0xc99054, 0, 0.7, 0);
+      for (const y of [0.1, 1.32]) k.box(1.62, 0.18, 1.62, 0x8a5a2e, 0, y, 0);
+      k.box(1.9, 0.16, 0.12, 0x8a5a2e, 0, 0.7, 0.77, 0, 0, 0.75); k.box(1.9, 0.16, 0.12, 0x8a5a2e, 0, 0.7, -0.77, 0, 0, -0.75);
+    },
+    tires(k) { for (let i = 0; i < 4; i++) k.torus(0.62, 0.27, i % 2 ? RUBBER : 0x33353f, (i % 2) * 0.1, 0.27 + i * 0.44, 0, Math.PI / 2); },
+    cone(k) { k.box(0.9, 0.12, 0.9, 0xff7a1a, 0, 0.06, 0); k.cone(0.34, 1.1, 0xff7a1a, 0, 0.66, 0); k.cyl(0.17, 0.23, 0.2, 0xffffff, 0, 0.66, 0); },
+    potty(k) {
+      k.box(1.8, 2.8, 1.8, 0x3fa7d6, 0, 1.4, 0); k.box(2, 0.25, 2, 0xe9f4f8, 0, 2.92, 0);
+      k.box(1.3, 2.3, 0.1, 0x2d86b0, 0, 1.25, 0.92); k.cyl(0.18, 0.18, 0.06, 0xffffff, 0, 1.9, 0.99, Math.PI / 2);
+      k.box(0.1, 0.25, 0.1, CHROME, 0.45, 1.25, 1); k.cyl(0.12, 0.12, 0.6, DARK, 0.6, 3.3, -0.5);
+    },
+    fence(k) {
+      for (let i = -2; i <= 2; i++) { k.box(0.3, 1.15, 0.14, 0xe2d2b0, i * 0.45, 0.6, 0); k.cone(0.2, 0.24, 0xe2d2b0, i * 0.45, 1.28, 0, 0, Math.PI / 4, 0, 4); }
+      k.box(2.1, 0.16, 0.12, 0xb39b72, 0, 0.4, 0.08); k.box(2.1, 0.16, 0.12, 0xb39b72, 0, 0.9, 0.08);
+    },
+    duck(k) {
+      k.ball(1.1, 0xffd23e, 0, 0.9, -0.1, 1, 0.82, 1.2); k.ball(0.66, 0xffd23e, 0, 2.05, 0.5);
+      k.cone(0.3, 0.6, 0xff8a1f, 0, 1.95, 1.25, Math.PI / 2);
+      for (const s of [-1, 1]) { k.ball(0.14, 0xffffff, s * 0.3, 2.25, 0.98); k.ball(0.07, DARK, s * 0.3, 2.25, 1.11); k.ball(0.45, 0xf2bd1d, s * 1.02, 1, -0.2, 0.35, 0.7, 1.2); }
+      k.cone(0.35, 0.8, 0xffd23e, 0, 1.3, -1.45, -1.1);
+    },
+    fridge(k) {
+      k.box(1.3, 2.3, 1.2, 0xeef2f4, 0, 1.15, 0); k.box(1.34, 0.08, 1.24, STEEL, 0, 1.55, 0);
+      for (const y of [1.9, 1.05]) k.box(0.09, 0.45, 0.09, STEEL, 0.45, y, 0.65);
+      k.box(0.3, 0.22, 0.03, 0xff6fb5, -0.2, 1.2, 0.61); k.box(0.22, 0.22, 0.03, 0x4fbf46, -0.35, 1.85, 0.61);
+    },
+  };
+
+  const protos = {};
+  SS.propMesh = kind => {
+    if (!protos[kind]) { const k = new Kit(); PROPS[kind](k); protos[kind] = k.bake(); }
+    return protos[kind].clone();
+  };
+  SS.propColor = { barrel: 0xd8453c, crate: 0xc99054, tires: 0x33353f, cone: 0xff7a1a, potty: 0x3fa7d6, fence: 0xe2d2b0, duck: 0xffd23e, fridge: 0xeef2f4 };
+
+  function groundTexture(arena, r) {
+    const c = document.createElement('canvas'), N = 1024;
+    c.width = c.height = N;
+    const g = c.getContext('2d'), span = arena.half * 2 + 40, px = v => (v / span + 0.5) * N;
+    g.fillStyle = '#b98a54'; g.fillRect(0, 0, N, N);
+    const blob = (x, y, rad, color) => { g.fillStyle = color; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill(); };
+    for (let i = 0; i < 700; i++) blob(r() * N, r() * N, 6 + r() * 34, pick(r, ['rgba(140,96,52,.18)', 'rgba(214,170,112,.2)', 'rgba(120,88,54,.14)', 'rgba(110,140,60,.1)']));
+    for (let i = 0; i < 5000; i++) blob(r() * N, r() * N, 0.6 + r() * 2.2, pick(r, ['#8d6439', '#d8b27c', '#776050', '#c99a62']));
+    g.lineCap = 'round';
+    for (let i = 0; i < 40; i++) {                        // old tyre tracks
+      let x = r() * N, y = r() * N, a = r() * 7;
+      const bend = (r() - 0.5) * 0.14;
+      for (const off of [-8, 8]) {
+        g.strokeStyle = 'rgba(92,62,36,.3)'; g.lineWidth = 6; g.beginPath();
+        let cx = x, cy = y, ca = a;
+        g.moveTo(cx - Math.sin(ca) * off, cy + Math.cos(ca) * off);
+        for (let s = 0; s < 22; s++) { ca += bend; cx += Math.cos(ca) * 9; cy += Math.sin(ca) * 9; g.lineTo(cx - Math.sin(ca) * off, cy + Math.cos(ca) * off); }
+        g.stroke();
+      }
+    }
+    for (let i = 0; i < 26; i++) blob(px((r() - 0.5) * arena.half * 1.8), px((r() - 0.5) * arena.half * 1.8), 4 + r() * 16, 'rgba(48,32,30,.3)');
+    g.strokeStyle = 'rgba(255,214,64,.55)'; g.lineWidth = 9; g.setLineDash([30, 22]);
+    g.beginPath(); g.arc(N / 2, N / 2, (16 / span) * N, 0, 7); g.stroke();
+    const t = new T.CanvasTexture(c);
+    t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
+    return t;
+  }
+
+  function sign(text, sub) {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 192;
+    const g = c.getContext('2d');
+    g.fillStyle = '#ffd23e'; g.fillRect(0, 0, 512, 192);
+    g.lineWidth = 14; g.strokeStyle = '#7a3b1d'; g.strokeRect(8, 8, 496, 176);
+    g.fillStyle = '#7a3b1d'; g.textAlign = 'center';
+    g.font = '900 76px "Arial Black", Arial'; g.fillText(text, 256, 98);
+    g.font = '700 34px Arial'; g.fillText(sub, 256, 154);
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace;
+    return new T.Mesh(new T.PlaneGeometry(18, 6.75), new T.MeshBasicMaterial({ map: t }));
+  }
+
+  SS.buildArena = sim => {
+    const arena = sim.arena, r = SS.rng(77), group = new T.Group(), half = arena.half;
+    const mounds = SS.terrain({ mounds: arena.mounds, ramps: [] });
+
+    const span = half * 2 + 40, ground = new T.PlaneGeometry(span, span, 120, 120);
+    ground.rotateX(-Math.PI / 2);
+    const pos = ground.attributes.position;
+    for (let i = 0; i < pos.count; i++) pos.setY(i, mounds(pos.getX(i), pos.getZ(i)));
+    ground.computeVertexNormals();
+    const gm = new T.Mesh(ground, new T.MeshLambertMaterial({ map: groundTexture(arena, r) }));
+    gm.receiveShadow = true; group.add(gm);
+    const far = new T.Mesh(new T.PlaneGeometry(600, 600), new T.MeshLambertMaterial({ color: 0x9c7a48 }));
+    far.rotation.x = -Math.PI / 2; far.position.y = -0.08; group.add(far);
+
+    const k = new Kit();
+    // Perimeter wall of crushed cars and tyres.
+    for (let side = 0; side < 4; side++) {
+      for (let s = -half; s <= half; s += 4.3) {
+        const out = half + 1.3, ry = side % 2 ? Math.PI / 2 : 0;
+        const at = o => (side === 0 ? [s, o] : side === 1 ? [o, s] : side === 2 ? [s, -o] : [-o, s]);
+        const [x, z] = at(out + r() * 0.3);
+        wreck(k, r, x, 0, z, ry + (r() - 0.5) * 0.08);
+        if (r() < 0.75) wreck(k, r, x, 1.35, z, ry + (r() - 0.5) * 0.3, 0.9);
+        if (r() < 0.25) wreck(k, r, x, 2.6, z, ry + (r() - 0.5) * 0.6, 0.75);
+        if (r() < 0.6) { const [bx, bz] = at(out + 5 + r() * 6); wreck(k, r, bx, r() * 2, bz, r() * 7, 1 + r() * 0.5); }
+      }
+    }
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (let i = 0; i < 6; i++) k.torus(1.3, 0.55, RUBBER, sx * (half + 1.4), 0.5 + i * 0.95, sz * (half + 1.4), Math.PI / 2);
+    // Scrap piles, machinery and ramps.
+    for (const c of arena.circles) {
+      if (c.kind !== 'pile') continue;
+      for (let i = 0; i < 26; i++) {
+        const a = r() * 7, d = Math.sqrt(r()) * c.r * 0.75, y = (1 - d / c.r) * c.h * 0.8;
+        if (i < 7) wreck(k, r, c.x + Math.sin(a) * c.r * 0.45, i * c.h / 11, c.z + Math.cos(a) * c.r * 0.45, r() * 7, 0.85);
+        else k.box(0.5 + r() * 2.2, 0.3 + r() * 1.3, 0.5 + r() * 1.6, pick(r, JUNK), c.x + Math.sin(a) * d, y, c.z + Math.cos(a) * d, r(), r() * 7, r());
+      }
+      for (let i = 0; i < 9; i++) { const a = i / 9 * 7 + r(); k.torus(0.7, 0.3, RUBBER, c.x + Math.sin(a) * (c.r - 0.4), 0.35, c.z + Math.cos(a) * (c.r - 0.4), Math.PI / 2 + (r() - 0.5) * 0.8); }
+      k.cyl(0.12, 0.12, 2.4, RUST, c.x, c.h + 0.6, c.z, 0.3, 0, 0.5); k.box(1.6, 1.1, 0.1, 0x3f8fb5, c.x + 0.9, c.h + 1.5, c.z, 0, r() * 3, 0.4);
+    }
+    for (const b of arena.boxes) {
+      const sin = Math.sin(b.rot), cos = Math.cos(b.rot);
+      const at = (lx, lz) => [b.x + lx * cos + lz * sin, b.z - lx * sin + lz * cos];
+      const box = (w, h, d, color, lx, y, lz, rx = 0, rz = 0) => { const [x, z] = at(lx, lz); k.box(w, h, d, color, x, y, z, rx, b.rot, rz); };
+      const w = b.hx * 2, d = b.hz * 2;
+      if (b.kind === 'press') {
+        box(w, 1.3, d, RUST, 0, 0.65, 0); box(w * 0.85, 0.5, d * 0.9, DARK, 0, 1.55, 0);
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(0.6, 4.4, 0.6, 0xd9a13b, sx * (b.hx - 0.4), 2.2, sz * (b.hz - 0.4));
+        box(w, 0.9, d, 0xd9a13b, 0, 4.6, 0); box(w * 0.7, 0.7, d * 0.7, STEEL, 0, 3.1, 0); box(0.8, 1.6, 0.8, CHROME, 0, 3.8, 0);
+      } else if (b.kind === 'digger') {
+        for (const sx of [-1, 1]) box(1.5, 1.2, d, RUBBER, sx * (b.hx - 0.75), 0.6, 0);
+        box(w * 0.8, 1.6, d * 0.65, 0xffb52b, 0, 2, -1); box(2.2, 1.8, 2.2, 0xffb52b, 1.2, 3.6, -0.5); box(1.9, 1.1, 0.1, 0x9fe3ff, 1.2, 3.8, 0.66);
+        box(0.8, 0.8, 5.5, 0xffb52b, -1.2, 3.6, 2, -0.45); box(0.7, 3.6, 0.7, 0xffb52b, -1.2, 3, 4.6); box(2.2, 1, 1.6, DARK, -1.2, 0.8, 4.8, 0.3);
+      } else {
+        box(w, 2.6, d, 0xffc928, 0, 2.1, 0); box(w * 0.96, 0.25, d * 0.96, 0xe0a81c, 0, 3.5, 0); box(w + 0.06, 0.2, d + 0.06, DARK, 0, 1.5, 0);
+        for (let i = -4; i <= 3; i++) box(1.1, 0.9, d + 0.08, 0x9fe3ff, i * 1.45 + 0.7, 2.65, 0);
+        for (const sx of [-4.4, 4.4]) { const [x, z] = at(sx, 0); k.cyl(1, 1, d + 0.2, RUBBER, x, 0.9, z, Math.PI / 2, b.rot); }
+      }
+    }
+    for (const rp of arena.ramps) {
+      const sin = Math.sin(rp.rot), cos = Math.cos(rp.rot), slope = Math.atan2(rp.h, rp.len), long = Math.hypot(rp.len, rp.h);
+      const wedge = new T.BufferGeometry(), w = rp.wid / 2, L = rp.len / 2, h = rp.h;
+      const A = [-w, 0, -L], B = [w, 0, -L], C = [w, 0, L], D = [-w, 0, L], E = [w, h, L], F = [-w, h, L];
+      const tris = [A, F, E, A, E, B, D, C, E, D, E, F, B, E, C, A, D, F];
+      wedge.setAttribute('position', new T.Float32BufferAttribute(tris.flat(), 3));
+      wedge.computeVertexNormals();
+      k.add(wedge, 0x8a5a36, rp.x, 0.01, rp.z, 0, rp.rot);
+      // planks, hazard stripes and side rails on the slope
+      const on = (u, v, up) => [rp.x + u * sin + v * cos, h * (u / rp.len + 0.5) + up, rp.z + u * cos - v * sin];
+      for (let i = 0; i < 9; i++) {
+        const [x, y, z] = on(-L + (i + 0.5) * rp.len / 9, 0, 0.05);
+        k.box(rp.wid - 0.5, 0.1, long / 9 - 0.14, i === 8 ? 0xffc928 : i % 2 ? 0xc99054 : 0xb57f47, x, y, z, -slope, rp.rot);
+      }
+      for (const s of [-1, 1]) for (let i = 0; i < 8; i++) {
+        const [x, y, z] = on(-L + (i + 0.5) * rp.len / 8, s * (w - 0.12), 0.12);
+        k.box(0.3, 0.22, long / 8, i % 2 ? 0xffc928 : DARK, x, y, z, -slope, rp.rot);
+      }
+    }
+    // Crane mast that holds the wrecking tyre.
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box(0.3, 9, 0.3, 0xffb52b, sx * 1.1, 4.5, sz * 1.1);
+    for (let i = 0; i < 7; i++) for (let s = 0; s < 4; s++) k.box(s % 2 ? 0.14 : 2.6, 0.14, s % 2 ? 2.6 : 0.14, 0xe0951c, s === 1 ? 1.1 : s === 3 ? -1.1 : 0, 0.6 + i * 1.35, s === 0 ? 1.1 : s === 2 ? -1.1 : 0);
+    k.cyl(2.3, 2.4, 0.9, 0x6f7480, 0, 0.45, 0); k.box(3, 1.4, 3, 0xffb52b, 0, 9.6, 0); k.cone(0.8, 1.2, 0xe8433a, 0, 10.9, 0);
+    // Weeds and loose bolts.
+    for (let i = 0; i < 130; i++) {
+      const x = (r() - 0.5) * half * 1.95, z = (r() - 0.5) * half * 1.95;
+      if (sim.height(x, z) > 0.05) continue;
+      if (r() < 0.6) for (let j = 0; j < 3; j++) k.cone(0.12, 0.5 + r() * 0.4, 0x7f9a44, x + (r() - 0.5) * 0.5, 0.2, z + (r() - 0.5) * 0.5, (r() - 0.5) * 0.6, 0, (r() - 0.5) * 0.6, 4);
+      else k.box(0.3 + r() * 0.5, 0.08, 0.15 + r() * 0.3, pick(r, JUNK), x, 0.05, z, 0, r() * 7, 0);
+    }
+    group.add(k.bake());
+
+    // Distant scenery: hills, water tower, dead crane, clouds.
+    const s = new Kit();
+    for (let i = 0; i < 26; i++) {
+      const a = i / 26 * Math.PI * 2, d = 150 + r() * 60;
+      s.cone(30 + r() * 30, 16 + r() * 26, pick(r, [0xc7895a, 0xa9764f, 0xd29d68]), Math.sin(a) * d, 6, Math.cos(a) * d, 0, r() * 3, 0, 6);
+    }
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) s.cyl(0.6, 0.6, 22, STEEL, -78 + sx * 4, 11, -70 + sz * 4);
+    s.cyl(8, 8, 9, 0x6fb3c9, -78, 25, -70); s.cone(8.6, 5, 0xc4603a, -78, 32, -70);
+    s.box(2, 36, 2, 0xe0951c, 84, 18, 40); s.box(34, 1.6, 1.6, 0xe0951c, 72, 36, 40); s.box(0.2, 12, 0.2, DARK, 58, 30, 40); s.torus(2.4, 0.8, RUBBER, 58, 22, 40);
+    for (let i = 0; i < 12; i++) {
+      const x = (r() - 0.5) * 320, z = (r() - 0.5) * 320, y = 60 + r() * 25;
+      for (let j = 0; j < 4; j++) s.ball(5 + r() * 5, 0xffffff, x + j * 6 - 9, y + r() * 3, z + r() * 5, 1.2, 0.6, 1);
+    }
+    const scenery = s.bake(); scenery.castShadow = false; group.add(scenery);
+    const board = sign('RUSTY ACRES', 'No refunds. No survivors (they are fine).');
+    board.position.set(0, 9, half + 6); board.rotation.y = Math.PI; group.add(board);
+    const post = new Kit(); post.box(0.7, 9, 0.7, RUST, -7, 3.5, half + 6.4); post.box(0.7, 9, 0.7, RUST, 7, 3.5, half + 6.4); group.add(post.bake());
+
+    // Moving parts.
+    const sweepers = sim.sweepers.map(sw => {
+      const g = new T.Group(), arm = new Kit();
+      for (let i = 1.4; i < sw.len - 1.2; i += 0.55) arm.torus(0.28, 0.08, STEEL, 0, 1.5 + (1 - i / sw.len) * 6, i, i % 1.1 > 0.5 ? 0 : Math.PI / 2, Math.PI / 2);
+      arm.torus(1.2, 0.55, RUBBER, 0, 1.6, sw.len, 0, Math.PI / 2);
+      arm.cyl(0.65, 0.65, 0.7, 0xe8433a, 0, 1.6, sw.len, 0, 0, Math.PI / 2);
+      for (let i = 0; i < 8; i++) { const a = i / 8 * 7; arm.cone(0.24, 0.8, CHROME, 0, 1.6 + Math.cos(a) * 1.85, sw.len + Math.sin(a) * 1.85, a, 0, 0, 5); }
+      g.add(arm.bake()); g.position.set(sw.x, 0, sw.z); group.add(g);
+      return g;
+    });
+
+    return { group, sweepers };
+  };
+})();
