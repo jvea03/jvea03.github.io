@@ -18,6 +18,18 @@ LL.HEROES = {
   frosty: { name: 'Frosty', title: 'Chill in Every Sense', attack: 'Freezing snowballs', color: '#a9e4ff', element: 'freeze',
     perk: 'Extra huggable health', stats: { hp: 125, speed: 72 }, evolveWith: 'crit', legend: 'Absolute Zero',
     legendText: 'Snowballs pierce, shatter and freeze crowds.', quip: 'Free hugs. Very cold.' },
+  nutmeg: { name: 'Nutmeg', title: 'Ninja of the Highest Branch', attack: 'Boomerang acorns', color: '#e8933c', element: 'cleave',
+    perk: 'Very quick', stats: { hp: 110, speed: 86 }, evolveWith: 'boots', legend: 'The Thousand Nuts',
+    legendText: 'A whirl of huge acorns in every direction.', quip: 'You did not see me. Or the nuts.' },
+  ribbit: { name: 'Professor Ribbit', title: 'Wizard, Mostly Qualified', attack: 'Homing bubbles', color: '#5fd86a', element: 'shock',
+    perk: 'Collects loot from farther', stats: { hp: 112, speed: 74, magnet: 1.25 }, evolveWith: 'magnet', legend: 'Grand Bubblemancy',
+    legendText: 'A flood of popping bubbles that hunt enemies.', quip: 'According to my calculations: ribbit.' },
+  digby: { name: 'Digby', title: 'Demolition Mole', attack: 'Buried surprises', color: '#ffc22e', element: 'blast',
+    perk: 'Sturdy hard hat', stats: { hp: 120, speed: 70, armor: 1 }, evolveWith: 'armor', legend: 'The Big Dig',
+    legendText: 'Clusters of mines with enormous blasts.', quip: 'I put it somewhere around here.' },
+  sunny: { name: 'Sunny', title: 'A Flower With Opinions', attack: 'Sunbeam', color: '#ffe45c', element: 'burn',
+    perk: 'Grows back slowly', stats: { hp: 100, speed: 70, regen: 0.4 }, evolveWith: 'might', legend: 'High Noon',
+    legendText: 'Three blazing beams at once.', quip: 'Look on the bright side. Ow, not directly.' },
 };
 LL.STARTERS = ['bonk', 'sparky', 'ember'];
 
@@ -29,4 +41,10 @@ LL.FUSIONS = {
   'ember+spore': 'Toxic Bonfire', 'ember+quack': 'Flaming Broadside', 'ember+frosty': 'Steam Meltdown',
   'quack+spore': 'Toxic Cannonballs', 'frosty+spore': 'Frozen Fungus', 'frosty+quack': 'Iceberg Armada',
 };
-LL.fusionName = (a, b) => LL.FUSIONS[[a, b].sort().join('+')] || LL.FUSIONS[a + '+' + b] || LL.FUSIONS[b + '+' + a];
+/* pairs with no hand-written name are built from each legend's two words */
+LL.FUSE_WORDS = {
+  bonk: ['Knightly', 'Blade'], sparky: ['Electric', 'Circuit'], ember: ['Blazing', 'Sneeze'], spore: ['Toxic', 'Fungus'],
+  quack: ['Pirate', 'Broadside'], frosty: ['Frozen', 'Blizzard'], nutmeg: ['Ninja', 'Acorns'], ribbit: ['Wizard', 'Bubbles'],
+  digby: ['Explosive', 'Excavation'], sunny: ['Solar', 'Sunburst'],
+};
+LL.fusionName = (a, b) => LL.FUSIONS[a + '+' + b] || LL.FUSIONS[b + '+' + a] || LL.FUSE_WORDS[a][0] + ' ' + LL.FUSE_WORDS[b][1];
