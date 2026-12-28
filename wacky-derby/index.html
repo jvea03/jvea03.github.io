@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Wacky derby</title>
-<meta name="claude:search" content="A play-money horse race betting game where the horses are a galloping couch, a baguette, a rocket snail and other oddballs. A new race runs every 45 seconds, the same one for everybody. Pick a chip, tap win, top 2 or top 3 odds, then watch the 3D clay-animation race, where racers sometimes attack each other. Pink sky and clay racetrack with commentary, form and a list of who else is watching.">
+<meta name="claude:search" content="A play-money horse race betting game where the horses are a galloping couch, a baguette, a rocket snail and other oddballs. A new race runs every 45 seconds, the same one for everybody. Pick one racer to win or finish in the top 2 or top 3, free every race, then watch the 3D clay-animation race, where racers sometimes attack each other. Pink sky and clay racetrack with commentary, recent winners and a list of who else is watching.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Lilita+One&display=swap">
 <style>
@@ -62,14 +62,11 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding-block:24p
 @media(min-width:960px){main{grid-template-columns:minmax(0,1fr) 320px}}
 .head{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:12px}
 .head p{color:var(--soft)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.chips button{min-width:52px;border-radius:26px;border:3px dashed var(--line);padding:4px 10px}
-.chips button[aria-pressed=true]{background:var(--hot);color:#fff;border-color:#fff}
-.chips .act{border:0;border-radius:12px}
+#goal{color:var(--soft)}
 #board{display:grid;gap:8px;margin-top:14px}
 .row{display:grid;grid-template-columns:24px 96px minmax(0,1fr) minmax(0,292px);gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:8px 12px}
-.row>svg,.pet svg{width:100%;height:60px;overflow:visible}
-.row>img,.pet img{display:block;width:100%;height:76px;object-fit:contain}.pet img{height:92px}
+.row>svg{width:100%;height:60px;overflow:visible}
+.row>img{display:block;width:100%;height:76px;object-fit:contain}
 .three>.layer,.three>.post,.three>#runners{display:none}
 .row strong{font-size:17px;line-height:1.2;display:block}
 .row small{font-size:14px;color:var(--soft);display:block;line-height:1.35}
@@ -88,18 +85,13 @@ aside li>:nth-child(2){flex:1;overflow-wrap:anywhere}
 aside li small{display:block;font-size:14px;color:var(--soft)}
 label{display:block;font-size:14px;color:var(--soft)}
 #nick{display:block;width:100%;min-height:44px;margin:4px 0 10px;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:6px 12px;color:var(--ink)}
-#stable{background:var(--turf);color:#fff;padding-block:36px}
-#pets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,265px),1fr));gap:26px 24px;margin-top:22px}
-.pet{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center}
-.pet strong{display:block;font-size:17px;line-height:1.2}.pet p{font-size:15px;line-height:1.35}
-#stable{background:#1f6b3a}
-footer{padding-block:22px}footer p{max-width:70ch;font-size:15px}
+footer{border-top:1px solid var(--line);padding-block:22px}footer p{max-width:70ch;font-size:15px}
 </style>
 </head>
 <body>
 <header><div class="wrap"><div><h1>Wacky derby</h1></div>
 <p><span>Next race in</span> <span class="big" id="clock">0:45</span></p>
-<p>Your coins <span class="big" id="bal">1,000</span></p>
+<p>Your coins <span class="big" id="bal">0</span> <span id="goal">of 100,000</span></p>
 <button id="sound" aria-pressed="false">Sound off</button></div></header>
 
 <section id="stage" aria-label="Racetrack"><div class="layer" id="stand"></div><div class="layer" id="track"></div><div class="post" id="gate"></div><div class="post" id="finish"><i></i></div><div id="runners"></div></section>
@@ -109,18 +101,17 @@ footer{padding-block:22px}footer p{max-width:70ch;font-size:15px}
 <main class="wrap">
 <section>
 <div class="head"><h2 id="title">Next race</h2><p id="cond"></p></div>
-<div class="chips" id="chips"></div>
+<p>Pick one racer, and how well it will do. Get it right and you win the coins shown. Get it wrong and you lose nothing.</p>
 <div id="board"></div>
 </section>
 <aside>
-<section><h2>Your slip</h2><p id="slipnote" role="status">Pick a chip, then tap any odds to bet.</p><ul id="slip"></ul></section>
-<section hidden><h2>In the stands</h2><label for="nick">Your name at the track (others here see it with your coins and bets)</label><input id="nick" maxlength="18" autocomplete="off"><ul id="crowd"></ul></section>
+<section><h2>Your pick</h2><p id="slipnote" role="status">No pick yet.</p><ul id="slip"></ul></section>
+<section hidden><h2>In the stands</h2><label for="nick">Your name at the track (others here see it with your coins and pick)</label><input id="nick" maxlength="18" autocomplete="off"><ul id="crowd"></ul></section>
 <section><h2>Last winners</h2><ol id="past"></ol></section>
 </aside>
 </main>
 
-<section id="stable"><div class="wrap"><h2>Meet the stable</h2><p>Wins are counted from the last 24 hours of races.</p><div id="pets"></div></div></section>
-<footer><div class="wrap"><p>You can bet on the next race while the current one runs, right up to the start. Coins are pretend: they can't be bought, sold or cashed out. The odds pay back about 92% over time, so the track wins in the end. If you go broke, the track lends you 250 more. Races follow your device's clock, so a clock that is wrong will be out of step with everyone else.</p></div></footer>
+<footer><div class="wrap"><p>You can pick for the next race while the current one runs, and change your mind right up to the start. Every pick is a free 1,000-coin bet, so long shots pay more. Coins are pretend: they can't be bought, sold or cashed out. Races follow your device's clock, so a clock that is wrong will be out of step with everyone else.</p></div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="racers2.js"></script>
@@ -273,12 +264,13 @@ function pos(c,i,t){
 
 /* ---------- player ---------- */
 const KEY='wacky-derby-1',pick=a=>a[Math.floor(Math.random()*a.length)];
-let S={bal:1000,chip:50,nick:pick(['Lucky','Soggy','Turbo','Grand','Sneaky','Velvet'])+' '+pick(['Turnip','Waffle','Pickle','Noodle','Biscuit','Badger'])+' '+(10+Math.floor(Math.random()*90)),race:0,bets:[],note:''};
+const BET=1000,GOAL=100000,pay=o=>Math.floor(BET*o+1e-6); /* every pick is one free 1,000-coin bet */
+let S={bal:0,nick:pick(['Lucky','Soggy','Turbo','Grand','Sneaky','Velvet'])+' '+pick(['Turnip','Waffle','Pickle','Noodle','Biscuit','Badger'])+' '+(10+Math.floor(Math.random()*90)),race:0,bets:[],note:''};
 const good=o=>o&&Number.isFinite(o.bal)&&Array.isArray(o.bets);
 const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY));if(good(o)){S={...S,...o};return true}}catch{}return false};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const now=()=>{const t=Date.now(),id=Math.floor(t/CYCLE),ms=t%CYCLE;return{id,ms,next:ms<OFF?id:id+1}}; /* next: the race taking bets */
-let room=null,shown=0,mode='',board=0,onTrack=0,flip=-1e9;
+let room=null,mode='',board=0,onTrack=0,flip=-1e9;
 const raceNo=id=>fmt(id%DAY+1);
 
 function settle(){
@@ -286,32 +278,26 @@ function settle(){
   const odd=S.bets.filter(b=>rid(b)>id+1); /* saved when races were numbered differently: refund */
   const due=S.bets.filter(b=>rid(b)<id||rid(b)===id&&ms>=DONE);
   if(!odd.length&&!due.length)return;
-  let back=0,put=0;S.bets=S.bets.filter(b=>!odd.includes(b)&&!due.includes(b));
-  for(const b of odd)S.bal+=b.amt;
-  for(const b of due){put+=b.amt;if(race(rid(b)).order.indexOf(b.i)<=b.k)back+=Math.floor(b.amt*b.odds+1e-6)}
-  S.bal+=back;
-  S.note=!due.length?'Your old bets were refunded.':back>put?`You collected ${fmt(back)} coins, up ${fmt(back-put)}.`:back?`You got ${fmt(back)} back from ${fmt(put)} staked.`:`No luck: ${fmt(put)} coins gone.`;
-  if(S.bal<10&&!S.bets.length){S.bal+=250;S.note+=' The track lends you 250 more.'}
-  if(back>put)tune([523,659,784,1047],.11);
+  let won=0;const had=S.bal;S.bets=S.bets.filter(b=>!odd.includes(b)&&!due.includes(b));
+  /* bets without `free` are from when stakes were paid up front: a loser gets its stake back */
+  for(const b of odd)S.bal+=b.free?0:b.amt;
+  for(const b of due){if(race(rid(b)).order.indexOf(b.i)<=b.k)won+=Math.floor(b.amt*b.odds+1e-6);else if(!b.free)S.bal+=b.amt}
+  S.bal+=won;
+  S.note=!due.length?'':won?`You won ${fmt(won)} coins!`:'Not this time. You lost nothing.';
+  if(had<GOAL&&S.bal>=GOAL)S.note+=' That takes you to 100,000!';
+  if(won)tune([523,659,784,1047],.11);
   save();paint();
 }
 function bet(i,k){
   settle();const {next}=now();
   if(next!==board||performance.now()-flip<500)return; /* the board just changed under the finger */
-  const amt=S.chip==='all'?Math.floor(S.bal):Math.min(S.chip,Math.floor(S.bal));
-  if(amt<1){S.note='No coins left to bet right now.';paint();return}
-  S.bal-=amt;S.bets.push({race:next,i,k,amt,odds:race(next).odds[i][k]});S.note='';
+  /* one pick per race: a new one takes the place of the last */
+  S.bets=S.bets.filter(b=>{if(b.race!==next)return true;if(!b.free)S.bal+=b.amt;return false});
+  S.bets.push({race:next,i,k,amt:BET,odds:race(next).odds[i][k],free:1});S.note='';
   tune([660],.05);save();paint();
-}
-function undo(all){
-  const {next}=now();
-  for(let q=S.bets.length-1;q>=0;q--)if(S.bets[q].race===next){S.bal+=S.bets[q].amt;S.bets.splice(q,1);if(!all)break}
-  save();paint();
 }
 
 /* ---------- page ---------- */
-$('chips').innerHTML=[10,50,100,500,'all'].map(c=>`<button data-c="${c}">${c==='all'?'All in':c}</button>`).join('')+'<button class="act" id="undo">Undo</button><button class="act" id="clear">Clear bets</button>';
-$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){S.chip=b.dataset.c==='all'?'all':+b.dataset.c;save();paint()}else undo(b.id==='clear')};
 $('board').onclick=e=>{const b=e.target.closest('button');if(b)bet(+b.dataset.i,+b.dataset.k)};
 
 function buildBoard(id){
@@ -319,7 +305,7 @@ function buildBoard(id){
   $('board').innerHTML=c.field.map((f,i)=>{const r=RACERS[f];
     const mood=r.likes===c.cond?`Loves ${CONDS[c.cond].toLowerCase()}`:r.hates===c.cond?`Hates ${CONDS[c.cond].toLowerCase()}`:{early:'Fast starter',late:'Strong finisher',odd:'Unpredictable',even:'Steady'}[r.pace];
     return `<div class="row">${num(i)}${svg(r)}<div><strong>${esc(r.n)}</strong><small>${esc(r.b)}</small><small><b>${mood}</b></small></div><div class="odds">${KINDS.map((k,j)=>`<button data-i="${i}" data-k="${j}"></button>`).join('')}</div></div>`}).join('');
-  $('title').textContent='Bet on race '+raceNo(id);
+  $('title').textContent='Pick for race '+raceNo(id);
   $('cond').innerHTML=`<b>${TRACKS[c.track].n}</b>: ${CONDS[c.cond].toLowerCase()}, ${TRACKS[c.track].wx}`;
 }
 function buildTrack(id){
@@ -329,29 +315,21 @@ function buildTrack(id){
 }
 function winners(){
   const {id,ms}=now(),top=ms<DONE?id-1:id,past=[];
-  for(let k=0;k<6;k++){const q=race(top-k),w=q.order[0];past.push(`<li>${num(w)}<span>${esc(RACERS[q.field[w]].n)}<small>Race ${raceNo(top-k)}</small></span><b>×${q.odds[w][0].toFixed(2)}</b></li>`)}
+  for(let k=0;k<6;k++){const q=race(top-k),w=q.order[0];past.push(`<li>${num(w)}<span>${esc(RACERS[q.field[w]].n)}<small>Race ${raceNo(top-k)}</small></span><b>${fmt(pay(q.odds[w][0]))}</b></li>`)}
   $('past').innerHTML=past.join('');
-}
-function buildStable(id){
-  const w=RACERS.map(()=>0),n=RACERS.map(()=>0);
-  for(let k=1;k<=DAY;k++){const c=draw(id-k);c.field.forEach(f=>n[f]++);w[c.field[c.order[0]]]++}
-  $('pets').innerHTML=RACERS.map((r,i)=>[r,i]).sort((a,b)=>w[b[1]]-w[a[1]]).map(([r,i])=>`<div class="pet">${svg(r)}<div><strong>${esc(r.n)}</strong><p>${w[i]} wins from ${n[i]} starts</p><p>Loves ${CONDS[r.likes].toLowerCase()}, hates ${CONDS[r.hates].toLowerCase()}</p><p>Dirty trick: ${esc(r.trick)}</p><p>Boost: ${esc(r.power)}</p></div></div>`).join('');
 }
 function paint(){
   const {id,next}=now(),c=race(board||next),mine=S.bets.filter(b=>b.race===(board||next)),riding=S.bets.filter(b=>b.race===id&&id!==next);
-  $('bal').textContent=fmt(S.bal);
-  document.querySelectorAll('#chips [data-c]').forEach(b=>b.setAttribute('aria-pressed',String(S.chip)===b.dataset.c));
-  $('undo').disabled=$('clear').disabled=!mine.length;
+  $('bal').textContent=fmt(S.bal);$('goal').hidden=S.bal>=GOAL;
   document.querySelectorAll('#board button').forEach(b=>{
-    const i=+b.dataset.i,k=+b.dataset.k,amt=mine.filter(x=>x.i===i&&x.k===k).reduce((s,x)=>s+x.amt,0);
-    b.classList.toggle('on',amt>0);
-    b.innerHTML=`<span>${KINDS[k]}</span>×${c.odds[i][k].toFixed(2)}${amt?`<span>${fmt(amt)} on</span>`:''}`;
-    b.setAttribute('aria-label',`${RACERS[c.field[i]].n}, ${KINDS[k]}, pays ${c.odds[i][k].toFixed(2)} times${amt?`, ${amt} staked`:''}`);
+    const i=+b.dataset.i,k=+b.dataset.k,on=mine.some(x=>x.i===i&&x.k===k),win=fmt(pay(c.odds[i][k]));
+    b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+    b.innerHTML=`<span>${KINDS[k]}</span>${win}`;
+    b.setAttribute('aria-label',`${RACERS[c.field[i]].n}, ${KINDS[k]}, wins ${win} coins`);
   });
-  const slip=(bets,q,head)=>{const sum={};bets.forEach(b=>{const x=sum[b.i+'-'+b.k]||(sum[b.i+'-'+b.k]={...b,amt:0,pay:0});x.amt+=b.amt;x.pay+=Math.floor(b.amt*b.odds+1e-6)});
-    return bets.length?`<li><strong>${head}</strong><span></span><small>Pays</small></li>`+Object.values(sum).map(b=>`<li>${num(b.i)}<span>${esc(RACERS[q.field[b.i]].n)}<small>${KINDS[b.k]}, ${fmt(b.amt)} coins</small></span><b>${fmt(b.pay)}</b></li>`).join(''):''};
-  $('slip').innerHTML=slip(riding,race(id),'Racing now')+slip(mine,c,'Race '+raceNo(board||next));
-  $('slipnote').textContent=S.note||(S.bets.length?'':'Pick a chip, then tap any odds to bet.');
+  const slip=(bets,q,when)=>bets.map(b=>`<li>${num(b.i)}<span>${esc(RACERS[q.field[b.i]].n)}<small>${KINDS[b.k]}, ${when}</small></span><b>${fmt(Math.floor(b.amt*b.odds+1e-6))}</b></li>`).join('');
+  $('slip').innerHTML=slip(riding,race(id),'racing now')+slip(mine,c,'race '+raceNo(board||next));
+  $('slipnote').textContent=S.note||(S.bets.length?'':'No pick yet.');
   share();
 }
 
@@ -364,7 +342,7 @@ function crowd(){
   list.sort((a,b)=>b.bal-a.bal);
   $('crowd').innerHTML=list.slice(0,20).map((p,k)=>{
     const b=p.bets.filter(x=>Array.isArray(x)&&(x[3]===id||x[3]===next)&&race(x[3]).field[x[0]]!==undefined&&KINDS[x[1]]&&Number(x[2])>0).pop();
-    return `<li><b>${k+1}</b><span>${esc(p.n)}${p.you?' (you)':''}<small>${b?`${fmt(Number(b[2]))} on ${esc(RACERS[race(b[3]).field[b[0]]].n)}, ${KINDS[b[1]].toLowerCase()}`:'No bet yet'}</small></span><b>${fmt(p.bal)}</b></li>`}).join('')+(list.length<2?'<li><span></span><span><small>Nobody else is here right now.</small></span></li>':'');
+    return `<li><b>${k+1}</b><span>${esc(p.n)}${p.you?' (you)':''}<small>${b?`${esc(RACERS[race(b[3]).field[b[0]]].n)}, ${KINDS[b[1]].toLowerCase()}`:'No pick yet'}</small></span><b>${fmt(p.bal)}</b></li>`}).join('')+(list.length<2?'<li><span></span><span><small>Nobody else is here right now.</small></span></li>':'');
 }
 $('nick').oninput=e=>{S.nick=e.target.value;save();share()};
 
@@ -388,7 +366,7 @@ let lastSay='',lastOrd='',was=0,view=null;const calm=matchMedia('(prefers-reduce
 function tick(){
   const {id,ms,next}=now(),c=race(id);
   const m=ms<OFF?'bet':ms<DONE?'run':'done';
-  if(id!==onTrack){settle();buildTrack(id);if(!shown||id-shown>=20){shown=id;buildStable(id)}lastOrd='';mode=''}
+  if(id!==onTrack){settle();buildTrack(id);lastOrd='';mode=''}
   if(next!==board){if(board)flip=performance.now();buildBoard(next);paint()}
   if(m!==mode){const was=mode;mode=m;settle();paint();winners();if(m==='run'&&was)tune([392,523,659,784,659,784],.12)}
   const left=(m==='bet'?OFF:CYCLE+OFF)-ms;
