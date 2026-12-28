@@ -77,6 +77,9 @@ h1,h2,.big{font-family:Bungee,Rubik,sans-serif;font-weight:400;line-height:1}
 #banner p{font-weight:700;font-size:18px;margin-top:8px}
 .num{position:absolute;left:0;top:0;font:400 20px Bungee,sans-serif;will-change:transform}
 .num.x{color:var(--gold);font-size:27px}
+.tag{position:absolute;left:0;top:0;width:64px;height:9px;border-radius:5px;background:var(--ink);border:2px solid var(--ink);overflow:hidden}
+.tag i{display:block;height:100%;background:#ff6a4d;transition:width .12s}
+#hud::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 58%,rgba(43,20,8,.3))}
 
 /* touch */
 #touch{position:fixed;inset:0;pointer-events:none}
@@ -157,7 +160,7 @@ body.touch #life .big{font-size:24px}
 <div class="sheet" id="broken" hidden><div><h2>Can't start</h2><p>This game needs 3D graphics (WebGL) and an internet connection. Check both, then reload the page.</p><button class="cta" onclick="location.reload()">Reload</button></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="toys.js"></script>
-<script src="game.js"></script>
+<script src="toys.js?v=2"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>
