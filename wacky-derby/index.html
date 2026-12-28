@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Wacky derby</title>
-<meta name="claude:search" content="A play-money horse race betting game where the horses are a galloping couch, a baguette, a rocket snail and other oddballs. A new race runs every 45 seconds, the same one for everybody. Pick one racer to win or finish in the top 2 or top 3, free every race, then watch the 3D clay-animation race, where racers sometimes attack each other. Pink sky and clay racetrack with commentary, recent winners and a list of who else is watching.">
+<meta name="claude:search" content="A play-money horse race betting game where the horses are a galloping couch, a baguette, a rocket snail and other oddballs. A new race runs every 45 seconds, the same one for everybody. Pick one racer, free every race, and win coins if it comes 1st, 2nd or 3rd. Then watch the 3D clay-animation race, where racers sometimes attack each other. Pink sky and clay racetrack with commentary, recent winners and a list of who else is watching.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Lilita+One&display=swap">
 <style>
@@ -14,7 +14,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,syste
 h1,h2,.big{font-family:"Lilita One",Figtree,sans-serif;font-weight:400;line-height:1.05;margin:0}
 h1{font-size:34px}h2{font-size:26px}
 p{margin:0}
-button,input{font:inherit;color:inherit}
+button,input{font:inherit;color:inherit;touch-action:manipulation}
 button{min-height:44px;border:0;border-radius:12px;padding:6px 14px;cursor:pointer;font-weight:800;background:var(--card)}
 button:disabled{cursor:default;opacity:.55}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
@@ -24,7 +24,7 @@ header .big{font-size:26px;font-variant-numeric:tabular-nums}
 header div div{margin-inline-end:auto}
 #sound{background:none;border:2px solid var(--ink)}
 
-#stage{position:relative;height:clamp(300px,min(56vh,88vw),580px);overflow:hidden;background:linear-gradient(#ffdf8c,#ff9fa8 34%);isolation:isolate}
+#stage{position:relative;height:clamp(200px,min(48vh,62vw),580px);overflow:hidden;background:linear-gradient(#ffdf8c,#ff9fa8 34%);isolation:isolate}
 .layer{position:absolute;left:0;width:calc(100% + 600px);background-repeat:repeat-x;background-size:600px 100%;will-change:transform}
 #stand{top:0;height:36%}
 #track{top:34%;height:66%;background-size:200px 100%}
@@ -63,19 +63,44 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding-block:24p
 .head{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:12px}
 .head p{color:var(--soft)}
 #goal{color:var(--soft)}
-#board{display:grid;gap:8px;margin-top:14px}
-.row{display:grid;grid-template-columns:24px 96px minmax(0,1fr) minmax(0,292px);gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:8px 12px}
+#board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.row{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-weight:400;border-radius:16px;padding:10px;border:3px solid transparent}
+.row .no{position:absolute;top:8px;left:8px}
 .row>svg{width:100%;height:60px;overflow:visible}
 .row>img{display:block;width:100%;height:76px;object-fit:contain}
+.row:disabled{opacity:.6}
+.row.on{background:var(--hot);border-color:#fff;color:#fff;opacity:1}.row.on small{color:#fff}
+@media(hover:hover){.row:hover:enabled:not(.on){border-color:var(--hot)}}
 .three>.layer,.three>.post,.three>#runners{display:none}
 .row strong{font-size:17px;line-height:1.2;display:block}
 .row small{font-size:14px;color:var(--soft);display:block;line-height:1.35}
-.odds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.odds button{background:var(--bg);padding:5px 4px;line-height:1.2;font-size:17px;min-height:56px;font-variant-numeric:tabular-nums}
-.odds button span{display:block;font-size:13px;font-weight:600}
-.odds button.on{background:var(--hot);color:#fff;opacity:1}
-@media(hover:hover){.odds button:hover:enabled{box-shadow:inset 0 0 0 3px var(--hot)}}
-@media(max-width:680px){.row{grid-template-columns:24px 72px minmax(0,1fr)}.odds{grid-column:1/-1}h1{font-size:28px}}
+.odds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;margin-top:auto;padding-top:6px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.odds span span{display:block;font-size:13px;font-weight:600}
+@media(max-width:959px),(max-height:899px){.row .blurb{display:none}}
+/* while picks are open the race view is shorter, so all six racers fit on the screen */
+.picking #call{display:none}
+.picking #stage{height:clamp(170px,calc(100vh - 530px),48vh);height:clamp(170px,calc(100svh - 530px),48vh)}
+@media(min-width:960px) and (min-height:900px){.picking #stage{height:clamp(170px,calc(100vh - 610px),48vh)}}
+@media(max-width:680px){
+h1{font-size:26px}header .wrap{gap:0 14px;padding-block:6px}header p{order:1;font-size:15px}header .big{font-size:22px}header p:last-of-type{margin-inline-start:auto}
+#call .wrap{gap:6px;padding-block:8px}#say{flex-basis:100%;font-size:16px;line-height:1.3;min-height:2.6em}
+main{padding-block:14px 28px}.head{display:block;margin:0}h2{font-size:22px}
+#board{gap:8px;margin-top:8px}.row{padding:6px}.row .no{top:4px;left:4px}.row>img,.row>svg{height:52px}.row strong{font-size:14px}.row small{display:none}
+.odds{grid-template-columns:minmax(0,1fr);gap:0;font-size:14px;padding-top:3px}.odds>span{display:flex;justify-content:space-between;padding-inline:4px}
+.picking #stage{height:clamp(110px,calc(100vh - 510px),62vw);height:clamp(110px,calc(100svh - 510px),62vw)}
+}
+@media(max-width:350px){header p{font-size:13px}header .big{font-size:19px}h1{font-size:22px}.row>img,.row>svg{height:38px}.row{padding:4px 3px}}
+/* a phone on its side: race on the left, picks on the right */
+@media(max-height:500px) and (min-width:560px){
+body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr}
+header,footer{grid-column:1/-1}header .wrap{gap:0 16px;padding-block:2px;flex-wrap:nowrap}h1{font-size:22px}header p{order:0;font-size:14px;white-space:nowrap}header .big{font-size:20px}
+#stage,#bar,#call{grid-column:1}#stage,.picking #stage{height:max(150px,calc(100vh - 150px));height:max(150px,calc(100svh - 150px))}.picking #call{display:block}#call .wrap{padding-block:6px;min-height:0;gap:4px}#say{flex-basis:100%;font-size:15px;line-height:1.3;min-height:2.6em}
+main{grid-column:2;grid-row:2/5;grid-template-columns:minmax(0,1fr);width:100%;margin:0;padding:6px 12px;align-content:start}
+.head{display:block;margin:0}.head p{font-size:14px;line-height:1.3}h2{font-size:19px}
+#board{gap:6px;margin-top:4px}.row{padding:4px}.row>img,.row>svg{height:28px}.row strong{font-size:14px;line-height:1.1}.row small{display:none}
+.odds{grid-template-columns:minmax(0,1fr);gap:0;font-size:13px;padding-top:2px}.odds>span{display:flex;justify-content:space-between;padding-inline:4px}
+}
+@media(max-height:500px) and (min-width:560px) and (max-width:700px){body{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}h1{display:none}#sound{margin-inline-start:auto;white-space:nowrap}}
 aside{display:grid;gap:24px;align-content:start}
 @media(min-width:600px) and (max-width:959px){aside{grid-template-columns:1fr 1fr}}
 aside h2{margin-bottom:8px}
@@ -90,8 +115,8 @@ footer{border-top:1px solid var(--line);padding-block:22px}footer p{max-width:70
 </head>
 <body>
 <header><div class="wrap"><div><h1>Wacky derby</h1></div>
-<p><span>Next race in</span> <span class="big" id="clock">0:45</span></p>
-<p>Your coins <span class="big" id="bal">0</span> <span id="goal">of 100,000</span></p>
+<p><span id="until">Next pick in</span> <span class="big" id="clock">0:45</span></p>
+<p>Coins <span class="big" id="bal">0</span> <span id="goal">of 100,000</span></p>
 <button id="sound" aria-pressed="false">Sound off</button></div></header>
 
 <section id="stage" aria-label="Racetrack"><div class="layer" id="stand"></div><div class="layer" id="track"></div><div class="post" id="gate"></div><div class="post" id="finish"><i></i></div><div id="runners"></div></section>
@@ -100,18 +125,16 @@ footer{border-top:1px solid var(--line);padding-block:22px}footer p{max-width:70
 
 <main class="wrap">
 <section>
-<div class="head"><h2 id="title">Next race</h2><p id="cond"></p></div>
-<p>Pick one racer, and how well it will do. Get it right and you win the coins shown. Get it wrong and you lose nothing.</p>
+<div class="head"><h2 id="title">Pick your racer</h2><p id="hint" role="status"></p></div>
 <div id="board"></div>
 </section>
 <aside>
-<section><h2>Your pick</h2><p id="slipnote" role="status">No pick yet.</p><ul id="slip"></ul></section>
 <section hidden><h2>In the stands</h2><label for="nick">Your name at the track (others here see it with your coins and pick)</label><input id="nick" maxlength="18" autocomplete="off"><ul id="crowd"></ul></section>
 <section><h2>Last winners</h2><ol id="past"></ol></section>
 </aside>
 </main>
 
-<footer><div class="wrap"><p>You can pick for the next race while the current one runs, and change your mind right up to the start. Every pick is a free 1,000-coin bet, so long shots pay more. Coins are pretend: they can't be bought, sold or cashed out. Races follow your device's clock, so a clock that is wrong will be out of step with everyone else.</p></div></footer>
+<footer><div class="wrap"><p>Pick when the racers line up, and change your mind until 3 seconds after the start. Then picks are locked until the next race lines up. Every pick is a free 1,000-coin bet, so long shots pay more. Coins are pretend: they can't be bought, sold or cashed out. Races follow your device's clock, so a clock that is wrong will be out of step with everyone else.</p></div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="racers2.js"></script>
@@ -171,7 +194,7 @@ const num=i=>`<b class="no" style="background:${SILK[i][0]};color:${SILK[i][1]}"
 
 /* ---------- the race. Everything comes from the race number, using only
    integer maths and basic arithmetic, so every browser gets the same race ---------- */
-const CYCLE=45000,OFF=5000,DONE=40000,SEG=24,DAY=1920,N=6,KINDS=['Win','Top 2','Top 3'],RTP=.93; /* 5 s at the gate, 35 s of racing, 5 s of celebration */
+const CYCLE=45000,OFF=5000,DONE=40000,SEG=24,DAY=1920,N=6,LOCK=OFF+3000,KINDS=['1st','2nd','3rd'],RTP=.93; /* 5 s at the gate, 35 s of racing, 5 s of celebration */
 const rng=seed=>{let a=Math.imul(seed^0x9e3779b9,0x85ebca6b)^(seed>>>13);return()=>{a=a+0x6d2b79f5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 function draw(id){
   const R=rng(id),pool=RACERS.map((_,i)=>i),field=[];
@@ -269,8 +292,8 @@ let S={bal:0,nick:pick(['Lucky','Soggy','Turbo','Grand','Sneaky','Velvet'])+' '+
 const good=o=>o&&Number.isFinite(o.bal)&&Array.isArray(o.bets);
 const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY));if(good(o)){S={...S,...o};return true}}catch{}return false};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
-const now=()=>{const t=Date.now(),id=Math.floor(t/CYCLE),ms=t%CYCLE;return{id,ms,next:ms<OFF?id:id+1}}; /* next: the race taking bets */
-let room=null,mode='',board=0,onTrack=0,flip=-1e9;
+const now=()=>{const t=Date.now(),id=Math.floor(t/CYCLE),ms=t%CYCLE;return{id,ms,open:ms<LOCK}}; /* open: this race still takes picks */
+let room=null,mode='',board=0,onTrack=0,wasOpen=null;
 const raceNo=id=>fmt(id%DAY+1);
 
 function settle(){
@@ -281,32 +304,33 @@ function settle(){
   let won=0;const had=S.bal;S.bets=S.bets.filter(b=>!odd.includes(b)&&!due.includes(b));
   /* bets without `free` are from when stakes were paid up front: a loser gets its stake back */
   for(const b of odd)S.bal+=b.free?0:b.amt;
-  for(const b of due){if(race(rid(b)).order.indexOf(b.i)<=b.k)won+=Math.floor(b.amt*b.odds+1e-6);else if(!b.free)S.bal+=b.amt}
+  let last='';
+  for(const b of due){const c=race(rid(b)),at=c.order.indexOf(b.i),old=!Array.isArray(b.odds); /* old: bets on win, top 2 or top 3 */
+    if(old?at<=b.k:at<3)won+=Math.floor(b.amt*(old?b.odds:b.odds[at])+1e-6);else if(!b.free)S.bal+=b.amt;
+    last=`${RACERS[c.field[b.i]].n} came ${['1st','2nd','3rd','4th','5th','last'][at]}.`}
   S.bal+=won;
-  S.note=!due.length?'':won?`You won ${fmt(won)} coins!`:'Not this time. You lost nothing.';
+  S.note=!due.length?'':won?`${last} You won ${fmt(won)} coins!`:`${last} You lost nothing.`;
   if(had<GOAL&&S.bal>=GOAL)S.note+=' That takes you to 100,000!';
   if(won)tune([523,659,784,1047],.11);
   save();paint();
 }
-function bet(i,k){
-  settle();const {next}=now();
-  if(next!==board||performance.now()-flip<500)return; /* the board just changed under the finger */
+function bet(i){
+  settle();const {id,open}=now();
+  if(!open||id!==board)return;
   /* one pick per race: a new one takes the place of the last */
-  S.bets=S.bets.filter(b=>{if(b.race!==next)return true;if(!b.free)S.bal+=b.amt;return false});
-  S.bets.push({race:next,i,k,amt:BET,odds:race(next).odds[i][k],free:1});S.note='';
+  S.bets=S.bets.filter(b=>{if(b.race!==id)return true;if(!b.free)S.bal+=b.amt;return false});
+  S.bets.push({race:id,i,amt:BET,odds:race(id).odds[i],free:1});S.note='';
   tune([660],.05);save();paint();
 }
 
 /* ---------- page ---------- */
-$('board').onclick=e=>{const b=e.target.closest('button');if(b)bet(+b.dataset.i,+b.dataset.k)};
+$('board').onclick=e=>{const b=e.target.closest('button');if(b)bet(+b.dataset.i)};
 
 function buildBoard(id){
   board=id;const c=race(id);
   $('board').innerHTML=c.field.map((f,i)=>{const r=RACERS[f];
-    const mood=r.likes===c.cond?`Loves ${CONDS[c.cond].toLowerCase()}`:r.hates===c.cond?`Hates ${CONDS[c.cond].toLowerCase()}`:{early:'Fast starter',late:'Strong finisher',odd:'Unpredictable',even:'Steady'}[r.pace];
-    return `<div class="row">${num(i)}${svg(r)}<div><strong>${esc(r.n)}</strong><small>${esc(r.b)}</small><small><b>${mood}</b></small></div><div class="odds">${KINDS.map((k,j)=>`<button data-i="${i}" data-k="${j}"></button>`).join('')}</div></div>`}).join('');
-  $('title').textContent='Pick for race '+raceNo(id);
-  $('cond').innerHTML=`<b>${TRACKS[c.track].n}</b>: ${CONDS[c.cond].toLowerCase()}, ${TRACKS[c.track].wx}`;
+    const mood={early:'Fast starter',late:'Strong finisher',odd:'Unpredictable',even:'Steady'}[r.pace],win=c.odds[i].map(o=>fmt(pay(o)));
+    return `<button class="row" data-i="${i}" aria-label="${esc(r.n)}. 1st wins ${win[0]} coins, 2nd ${win[1]}, 3rd ${win[2]}">${num(i)}${svg(r)}<strong>${esc(r.n)}</strong><small class="blurb">${esc(r.b)}</small><small><b>${mood}</b></small><span class="odds">${KINDS.map((k,j)=>`<span><span>${k}</span>${win[j]}</span>`).join('')}</span></button>`}).join('');
 }
 function buildTrack(id){
   onTrack=id;const c=race(id);
@@ -319,30 +343,27 @@ function winners(){
   $('past').innerHTML=past.join('');
 }
 function paint(){
-  const {id,next}=now(),c=race(board||next),mine=S.bets.filter(b=>b.race===(board||next)),riding=S.bets.filter(b=>b.race===id&&id!==next);
+  const {id,open}=now(),mine=S.bets.filter(b=>b.race===id).pop();
   $('bal').textContent=fmt(S.bal);$('goal').hidden=S.bal>=GOAL;
   document.querySelectorAll('#board button').forEach(b=>{
-    const i=+b.dataset.i,k=+b.dataset.k,on=mine.some(x=>x.i===i&&x.k===k),win=fmt(pay(c.odds[i][k]));
-    b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
-    b.innerHTML=`<span>${KINDS[k]}</span>${win}`;
-    b.setAttribute('aria-label',`${RACERS[c.field[i]].n}, ${KINDS[k]}, wins ${win} coins`);
+    const on=!!mine&&mine.i===+b.dataset.i;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.disabled=!open;
   });
-  const slip=(bets,q,when)=>bets.map(b=>`<li>${num(b.i)}<span>${esc(RACERS[q.field[b.i]].n)}<small>${KINDS[b.k]}, ${when}</small></span><b>${fmt(Math.floor(b.amt*b.odds+1e-6))}</b></li>`).join('');
-  $('slip').innerHTML=slip(riding,race(id),'racing now')+slip(mine,c,'race '+raceNo(board||next));
-  $('slipnote').textContent=S.note||(S.bets.length?'':'No pick yet.');
+  const name=mine&&RACERS[race(id).field[mine.i]].n;
+  $('title').textContent=open?'Pick your racer':'Picks are locked';
+  $('hint').textContent=S.note||(open?(mine?`You picked ${name}.`:'1st, 2nd or 3rd wins you coins.'):mine?`You're on ${name}.`:'Pick again when the next race lines up.');
   share();
 }
 
 /* ---------- other people here now ---------- */
-function share(){if(room)room.presence({n:S.nick.slice(0,18),bal:Math.floor(S.bal),bets:S.bets.slice(-8).map(b=>[b.i,b.k,b.amt,b.race])}).catch(()=>{});crowd()}
+function share(){if(room)room.presence({n:S.nick.slice(0,18),bal:Math.floor(S.bal),bets:S.bets.slice(-8).map(b=>[b.i,0,b.amt,b.race])}).catch(()=>{});crowd()}
 function crowd(){
-  const {id,next}=now();
+  const {id}=now();
   const list=(room?room.peers():[]).filter(p=>p.kind==='viewer'&&!p.sameTab&&typeof p.presence.n==='string').map(p=>({n:p.presence.n.slice(0,18)||'Someone',bal:Number(p.presence.bal)||0,bets:Array.isArray(p.presence.bets)?p.presence.bets.slice(0,8):[]}));
-  list.push({n:S.nick||'Someone',you:1,bal:S.bal,bets:S.bets.map(b=>[b.i,b.k,b.amt,b.race])});
+  list.push({n:S.nick||'Someone',you:1,bal:S.bal,bets:S.bets.map(b=>[b.i,0,b.amt,b.race])});
   list.sort((a,b)=>b.bal-a.bal);
   $('crowd').innerHTML=list.slice(0,20).map((p,k)=>{
-    const b=p.bets.filter(x=>Array.isArray(x)&&(x[3]===id||x[3]===next)&&race(x[3]).field[x[0]]!==undefined&&KINDS[x[1]]&&Number(x[2])>0).pop();
-    return `<li><b>${k+1}</b><span>${esc(p.n)}${p.you?' (you)':''}<small>${b?`${esc(RACERS[race(b[3]).field[b[0]]].n)}, ${KINDS[b[1]].toLowerCase()}`:'No pick yet'}</small></span><b>${fmt(p.bal)}</b></li>`}).join('')+(list.length<2?'<li><span></span><span><small>Nobody else is here right now.</small></span></li>':'');
+    const b=p.bets.filter(x=>Array.isArray(x)&&x[3]===id&&race(id).field[x[0]]!==undefined).pop();
+    return `<li><b>${k+1}</b><span>${esc(p.n)}${p.you?' (you)':''}<small>${b?esc(RACERS[race(id).field[b[0]]].n):'No pick yet'}</small></span><b>${fmt(p.bal)}</b></li>`}).join('')+(list.length<2?'<li><span></span><span><small>Nobody else is here right now.</small></span></li>':'');
 }
 $('nick').oninput=e=>{S.nick=e.target.value;save();share()};
 
@@ -364,14 +385,14 @@ let W=800,H=400;const size=()=>{W=$('stage').clientWidth;H=$('stage').clientHeig
 const ro=new ResizeObserver(size);ro.observe($('stage'));size();
 let lastSay='',lastOrd='',was=0,view=null;const calm=matchMedia('(prefers-reduced-motion:reduce)');
 function tick(){
-  const {id,ms,next}=now(),c=race(id);
+  const {id,ms,open}=now(),c=race(id);
   const m=ms<OFF?'bet':ms<DONE?'run':'done';
   if(id!==onTrack){settle();buildTrack(id);lastOrd='';mode=''}
-  if(next!==board){if(board)flip=performance.now();buildBoard(next);paint()}
+  if(id!==board||open!==wasOpen){if(id!==board)buildBoard(id);if(wasOpen&&!open)S.note='';wasOpen=open;document.body.classList.toggle('picking',open);paint()}
   if(m!==mode){const was=mode;mode=m;settle();paint();winners();if(m==='run'&&was)tune([392,523,659,784,659,784],.12)}
-  const left=(m==='bet'?OFF:CYCLE+OFF)-ms;
+  const left=(open?LOCK:CYCLE)-ms,ut=open?'Picks lock in':'Next pick in';if($('until').textContent!==ut)$('until').textContent=ut;
   const ck='0:'+String(Math.ceil(left/1000)).padStart(2,'0');if($('clock').textContent!==ck)$('clock').textContent=ck;
-  $('bar').firstChild.style.transform=`scaleX(${left/CYCLE})`;
+  $('bar').firstChild.style.transform=`scaleX(${left/(open?LOCK:CYCLE-LOCK)})`;
   const t=(ms-OFF)/1000,L=W*10,hh=H*.205,x0=Math.max(40,W*.07);
   const ps=c.field.map((_,i)=>pos(c,i,t)),ord=ps.map((_,i)=>i).sort((a,b)=>t<c.fin[a]||t<c.fin[b]?ps[b]-ps[a]||a-b:c.fin[a]-c.fin[b]);
   const front=ps[ord[0]],mid=ps.reduce((a,b)=>a+b)/N;
@@ -385,7 +406,7 @@ function tick(){
     els[i].style.transform=`translate(${nose-w}px,${H*.34+(i+1)*H*.11-hh-3}px)`});
   $('gate').style.transform=`translateX(${x0+hh*1.3+4-cam}px)`;$('finish').style.transform=`translateX(${x0+hh*1.3+L-cam}px)`;}
   if(t>0)c.atk.forEach(a=>{if(was<a.t+1&&t>=a.t+1&&t<a.t+1.3)tune([150,95,60],.07)});if(t>0)c.boost.forEach(b=>{if(was<b.t&&t>=b.t&&t<b.t+.3)tune([330,440,587,784],.06)});if(t>0)c.mom.forEach(b=>{if(was<b.t&&t>=b.t&&t<b.t+.3)tune([494,370,494,622],.08)});if(t>0)c.haz.forEach(b=>{if(was<b.t&&t>=b.t&&t<b.t+.3)tune([220,208,196,185,175],.12)});was=t;
-  let s;if(m==='bet')s=`Welcome to ${TRACKS[c.track].n}! ${RACERS[c.field[c.wt.indexOf(Math.max(...c.wt))]].n} is the favourite today.`;
+  let s;if(m==='bet')s=`${RACERS[c.field[c.wt.indexOf(Math.max(...c.wt))]].n} is the favourite today.`;
   else s=c.ev.filter(e=>e[0]<=t).pop()[1];
   if(s!==lastSay)$('say').textContent=lastSay=s;
   if(m!=='bet'&&t>.4){const o=ord.join();if(o!==lastOrd){lastOrd=o;$('order').innerHTML=ord.map(num).join('')}}
@@ -398,7 +419,7 @@ function start(d){
   if(!load()&&good(d&&d.S))S={...S,...d.S};
   try{view=window.Derby3D&&Derby3D($('stage'),{silk:SILK})}catch(e){console.error(e)}
   if(view){shots=view.shots;$('stage').classList.add('three')}
-  $('nick').value=S.nick;save();loop();
+  S.note='';$('nick').value=S.nick;save();loop();
   setInterval(()=>{if(document.hidden)settle()},1000);
 }
 addEventListener('storage',e=>{if(e.key===KEY&&load()){if(document.activeElement!==$('nick'))$('nick').value=S.nick;paint()}});
