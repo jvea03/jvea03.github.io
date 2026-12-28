@@ -45,3 +45,7 @@ Its source is the `ember-camp` folder of the private `browser-games` repository.
 ## Update Wacky Derby
 
 Its source is the separate `wacky-derby` project. Copy its committed files over `wacky-derby/`, then hide the "In the stands" section (`<section hidden>`): live players only show up in the Claude version. Its save key `wacky-derby-1` is what `games.js` reads.
+
+## Update Fern Fixes It From Afar
+
+The whole game is one file, `fern-fixes-it/index.html`. `games.js` reads `lv` (the `stars` and the found acorns, `ac`, for `park`, `harbour` and `farm`) in its save key `fern-afar-1`.

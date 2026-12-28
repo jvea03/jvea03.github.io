@@ -20,6 +20,11 @@ const godotSave = path => new Promise(done => {
   } catch { done(''); }
 });
 const GAMES = [
+  { id: 'fern', name: 'Fern Fixes It From Afar', url: '/fern-fixes-it/', art: 'fern', unranked: true,
+    added: '2026-12-27', find: 'sniper hidden object puzzle seek search shooting scope aim funny cozy town farm harbour acorns 3d',
+    how: 'Phone, tablet, or keyboard and mouse',
+    earn: '2 arcade stars for every star you win in each of the 3 places, and 4 more for finding all five golden acorns in a place.',
+    stars() { const lv = json('fern-afar-1').lv || {}; return ['park', 'harbour', 'farm'].reduce((n, k) => { const p = lv[k] || {}; return n + Math.min(3, +p.stars || 0) * 2 + (Array.isArray(p.ac) && p.ac.length >= 5 ? 4 : 0); }, 0); } },
   { id: 'ember', name: 'Ember Camp', url: '/ember-camp/', art: 'ember', unranked: true,
     added: '2026-12-27', find: 'survival forest night camp campfire fire monster spooky craft crafting chop trees explore rescue 3d',
     how: 'Keyboard and mouse, phone or tablet',
