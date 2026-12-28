@@ -3,6 +3,10 @@
 A 3D demolition derby with vehicles built from junk. Plain HTML, CSS and JavaScript with Three.js:
 no build step and no server code.
 
+**In the game:** six ways to play (Demolition Derby, Boss Fight with a choice of four bosses, Junkyard Cup,
+Scrap Rush, King of the Heap, Test Drive), four arenas, seven vehicles, eleven drivers (ten with perks), seven front
+weapons, six rear weapons, and nine specials, four of them won from bosses.
+
 ## Play it on this computer
 Double-click `index.html`, or for the closest match to the real site run `node tools/serve.js` and
 open http://localhost:8801/. You need an internet connection, because Three.js loads from a CDN.
@@ -32,42 +36,46 @@ sounds and music are original and made in code.
 | | Keyboard | Touch | Controller |
 |---|---|---|---|
 | Drive | WASD / arrows | left joystick | left stick, triggers |
-| Handbrake | Space | BRAKE | B |
-| Front weapon | E | FIRE | X / RB |
-| Rear weapon | Q | REAR | Y |
-| Special | Shift | SPECIAL | A / LB |
+| Handbrake | Space | round pedal button | B |
+| Front weapon | E | red button | X / RB |
+| Rear weapon | Q | purple button | Y |
+| Special | Shift | blue button | A / LB |
+
+The attack buttons can also be clicked with the mouse.
 
 R unstick, C camera, Esc or P pause, F fullscreen. In the garage, drag to spin and scroll to zoom.
 
 ## Saves
-- `scrapyard-showdown-save`: scrap, parts, three builds, settings, totals.
+- `scrapyard-showdown-save`: scrap, parts, three builds, settings, totals, records, the cup in progress.
 - `lga-scrapyard-showdown`: arcade stars, `{ g: { goalId: 1 } }`, ten goals worth 3 each.
 
 ## Where to change things
 | To change | File |
 |---|---|
 | Part stats, prices, rarity; add a part | `js/data/parts.js`, and its model in `js/models.js` |
-| Rivals, difficulty, arena layout, modes | `js/data/world.js` |
+| Rivals, difficulty, arena layout and colours, modes, cup events | `js/data/world.js` |
 | Driving feel | `drive()` and `vertical()` in `js/sim.js` |
 | Ramming damage | `collide()` in `js/sim.js` |
-| Weapons and specials | `useWeapon()` and `useAbility()` in `js/sim.js` |
+| Weapons and specials | `js/arsenal.js`; the first ones are in `useWeapon()` and `useAbility()` in `js/sim.js` |
+| Scrap Rush, King of the Heap, belts, boost pads, stampers | `js/modes.js` |
 | Rival behaviour | `js/ai.js` |
 | Boss attacks, warnings, weak spot | `js/boss.js` |
 | Achievements, scrap payouts | `js/progress.js` |
 | Arena scenery | `js/arena.js` |
 | Camera, HUD, effects on events | `js/match.js` |
+| Garage and button pictures (drawn from the real models) | `js/icons.js` |
+| Menus, boss picker, results | `js/ui.js` |
 
 `js/sim.js` has no graphics in it, so whole matches run in Node: `node tools/simtest.js` checks
-driving, collisions, flips, 24 full derbies and the shop.
+driving, collisions, flips, full derbies, every boss, weapon, mode and arena, the cup and the shop.
 
-## Adding the rest of the plan
-- **Chassis** (bathtub, garbage truck, sports car, bulldozer): an entry in `parts.js` and a
-  function in `CHASSIS` in `models.js`.
-- **Arenas**: an entry in `SS.ARENAS`. Collisions, ramps and rivals use the layout at once;
-  `arena.js` needs the new scenery. Whole-arena ice would be a grip multiplier in `drive()`.
-- **Modes** (Scrap Rush, King of the Junkyard): an entry in `SS.MODES` with an `over(sim)` rule,
-  scoring in `sim.step`, and a card in `play` in `ui.js`. Payouts are in `progress.finish()`.
-- **Bosses** (The Compactor, Drill Sergeant, The Junk King): Big Betty in `js/boss.js` is the pattern to
-  copy. A boss is an entry in `SS.BOSSES`, a hidden chassis in `parts.js` and a model in `models.js`.
-  `thinkBoss()` only knows Betty so far, so a second boss needs it split per boss.
-- **Championship**: a list of matches played in order from `main.js`.
+## Adding more
+- **Vehicle or driver:** an entry in `parts.js`, plus a function in `CHASSIS` or an entry in `FACES` in `models.js`.
+  Its garage picture is made for you.
+- **Weapon or special:** an entry in `parts.js`, its behaviour in `FIRE` or `ABILITY` in `arsenal.js`, a model in
+  `models.js`, a sound in `audio.js`, and when rivals should use it in `ai.js`.
+- **Arena:** an entry in `SS.ARENAS` in `world.js`; new kinds of scenery go in `arena.js`.
+- **Mode:** an entry in `SS.MODES`, its rule in `modes.js` and a card in `MODE_CARDS` in `ui.js`.
+- **Boss:** an entry in `SS.BOSSES` in `boss.js`, a hidden chassis and a prize in `parts.js`, and a model. It then
+  appears in the boss picker.
+- **Cup:** `SS.CUP` in `world.js` lists the events and the points.
