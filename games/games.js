@@ -4,6 +4,11 @@ const MAX = 30;
 const read = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const json = k => { try { return JSON.parse(read(k)) || {}; } catch { return {}; } };
 const GAMES = [
+  { id: 'windup', name: 'Windup Showdown', url: '/windup-showdown/', art: 'windup', unranked: true,
+    added: '2026-12-27', find: 'shooter blaster arena duel fps first person 3d toys robots battle 1v1 cork',
+    how: 'Keyboard and mouse, phone or tablet',
+    earn: 'Win a match in each of the 3 arenas: 2 stars on Easy, 3 on Normal and 5 on Hard, once each.',
+    stars() { const w = json('windup-showdown-1').w || {}; let n = 0; for (const a of [0, 1, 2]) [2, 3, 5].forEach((v, l) => { if (w[a + '-' + l]) n += v; }); return n; } },
   { id: 'boot', name: 'Boot Brawl', url: '/boot-brawl/', art: 'boot', featured: true,
     added: '2026-12-23', find: 'soccer football sports ball 3d robots cartoon kick goal',
     how: 'Phone, tablet, keyboard and mouse, or controller',

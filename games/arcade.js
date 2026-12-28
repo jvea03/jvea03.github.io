@@ -13,6 +13,9 @@
   const nameOf = p => `${FIRST[p.a] || 'Mystery'} ${LAST[p.b] || 'Player'} ${Number(p.n) || 0}`;
 
   // ---------- stars ----------
+  // Games marked `unranked` are not in the published database rules yet: their stars stay in this browser.
+  const RANKED = GAMES.filter(g => !g.unranked);
+  const ranked = () => RANKED.reduce((n, g) => n + (best[g.id] || 0), 0);
   let best = {}, total = 0;
   function count() {
     const saved = json('lga-best'), seen = read('lga-best') !== null, won = [];
@@ -52,9 +55,9 @@
     if (!online || !player) return;
     await auth();
     const g = {};
-    for (const x of GAMES) if (best[x.id]) g[x.id] = int(best[x.id]);
-    await call(`${docs}/players/${player.uid}`, { fields: { a: int(player.a), b: int(player.b), n: int(player.n), stars: int(total), g: { mapValue: { fields: g } } } }, { Authorization: 'Bearer ' + token }, 'PATCH');
-    put('lga-sent', total);
+    for (const x of RANKED) if (best[x.id]) g[x.id] = int(best[x.id]);
+    await call(`${docs}/players/${player.uid}`, { fields: { a: int(player.a), b: int(player.b), n: int(player.n), stars: int(ranked()), g: { mapValue: { fields: g } } } }, { Authorization: 'Bearer ' + token }, 'PATCH');
+    put('lga-sent', ranked());
     forget();
   }
   async function join(name) {
@@ -91,7 +94,7 @@
   }
   let boardId = 'all';
   async function board() {
-    const id = boardId, list = $('rows'), note = $('note'), mine = id === 'all' ? total : best[id];
+    const id = boardId, list = $('rows'), note = $('note'), mine = id === 'all' ? ranked() : best[id];
     if (!online) { list.replaceChildren(); note.textContent = 'The global leaderboard opens soon. Stars you earn now are saved in this browser and will count.'; return; }
     note.textContent = list.children.length ? '' : 'Loading';
     try {
@@ -125,7 +128,7 @@
   }
   function played(g) {
     const today = new Date().toDateString(), days = json('lga-played');
-    if (!online || days[g.id] === today) return;
+    if (!online || g.unranked || days[g.id] === today) return;
     days[g.id] = today; put('lga-played', days);
     const name = `projects/${cfg.projectId}/databases/(default)/documents/plays/${g.id}`;
     fetch(`${docs}:commit?key=${cfg.apiKey}`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
@@ -199,7 +202,7 @@
       return li;
     }));
   }
-  $('which').append(new Option('All games', 'all'), ...GAMES.map(g => new Option(g.name, g.id)));
+  $('which').append(new Option('All games', 'all'), ...RANKED.map(g => new Option(g.name, g.id)));
   $('which').onchange = e => { boardId = e.target.value; $('rows').replaceChildren(); board(); };
 
   let draft;
@@ -221,7 +224,7 @@
   async function refresh() {
     count(); draw();
     loadPlays().then(popular);
-    if (online && player && Number(read('lga-sent')) !== total) { try { await send(); } catch {} }
+    if (online && player && Number(read('lga-sent')) !== ranked()) { try { await send(); } catch {} }
     board();
   }
   refresh();
