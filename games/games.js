@@ -63,3 +63,14 @@ const GAMES = [
       return n;
     } },
 ];
+  { id: 'legends', name: 'Little Legends', url: '/little-legends/', art: 'legends', unranked: true,
+    added: '2026-12-27', find: 'survivors survival roguelite pixel action hero knight dragon robot mushroom boss fight',
+    how: 'Phone, tablet, keyboard or controller',
+    earn: '3 stars for each of the 10 legend goals: survive, level up, fuse, evolve and beat the Baron.',
+    stars() { return Object.keys(json('lga-little-legends').g || {}).length * 3; } },
+  { id: 'parade', name: 'Pop Parade', url: '/pop-parade/', art: 'parade', unranked: true,
+    added: '2026-12-27', find: 'balloons balloon pop shapes tap reflex parade goose comic boss',
+    how: 'Phone, tablet or computer',
+    earn: '1 star for each of the 30 levels you pass.',
+    stars() { return Object.keys(json('lga-pop-parade').g || {}).filter(k => /^L\d+$/.test(k)).length; } },
+
