@@ -150,4 +150,9 @@ const GAMES = [
     how: 'Phone, tablet, keyboard or controller',
     earn: '3 stars for each of the 10 achievements: wreck rivals, fly, win derbies and collect parts.',
     stars() { return Object.keys(json('lga-scrapyard-showdown').g || {}).length * 3; } },
+  { id: 'museum', name: 'Midnight Museum', url: '/midnight-museum/', art: 'museum', unranked: true,
+    added: '2026-12-28', find: 'pixel arcade night guard flashlight ghost mummy dinosaur skeleton treasure maze spooky sneak collect',
+    how: 'Phone, tablet or keyboard',
+    earn: '1 star for each of the 30 levels you finish.',
+    stars() { return Object.keys(json('lga-midnight-museum').g || {}).filter(k => /^L\d+$/.test(k)).length; } },
 ];
