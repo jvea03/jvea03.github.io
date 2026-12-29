@@ -77,7 +77,7 @@ const ROOMS = [
 { n: 'Hot press', h: 'The third press only pretends to be finished. Wait for its second drop.',
   e: [fl(0, 960), S(230, -270, 90, 380, { sk: 'press', n: 'a' }), S(430, -270, 90, 380, { sk: 'press', n: 'b' }), S(660, -270, 90, 380, { sk: 'press', n: 'c' }), D(880), sign(140, 330, 'Crisp guests, crisp sheets')],
   r: [[past(560), go('c', null, 60, 14)], [past(560), go('c', null, -170, 6), 40], [past(560), go('c', null, 60, 14), 72], [past(560), go('c', null, -270, 5), 112]],
-  tick(s) { [['a', 0], ['b', 55]].forEach(([n, ph]) => { const t = (s.t + ph) % 120, e = o(s, n); if (t === 50) go(n, null, 60, 14)(s); if (t === 85) { e.ty = -270; e.v = 5; } }); } },
+  tick(s) { [['a', 0], ['b', 55]].forEach(([n, ph]) => { const t = (s.t + ph) % 120, e = o(s, n); if (t === 50) go(n, null, 60, 14)(s); if (t === 85) { e.tx = e.x; e.ty = -270; e.v = 5; } }); } },
 { n: 'Lost key', h: 'The way back is not the way there. Small jump over the pit, then hop the spikes.',
   e: [hid(186, 44, 'a'), fl(0, 300), fl(380, 560), fl(560, 660, { n: 'b' }), fl(660, 960), D(30, { lock: 1 }), { k: 'key', n: 'key', x: 890, y: 400, w: 26, h: 26 }, X(1000, 300, 60, 140, { sk: 'pile', n: 'c' }), sign(300, 330, 'Keys are at the far end')],
   s: 120, r: [[s => s.p.key, all(push('c', -3.7), drop('b'))], [s => s.p.key && cx(s) < 390, pop('a')]] },
@@ -133,7 +133,7 @@ const ROOMS = [
   e: [hid(560, 40, 'q'), fl(0, 400), fl(400, 500, { n: 'a' }), fl(500, 960), led(0, 350, 130), lamp(770, 'c'), X(990, F - 38, 56, 38, { sk: 'cart', n: 't' }), D(880), sign(480, 230, 'Do not disturb')],
   r: [[past(690), drop('c')], [past(800), all(go('door', 30, 350 - 62, 15), drop('a'))], [s => s.f[1] === -1 && cx(s) < 250, all(go('door', 640, F - 62, 15), pop('q'))], [s => s.f[2] === -1 && cx(s) > 510, all(go('door', 880, null, 12), push('t', -7))],
     [s => s.f[3] === -1 && cx(s) > 680, set(s => { s.fine = 1; o(s, 'door').tx = null; })]],
-  tick(s) { if (s.fine) { const d = o(s, 'door'); d.x -= 1.6; } } },
+  tick(s) { if (s.fine) { const d = o(s, 'door'); d.x = Math.max(640, d.x - 1.6); } } },
 ];
 
 // ---------- the rules of moving ----------
