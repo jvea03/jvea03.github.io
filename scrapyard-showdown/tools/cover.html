@@ -83,7 +83,7 @@ g.fillStyle = 'rgba(60,30,20,.35)'; g.beginPath(); g.ellipse(cx, 760, 380, 40, 0
 /* 4. Betty, coming down nose first */
 {
   const s = newScene();
-  s.add(car({ chassis: 'betty', engine: 'bigblock', paint: 'pink' }, 0.2, 0.2, -3, 0.1, -0.3, -0.08, 0.25).root);
+  s.add(car({ chassis: 'betty', front: 'none', engine: 'bigblock', paint: 'pink' }, 0.2, 0.2, -3, 0.1, -0.3, -0.08, 0.25).root);
   sticker(shot(s), 8);
 }
 

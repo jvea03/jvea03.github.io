@@ -73,6 +73,9 @@
         this.chunks.add({ x, y: y + 0.5, z, vx: vx * (0.3 + Math.random() * 0.7) + (Math.random() - 0.5) * 9, vz: vz * (0.3 + Math.random() * 0.7) + (Math.random() - 0.5) * 9, vy: 4 + Math.random() * 9, g: 26, life: 2 + Math.random(), size: size * (0.5 + Math.random()), color, spin: (Math.random() - 0.5) * 14, floor });
       }
     }
+    snow(x, y, z) {
+      this.sparks.add({ x: x + (Math.random() - 0.5) * 70, y: y + 14 + Math.random() * 8, z: z + (Math.random() - 0.5) * 70, vx: 2, vz: 1, vy: -7, life: 2.4, size: 0.16, color: 0xffffff, spin: 3 });
+    }
     confetti(x, y, z, count = 60) {
       for (let i = this.n(count); i > 0; i--) {
         this.chunks.add({ x, y: y + 2, z, vx: (Math.random() - 0.5) * 14, vz: (Math.random() - 0.5) * 14, vy: 7 + Math.random() * 9, g: 12, drag: 0.8, life: 2.5, size: 0.22, color: [0xff5d5d, 0xffd23e, 0x4fd16a, 0x4da6ff, 0xc56bff][i % 5], spin: 10, floor: 0.05 });

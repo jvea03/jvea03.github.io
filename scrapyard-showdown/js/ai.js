@@ -17,7 +17,7 @@
 
   SS.blocked = blocked;
 
-  const alive = (sim, v) => sim.vehicles.filter(o => o !== v && o.alive);
+  const alive = (sim, v) => sim.vehicles.filter(o => o !== v && o.alive && !o.buried && !(v.team && v.team === o.team));
   const nearest = (v, list, weigh) => {
     let best = null, score = Infinity;
     for (const o of list) {
@@ -66,6 +66,13 @@
       }
       default: ai.foe = nearest(v, foes, fair);
     }
+    // Timed modes: go for the prize, unless this one mostly enjoys hitting people.
+    if (sim.rules && sim.rand() < (ai.style === 'rammer' || ai.style === 'revenge' ? 0.55 : 0.85)) {
+      const g = sim.rules.goal(sim, v);
+      if (g && !ai.goal) { ai.goal = g; ai.flee = false; }
+      // Already on the heap? Fight for it.
+      if (g && g.goal && dist(v.x, v.z, g.x, g.z) < g.r * 0.6) ai.goal = null;
+    }
     // When only a couple are left, or the rust storm is on, stop running and fight.
     if (foes.length <= 2 && ai.style === 'coward' && hurt > 0.3) ai.flee = false;
   }
@@ -84,7 +91,7 @@
       const lead = ai.stunt.stage ? r.len : -r.len * 1.3;
       tx = r.x + sx * lead; tz = r.z + cz * lead;
       if (dist(v.x, v.z, tx, tz) < 5) { if (ai.stunt.stage) ai.stunt = null; else ai.stunt.stage = 1; }
-    } else if (ai.goal && sim.pickups.includes(ai.goal)) {
+    } else if (ai.goal && (ai.goal === sim.zone || sim.pickups.includes(ai.goal))) {
       ai.stunt = null; tx = ai.goal.x; tz = ai.goal.z;
     } else if (foe && ai.flee) {
       const away = Math.atan2(v.x - foe.x, v.z - foe.z);
@@ -103,6 +110,7 @@
     const look = 4 + v.speed * 0.45;
     const clear = a => !blocked(sim, v, v.x + Math.sin(a) * look, v.z + Math.cos(a) * look) &&
       !blocked(sim, v, v.x + Math.sin(a) * look * 0.5, v.z + Math.cos(a) * look * 0.5) &&
+      !sim.marks.some(m => dist(v.x + Math.sin(a) * look * 0.7, v.z + Math.cos(a) * look * 0.7, m.x, m.z) < m.r + 1 && dist(v.x, v.z, m.x, m.z) > m.r) &&
       !sim.sweepers.some(s => dist(v.x + Math.sin(a) * look * 0.7, v.z + Math.cos(a) * look * 0.7, s.px, s.pz) < s.r + 2);
     if (!ai.stunt && !clear(want)) {
       for (let k = 1; k <= 6; k++) {
@@ -133,13 +141,17 @@
     for (const [slot, facing] of [['front', ahead], ['rear', behind]]) {
       const w = weapon(slot);
       if ((w === 'cannon' && facing && d < 28) || (w === 'glove' && facing && d < 9) ||
-          (w === 'spinner' && d < 9) || (w === 'magnet' && slot === 'front' && ahead && d < 15 && d > 5)) inp[slot === 'front' ? 'fire' : 'fireRear'] = true;
+          (w === 'spinner' && d < 9) || (w === 'saw' && facing && d < 26) || (w === 'rocket' && facing && d < 34 && d > 7) || (w === 'flame' && facing && d < 13) || (w === 'bees' && d < 20) || (w === 'mine' && behind && d < 14) || (w === 'magnet' && slot === 'front' && ahead && d < 15 && d > 5)) inp[slot === 'front' ? 'fire' : 'fireRear'] = true;
       if (w === 'oil' && behind && d < 16) inp.fireRear = true;
     }
     const ab = v.loadout.ability;
     if (ab === 'turbo') inp.ability = (ahead && d > 8 && d < 24 && !ai.flee) || (ai.flee && d < 10);
     else if (ab === 'hop') inp.ability = d < 8 && v.speed > 8 && sim.rand() < 0.08;
     else if (ab === 'horn') inp.ability = d < 8;
+    else if (ab === 'zap') inp.ability = d < 12;
+    else if (ab === 'vac') inp.ability = d < 10;
+    else if (ab === 'dig') inp.ability = d < 9;
+    else if (ab === 'decree') inp.ability = d < 30;
     else if (ab === 'shield') inp.ability = d < 9 && v.hp < v.maxHp * 0.7;
   };
 })(typeof window !== 'undefined' ? window : globalThis);

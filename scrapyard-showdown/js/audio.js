@@ -49,6 +49,24 @@
     grind: v => { hiss(0.12, 3800, 0.18 * v, 'bandpass'); tone(700, 0.08, 'sawtooth', 0.05 * v, -300); },
     magnet: v => { tone(180, 0.7, 'sine', 0.2 * v, 500); tone(184, 0.7, 'square', 0.04 * v, 500); },
     oil: v => { tone(240, 0.12, 'sine', 0.25 * v, -150); tone(170, 0.16, 'sine', 0.25 * v, -100, sfx, ctx.currentTime + 0.1); },
+    saw: v => { tone(900, 0.35, 'sawtooth', 0.09 * v, 700); hiss(0.25, 4200, 0.14 * v, 'bandpass'); },
+    ping: v => { tone(1500 + Math.random() * 500, 0.1, 'triangle', 0.12 * v, -300); },
+    rocket: v => { hiss(0.7, 700, 0.3 * v, 'bandpass', 2600); tone(500, 0.6, 'sine', 0.12 * v, 1100); },
+    boom: v => { hiss(0.55, 1300, 0.6 * v, 'lowpass', -1100); tone(95, 0.5, 'sine', 0.6 * v, -60); },
+    flame: v => { hiss(1.3, 900, 0.3 * v, 'bandpass', 500); },
+    mine: v => { tone(300, 0.14, 'square', 0.08 * v, -120); },
+    raspberry: v => { for (let i = 0; i < 7; i++) tone(115 - i * 6, 0.07, 'sawtooth', 0.28 * v, -20, sfx, ctx.currentTime + i * 0.055); },
+    bees: v => { for (let i = 0; i < 6; i++) tone(210 + (i % 2) * 34, 0.18, 'sawtooth', 0.07 * v, 20, sfx, ctx.currentTime + i * 0.13); },
+    zap: v => { for (let i = 0; i < 5; i++) { tone(1800 - i * 220, 0.07, 'square', 0.1 * v, -900, sfx, ctx.currentTime + i * 0.05); } hiss(0.3, 5000, 0.25 * v, 'highpass'); },
+    vac: v => { hiss(1.1, 400, 0.4 * v, 'bandpass', 2400); tone(120, 1.1, 'sawtooth', 0.09 * v, 260); },
+    dig: v => { hiss(0.8, 350, 0.45 * v); tone(80, 0.8, 'sawtooth', 0.16 * v, 60); },
+    decree: v => { [392, 523, 659, 784].forEach((f, i) => tone(f, i === 3 ? 0.4 : 0.12, 'sawtooth', 0.1 * v, 0, sfx, ctx.currentTime + i * 0.11)); },
+    whistle: v => { tone(1500, 0.7, 'sine', 0.1 * v, -1100); },
+    boing: v => { tone(190, 0.3, 'triangle', 0.35 * v, 700); tone(380, 0.18, 'square', 0.06 * v, 500); },
+    pad: v => { tone(420, 0.25, 'square', 0.08 * v, 900); hiss(0.3, 900, 0.14 * v, 'bandpass', 2000); },
+    chomp: v => { hiss(0.2, 900, 0.5 * v); tone(70, 0.3, 'square', 0.3 * v, -30); },
+    burp: v => { tone(120, 0.55, 'sawtooth', 0.3 * v, -50); tone(90, 0.5, 'square', 0.12 * v, -30); },
+    crown: () => { [784, 988, 1175].forEach((f, i) => tone(f, 0.16, 'triangle', 0.14, 0, sfx, ctx.currentTime + i * 0.08)); },
     turbo: v => { hiss(0.9, 500, 0.3 * v, 'bandpass', 2600); },
     quake: v => { tone(140, 0.45, 'triangle', 0.35 * v, 500); },
     rev: v => { for (let i = 0; i < 3; i++) tone(60, 0.3, 'sawtooth', 0.24 * v, 130, sfx, ctx.currentTime + i * 0.3); },
@@ -76,18 +94,21 @@
   /* A bouncy 8-bar junkyard groove, scheduled a little ahead of time. */
   const BASS = [45, 0, 45, 52, 0, 45, 48, 50, 45, 0, 45, 52, 0, 55, 52, 48, 41, 0, 41, 48, 0, 41, 45, 48, 43, 0, 43, 50, 0, 43, 47, 50];
   const LEAD = [69, 0, 0, 72, 0, 76, 0, 0, 74, 0, 72, 0, 69, 0, 0, 0, 65, 0, 0, 69, 0, 72, 0, 0, 71, 0, 67, 0, 62, 0, 0, 0];
+  /* Same band, different mood: semitones up, seconds per step, lead sound. */
+  const MOODS = { rusty: [0, 0.155, 'square'], frost: [5, 0.16, 'triangle'], neon: [3, 0.14, 'square'], works: [-3, 0.15, 'sawtooth'], boss: [-5, 0.125, 'sawtooth'] };
+  let mood = MOODS.rusty;
   const hz = n => 440 * Math.pow(2, (n - 69) / 12);
   function schedule() {
     if (!ctx || !wantMusic || ctx.state !== 'running') return;
     if (nextAt < ctx.currentTime) nextAt = ctx.currentTime + 0.05;
     while (nextAt < ctx.currentTime + 0.3) {
       const i = step % 32;
-      if (BASS[i]) tone(hz(BASS[i] - 12), 0.19, 'triangle', 0.55, 0, music, nextAt);
-      if (LEAD[i] && step % 64 >= 32) tone(hz(LEAD[i]), 0.22, 'square', 0.12, 0, music, nextAt);
+      if (BASS[i]) tone(hz(BASS[i] - 12 + mood[0]), 0.19, 'triangle', 0.55, 0, music, nextAt);
+      if (LEAD[i] && step % 64 >= 32) tone(hz(LEAD[i] + mood[0]), 0.22, mood[2], mood[2] === 'triangle' ? 0.26 : 0.12, 0, music, nextAt);
       if (i % 4 === 0) tone(120, 0.12, 'sine', 0.7, -70, music, nextAt);
       if (i % 8 === 4) hiss(0.1, 1800, 0.25, 'highpass', 0, music, nextAt);
       if (i % 2) hiss(0.03, 7000, 0.1, 'highpass', 0, music, nextAt);
-      step++; nextAt += 0.155;
+      step++; nextAt += mood[1];
     }
   }
 
@@ -95,7 +116,7 @@
     unlock() { if (ready() && !musicTimer) musicTimer = setInterval(schedule, 80); },
     apply,
     play(name, v = 1) { if (ctx && ctx.state === 'running' && v > 0.03) SOUNDS[name](SS.clamp(v, 0, 1)); },
-    music(on) { wantMusic = on; },
+    music(on, theme) { wantMusic = on; mood = MOODS[theme] || MOODS.rusty; },
     suspend(on) { if (ctx) { if (on) ctx.suspend(); else ctx.resume(); } },
     /* The player's engine drone: pitch follows speed. Pass null to stop it. */
     engine(speedRatio, throttle) {

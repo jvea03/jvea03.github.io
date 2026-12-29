@@ -3,6 +3,9 @@
 A top-down pixel-art survival roguelite. Plain HTML, CSS and JavaScript: no build step, no
 downloads, no server code.
 
+Ten legends (three open, seven rescued from cages), five worlds with their own enemies, hazard
+and two bosses, nine pick-up abilities that evolve, and Legend Fusion.
+
 ## Play it on this computer
 Double-click `index.html`. (Saves made this way stay with that file, not with the website.)
 
@@ -32,11 +35,11 @@ Everything else (unlocks, settings, high scores) is saved in `little-legends-sav
 ## Where to change things
 | To add or change        | File |
 |-------------------------|------|
-| A legend                | `js/data/characters.js`, a sprite in `js/sprites.js`, a weapon in `js/weapons.js` |
+| A legend                | `js/data/characters.js`, a sprite in `js/data/art.js`, a weapon in `js/weapons.js` |
 | An enemy                | `js/data/enemies.js` and a sprite; new behaviour goes in `think()` in `js/game.js` |
 | An upgrade or evolution | `js/data/upgrades.js` (new abilities also in `js/weapons.js`) |
-| Waves, events, a world  | `js/data/worlds.js` (only Mushroom Meadows is playable so far) |
+| Waves, events, a world  | `js/data/worlds.js`  |
 | A boss                  | `js/boss.js` |
 | Difficulty              | `spawn()` in `js/game.js` (enemy growth) and the wave table |
 
-A second world also needs a world picker on the character screen; `main.js` starts `meadows`.
+A new world added to `js/data/worlds.js` shows up on the character screen by itself.

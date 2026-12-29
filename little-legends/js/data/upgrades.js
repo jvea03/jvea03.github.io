@@ -15,7 +15,13 @@ LL.UPGRADES = [
   { id: 'skyzap', name: 'Sky Zap', max: 5, color: '#cfd8ff', text: 'Lightning strikes random enemies', ability: true },
   { id: 'trail', name: 'Hot Feet', max: 5, color: '#ff6a2a', text: 'Leave a trail of flames', ability: true },
   { id: 'nova', name: 'Frost Ring', max: 5, color: '#bdeaff', text: 'A chilly ring pulses out and freezes', ability: true },
+  { id: 'disc', name: 'Flying Saucers', icon: 'disc', max: 5, color: '#ff8aa0', text: 'Dinner plates ricochet around you', ability: true },
+  { id: 'hive', name: 'Pocket Hive', icon: 'hive', max: 5, color: '#ffcf2e', text: 'Friendly bees chase enemies down', ability: true },
+  { id: 'meteor', name: 'Snack Meteors', icon: 'meteor', max: 5, color: '#ff9a2a', text: 'Meteors crash onto enemies', ability: true },
+  { id: 'beam', name: 'Rainbow Ray', icon: 'beam', max: 5, color: '#c99bff', text: 'A beam sweeps out in a new direction', ability: true },
 ];
+/* most different abilities one run can carry, so a build stays focused */
+LL.ABILITY_SLOTS = 5;
 
 /* A maxed ability plus its partner upgrade unlocks a legendary card. */
 LL.EVOLUTIONS = [
@@ -23,5 +29,9 @@ LL.EVOLUTIONS = [
   { id: 'stormcrown', base: 'skyzap', need: 'might', level: 4, name: 'Storm Crown', text: 'Twice the strikes, each one explodes.' },
   { id: 'comet', base: 'trail', need: 'boots', level: 4, name: 'Comet Sneakers', text: 'A wide blazing road that melts crowds.' },
   { id: 'winter', base: 'nova', need: 'armor', level: 4, name: 'Winter Fortress', text: 'Vast freezing rings, twice as often.' },
+  { id: 'dinner', base: 'disc', need: 'area', level: 4, name: 'Dinner Service', text: 'A whole cupboard of giant plates.' },
+  { id: 'royal', base: 'hive', need: 'crit', level: 4, name: 'Royal Swarm', text: 'A cloud of stronger bees that sting twice.' },
+  { id: 'doomsnack', base: 'meteor', need: 'extra', level: 4, name: 'Meteor Buffet', text: 'Bigger meteors that leave fires.' },
+  { id: 'prism', base: 'beam', need: 'regen', level: 4, name: 'Prism Burst', text: 'Six rays at once.' },
 ];
 LL.WEAPON_MAX = 5;
