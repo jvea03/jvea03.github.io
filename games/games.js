@@ -155,4 +155,18 @@ const GAMES = [
     how: 'Phone, tablet or keyboard',
     earn: '1 star for each of the 30 levels you finish.',
     stars() { return Object.keys(json('lga-midnight-museum').g || {}).filter(k => /^L\d+$/.test(k)).length; } },
+  { id: 'after', name: 'After Hours', url: '/after-hours/', art: 'after-hours', unranked: true,
+    added: '2026-12-29', find: 'rpg role playing story mystery spooky night radio signal town quests battle pixel adventure demo',
+    how: 'Phone, tablet, keyboard or controller',
+    earn: '1 star for each of the 14 story steps, and 4 for each of the 4 side quests you finish.',
+    saves: [],
+    async load() { this.saves = await Promise.all(['auto', '1', '2', '3'].map(k => godotSave(`After Hours/save_${k}.json`))); },
+    stars() {
+      return Math.max(0, ...this.saves.map(t => {
+        try {
+          const q = JSON.parse(t).quests || {}, m = q.midnight || {};
+          return (m.done ? 14 : Math.min(14, m.stage | 0)) + 4 * ['dog', 'gnomes', 'jax_line', 'cold_call'].filter(k => q[k] && q[k].done).length;
+        } catch { return 0; }
+      }));
+    } },
 ];

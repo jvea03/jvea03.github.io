@@ -46,6 +46,10 @@ Made by SQuintero760. Its source is the `SQuintero760-LegendsoftheFallenKingdom-
 
 Made by SQuintero760 with Godot (pull request 22). The browser version's source is the `launch-legends` folder of the private `browser-games` repository. Run `web/build.sh` there and replace `launch-legends/` with what it puts in `builds/web/`. The engine is stored compressed as `index.wasm.gz.bin` and the page unpacks it. `games.js` counts the medals in its save file, `Launch Legends/save.json`, in the browser's database.
 
+## Update After Hours
+
+Made by SQuintero760 with Godot (pull request 31). `after-hours/` holds the built game, not the source. `games.js` reads the quests (`midnight` is the story) from its four save files, `After Hours/save_auto.json` and `save_1.json` to `save_3.json`, in the browser's database, and uses the best one.
+
 ## Update Hotel Nope
 
 Its source is the `hotel-nope` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `view.js` and `game.js` over `hotel-nope/`. `games.js` reads `s` (rooms finished) in its save key `hotel-nope-1`.
