@@ -1,8 +1,8 @@
 'use strict';
 // Hotel Nope: menus, controls, sound and the loop. The rules are in sim.js and the drawing is in view.js.
 const $ = id => document.getElementById(id), view = $('view'), ctx = view.getContext('2d'), { W, H, F, ROOMS } = Sim;
-const KEY = 'hotel-nope-1'; let save = {}; try { save = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
-save = { u: 0, d: 0, vol: .7, mus: .4, big: 1, calm: matchMedia('(prefers-reduced-motion:reduce)').matches, ...save }; if (!Array.isArray(save.s)) save.s = [];   // s: rooms finished, u: furthest room open, d: regrets
+const LAST = ROOMS.length - 1, KEY = 'hotel-nope-1'; let save = {}; try { save = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+save = { u: 0, d: 0, vol: .7, mus: .4, big: 1, calm: matchMedia('(prefers-reduced-motion:reduce)').matches, ...save }; if (!Array.isArray(save.s)) save.s = []; if (save.s[save.u]) save.u = Math.min(LAST, save.u + 1);   // new rooms open for guests who had finished them all; s: rooms finished, u: furthest room open, d: regrets
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} }, stars = () => save.s.filter(Boolean).length;
 
 // ---------- what the hotel says ----------
@@ -73,9 +73,9 @@ function events() {
 function died(x, y) {
   const why = S.p.dead; after = 1; tries++; save.d++; keep(); $('ouch').textContent = save.d; shakeV = 10; navigator.vibrate && touchy && navigator.vibrate(35); const Y = Math.min(y, H - 40);
   burst(x + 13, Y + 14, 16, ['#fff1cf', '#4f74d6', '#ffd05c', '#d8343f', '#fff'], 7); bits.push({ x, y: Y, vx: -3, vy: -9, r: 0, vr: -.2, case: 1, life: 70, g: .4 }, { x: x + 13, y: Y, vx: 2, vy: -11, r: 0, vr: .15, hat: 1, life: 70, g: .25 });
-  const list = SORRY[why] || SORRY.pit; let t = list[Math.random() * list.length | 0]; if (t === lastNote) t = list[(list.indexOf(t) + 1) % list.length]; lastNote = t; say(t, tries >= 5 ? 'Tip: ' + ROOMS[room].h : ''); $('skip').hidden = tries < 8 || room === 29;
+  const list = SORRY[why] || SORRY.pit; let t = list[Math.random() * list.length | 0]; if (t === lastNote) t = list[(list.indexOf(t) + 1) % list.length]; lastNote = t; say(t, tries >= 5 ? 'Tip: ' + ROOMS[room].h : ''); $('skip').hidden = tries < 8 || room === LAST;
 }
-function won() { after = 1; save.s[room] = 1; save.u = Math.max(save.u, Math.min(29, room + 1)); keep(); hush(); }
+function won() { after = 1; save.s[room] = 1; save.u = Math.max(save.u, Math.min(LAST, room + 1)); keep(); hush(); }
 function enter(n, fresh = true) { room = n; S = Sim.start(n); bits = bits.filter(b => b.life > 20 && !fresh); after = 0; if (fresh) { tries = 0; $('skip').hidden = true; hush(); } $('no').textContent = View.num(n); $('where').textContent = ROOMS[n].n; $('ouch').textContent = save.d; camX = Math.max(0, Math.min(W - camW, S.p.x - camW * .4)); held.fresh = true; }
 const through = f => { if (wipeTo) return; wipeTo = f; wipe = Math.max(wipe, .001); };   // lift doors close, f happens, they open
 
@@ -107,7 +107,7 @@ addEventListener('resize', layout); if (window.visualViewport) visualViewport.ad
 
 // ---------- menus ----------
 function show(s) { state = s; $('menu').hidden = s !== 'menu'; $('hud').hidden = s === 'menu'; $('pause').hidden = s !== 'pause'; $('over').hidden = s !== 'over'; $('lift').hidden = true; $('touch').hidden = !(s === 'play' && document.body.classList.contains('touch')); drop(); layout(); if (s === 'menu') menu(); }
-function menu() { room = 0; S = Sim.start(0); S.p.x = 640; S.e[S.id.door].legs = 1; bits = []; after = 0; hush(); const n = stars(), next = nextRoom(); $('go').textContent = n || save.u ? 'Go to room ' + View.num(next) : 'Check in'; $('map').hidden = !(n || save.u); $('tally').textContent = n ? `${n} of 30 rooms, ${save.d} ${save.d === 1 ? 'regret' : 'regrets'}` : ''; camX = Math.max(0, W - camW); }
+function menu() { room = 0; S = Sim.start(0); S.p.x = 640; S.e[S.id.door].legs = 1; bits = []; after = 0; hush(); const n = stars(), next = nextRoom(); $('go').textContent = n || save.u ? 'Go to room ' + View.num(next) : 'Check in'; $('map').hidden = !(n || save.u); $('tally').textContent = n ? `${n} of ${ROOMS.length} rooms, ${save.d} ${save.d === 1 ? 'regret' : 'regrets'}` : ''; camX = Math.max(0, W - camW); }
 const nextRoom = () => { if (!save.s[save.u]) return save.u; const m = ROOMS.findIndex((_, i) => !save.s[i]); return m < 0 ? 0 : m; };
 const pause = () => { if (state === 'play') { show('pause'); $('resume').focus({ preventScroll: true }); } }, resume = () => { wake(); show('play'); held.fresh = true; if (document.activeElement) document.activeElement.blur(); };
 function play(n) { wake(); SFX.bell(); through(() => { enter(n); show('play'); }); if (document.activeElement) document.activeElement.blur(); }
@@ -117,9 +117,9 @@ function lift() {
 }
 $('go').onclick = () => play(nextRoom()); $('map').onclick = $('pick').onclick = $('again').onclick = lift; $('close').onclick = () => { $('lift').hidden = true; };
 $('tPause').onclick = pause; $('resume').onclick = resume; $('quit').onclick = $('home').onclick = () => through(() => show('menu'));
-$('skip').onclick = () => { save.u = Math.max(save.u, Math.min(29, room + 1)); keep(); play(Math.min(29, room + 1)); };
+$('skip').onclick = () => { save.u = Math.max(save.u, Math.min(LAST, room + 1)); keep(); play(Math.min(LAST, room + 1)); };
 for (const k of ['vol', 'mus', 'big']) { $(k).value = save[k]; $(k).oninput = () => { save[k] = +$(k).value; level(); keep(); if (k === 'big') document.documentElement.style.setProperty('--big', save.big); }; } $('vol').onchange = () => { wake(); SFX.key(); }; $('calm').checked = save.calm; $('calm').onchange = () => { save.calm = $('calm').checked; keep(); };
-function finished() { const n = stars(); show('over'); $('oText').textContent = `The bed is lumpy and the pillow is a brick, but it is your room. ${save.d === 1 ? 'One regret' : save.d + ' regrets'} on the way.`; $('oStars').textContent = n === 30 ? 'You finished all 30 rooms. You may keep the towel.' : `${n} of 30 rooms finished. The skipped ones are still waiting.`; }
+function finished() { const n = stars(); show('over'); $('oText').textContent = `The bed is lumpy and the pillow is a brick, but it is your room. ${save.d === 1 ? 'One regret' : save.d + ' regrets'} on the way.`; $('oStars').textContent = n === ROOMS.length ? `You finished all ${n} rooms. You may keep the towel.` : `${n} of ${ROOMS.length} rooms finished. The skipped ones are still waiting.`; }
 
 // ---------- the loop ----------
 let last = 0, acc = 0;
@@ -128,7 +128,7 @@ function one() {
   if (state === 'menu') { const d = S.e[S.id.door], t = steps % 520; d.x = t < 200 ? 880 : t < 260 ? 880 - (t - 200) * 1.6 : t < 460 ? 784 : 784 + (t - 460) * 1.6; d.legs = t > 190 && t < 530; d.gaze = -2.5; S.p.face = 1; return; }
   if (state !== 'play' && state !== 'over') return;
   const [x, j, raw] = input();
-  if (after) { after++; if (S.p.dead) { if (after > 75 || after > 14 && raw && !one.was) { enter(room, false); $('skip').hidden = tries < 8 || room === 29; } } else if (after === 26) through(() => room === 29 ? finished() : enter(room + 1)); one.was = raw; if (after > 1 || state !== 'play') { S.e.forEach(e => { e.ox = e.x; e.oy = e.y; }); return; } }
+  if (after) { after++; if (S.p.dead) { if (after > 75 || after > 14 && raw && !one.was) { enter(room, false); $('skip').hidden = tries < 8 || room === LAST; } } else if (after === 26) through(() => room === LAST ? finished() : enter(room + 1)); one.was = raw; if (after > 1 || state !== 'play') { S.e.forEach(e => { e.ox = e.x; e.oy = e.y; }); return; } }
   one.was = raw; if (state !== 'play' || wipeTo) return;
   for (const e of S.e) { e.ox = e.x; e.oy = e.y; } S.p.ox = S.p.x; S.p.oy = S.p.y; Sim.step(S, x, j); events(); if (S.t === (tries >= 5 ? 240 : 50)) hush();
 }
