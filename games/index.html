@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&family=Titan+One&display=swap">
-<link rel="stylesheet" href="arcade.css">
+<link rel="stylesheet" href="arcade.css?v=2">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="star" viewBox="0 0 24 24"><path d="M12 1.8l3 6.5 7 .9-5.200 4.900 1.400 7L12 17.600 5.800 21.100l1.400-7L2 9.200l7-.9z" fill="#ffc72e" stroke="#14233f" stroke-width="2" stroke-linejoin="round"/></symbol></svg>
@@ -42,7 +42,7 @@
       <section aria-labelledby="t-new"><h2 id="t-new">New</h2><div class="grid two" id="new"></div></section>
     </div>
     <section id="popular" aria-labelledby="t-popular" hidden><h2 id="t-popular">Most popular</h2><div class="grid" id="top"></div></section>
-    <section id="all" aria-labelledby="t-all"><h2 id="t-all">All games</h2><div class="grid" id="grid"></div></section>
+    <div id="all"><nav id="jump" aria-label="Game categories"></nav><div id="cats"></div></div>
     <noscript>The arcade needs JavaScript to show the games.</noscript>
   </main>
 
@@ -89,7 +89,7 @@
   </dialog>
   <p id="toast" role="status" hidden></p>
   <script src="config.js"></script>
-  <script src="games.js"></script>
-  <script src="arcade.js"></script>
+  <script src="games.js?v=2"></script>
+  <script src="arcade.js?v=2"></script>
 </body>
 </html>

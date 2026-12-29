@@ -160,7 +160,7 @@
   const words = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'\u2019]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
   function search() {
     const text = $('q').value.trim(), want = words(text);
-    const hits = want.length ? GAMES.filter(g => { const has = words(g.name + ' ' + g.find); return want.every(w => has.some(h => h.startsWith(w))); }) : [];
+    const hits = want.length ? GAMES.filter(g => { const has = words(`${g.name} ${g.find} ${CATS[g.cat] || ''}`); return want.every(w => has.some(h => h.startsWith(w))); }) : [];
     $('results').replaceChildren(...hits.map(g => tile(g)));
     $('results').hidden = !hits.length;
     $('found').textContent = !text ? '' : hits.length ? `${hits.length} ${hits.length === 1 ? 'game' : 'games'} found` : `No games match "${text}". Try one of these.`;
@@ -183,11 +183,18 @@
     $('who').textContent = player ? nameOf(player) : 'Your stars';
     $('join').textContent = player ? 'Change name' : 'Join';
     $('join').hidden = !online; $('leave').hidden = !player || !online;
-    const dice = el('button', 'tile dice');
+    const cats = Object.entries({ ...CATS, more: 'More games' }).map(([id, name]) => ({ id, name, games: GAMES.filter(g => (CATS[g.cat] ? g.cat : 'more') === id) })).filter(c => c.games.length);
+    const dice = el('button', 'dice');
     dice.type = 'button';
-    dice.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-10 50 50)"><rect x="14" y="14" width="72" height="72" rx="16" fill="#fff" stroke="#14233f" stroke-width="6"/><path d="M20 72q30 12 60-4v6q0 9-9 9H29q-9 0-9-9z" fill="#dfe6f3"/><g fill="#e23744"><circle cx="34" cy="34" r="7"/><circle cx="66" cy="34" r="7"/><circle cx="50" cy="50" r="7"/><circle cx="34" cy="66" r="7"/><circle cx="66" cy="66" r="7"/></g></g></svg><h3>Surprise me</h3>';
+    dice.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-10 50 50)"><rect x="14" y="14" width="72" height="72" rx="16" fill="#fff" stroke="#14233f" stroke-width="6"/><path d="M20 72q30 12 60-4v6q0 9-9 9H29q-9 0-9-9z" fill="#dfe6f3"/><g fill="#e23744"><circle cx="34" cy="34" r="7"/><circle cx="66" cy="34" r="7"/><circle cx="50" cy="50" r="7"/><circle cx="34" cy="66" r="7"/><circle cx="66" cy="66" r="7"/></g></g></svg>Surprise me';
     dice.onclick = () => { const g = GAMES[pick(GAMES.length)]; played(g); location.href = g.url; };
-    $('grid').replaceChildren(...GAMES.map(g => tile(g)), dice);
+    $('jump').replaceChildren(...cats.map(c => { const a = el('a', '', c.name); a.href = '#cat-' + c.id; return a; }), dice);
+    $('cats').replaceChildren(...cats.map(c => {
+      const s = el('section'), h = el('h2', '', c.name), grid = el('div', 'grid');
+      s.id = 'cat-' + c.id; h.id = 't-' + c.id; s.setAttribute('aria-labelledby', h.id);
+      grid.append(...c.games.map(g => tile(g))); s.append(h, grid);
+      return s;
+    }));
     const star1 = GAMES.find(g => g.featured) || GAMES[0], big = tile(star1, 'big');
     big.append(el('span', 'play', 'Play'));
     $('featured').replaceChildren(big);

@@ -32,11 +32,14 @@ svg { display: block; }
 .tile:hover img { transform: scale(1.05); }
 .big { flex: 1; aspect-ratio: auto; }
 .big h3 { font-size: clamp(30px, 4.2vw, 52px); -webkit-text-stroke-width: 9px; left: 22px; bottom: 18px; }
-.dice { border: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; background: var(--gold); }
-.dice::before { content: ""; position: absolute; inset: -40%; background: repeating-conic-gradient(#ffd95e 0 15deg, #ffc021 15deg 30deg); }
-.dice::after { display: none; }
-.dice svg { position: absolute; width: 52%; left: 24%; top: 8%; transition: transform .3s; }
+#jump { display: flex; flex-wrap: wrap; gap: 10px; margin: 30px 0 24px; }
+#jump a, #jump button { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 6px 18px; border-radius: 23px; background: #fff; color: var(--ink); font: 900 16px/1.2 Nunito, system-ui, sans-serif; text-decoration: none; box-shadow: 0 4px 0 #14233f40; }
+#jump a:hover { background: var(--cream); }
+#jump .dice { background: var(--gold); padding-left: 12px; }
+#jump .dice:hover { background: #ffd968; }
+.dice svg { width: 28px; height: 28px; transition: transform .3s; }
 .dice:hover svg { transform: rotate(18deg) scale(1.08); }
+#cats section { scroll-margin-top: 16px; }
 
 main h2 { margin-bottom: 12px; font-size: clamp(24px, 2.6vw, 32px); }
 main section + section, .lead + section, #popular + section { margin-top: 28px; }
@@ -109,6 +112,8 @@ dialog h2 { font-size: 27px; margin: 0; }
   .tile .got { top: 6px; right: 6px; font-size: 12px; padding: 1px 7px 1px 3px; }
   .got svg { width: 16px; height: 16px; }
   .top { gap: 10px; }
+  #jump { gap: 8px; }
+  #jump a, #jump button { padding: 6px 14px; font-size: 15px; }
   .top img { width: 72px; }
   .top h1 { -webkit-text-stroke-width: 6px; }
   .top p, .pill span { display: none; }
