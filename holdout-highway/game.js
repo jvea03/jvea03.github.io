@@ -54,7 +54,7 @@ const capped = id => save.b[id] >= MAXLV ? 'Fully upgraded' : id !== 'hq' && sav
 function camp() {
   state = 'camp'; run = null; for (const i of ['hud', 'over', 'sheetV']) $(i).hidden = true; $('camp').hidden = false; for (const id in HEROES) if (HEROES[id].at <= save.s && !save.h[id]) save.h[id] = 1;
   while (save.team.length < 2) { const h = Object.keys(save.h).find(k => !save.team.includes(k)); if (!h) break; save.team.push(h); }
-  View.base(save.b); signs(); keep();
+  View.base(save.b, save.team); signs(); keep();
 }
 function signs() {
   $('scrap').textContent = fmt(save.scrap); const i = next(), all = save.s >= STAGES;
@@ -72,7 +72,7 @@ function build(id) {
   const B = BUILDINGS[id], l = save.b[id], stop = capped(id), c = cost(id);
   const S = sheet(`<h2>${B.n}</h2><p>${B.d}</p><div class="now"><b>Level ${l}</b><span>${B.f(l)}</span>${l < MAXLV ? `<b class="nx">Level ${l + 1}</b><span class="nx">${B.f(l + 1)}</span>` : ''}</div>
     <div class="row"><button class="go" id="upB" ${stop || c > save.scrap ? 'disabled' : ''}>${stop || 'Upgrade for ' + fmt(c)}</button></div>${!stop && c > save.scrap ? `<p>You have ${fmt(save.scrap)} scrap. Missions pay the most, even the ones you lose.</p>` : ''}`);
-  S.querySelector('#upB').onclick = () => { if (capped(id) || cost(id) > save.scrap) return; if (id === 'yard') { save.scrap += waiting(); save.t = Date.now(); } save.scrap -= cost(id); save.b[id]++; keep(); View.base(save.b); signs(); tune([392, 523, 659, 784], .25, .07); hiss(.2, .3, 700); shut(); };
+  S.querySelector('#upB').onclick = () => { if (capped(id) || cost(id) > save.scrap) return; if (id === 'yard') { save.scrap += waiting(); save.t = Date.now(); } save.scrap -= cost(id); save.b[id]++; keep(); View.base(save.b, save.team); signs(); tune([392, 523, 659, 784], .25, .07); hiss(.2, .3, 700); shut(); };
 }
 function heroes() {
   const S = sheet(`<h2>Heroes</h2><p>Take two with you. Each one shoots, and has a skill that charges on the road.</p><div id="roster">${Object.entries(HEROES).map(([id, h]) => {
