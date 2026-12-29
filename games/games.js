@@ -42,7 +42,7 @@ const GAMES = [
     earn: '1 star for each of the 30 rooms you finish without skipping.',
     stars() { const s = json('hotel-nope-1').s; return Array.isArray(s) ? Math.min(30, s.filter(Boolean).length) : 0; } },
   { id: 'holdout', name: 'Holdout Highway', url: '/holdout-highway/', art: 'holdout', unranked: true,
-    added: '2026-12-28', find: 'zombie zombies army squad soldiers shooter gates runner survival war base building upgrade heroes boss last stand 3d',
+    added: '2026-12-28', find: 'toy tin soldier windup zombie zombies army squad soldiers shooter gates runner survival war base building upgrade heroes boss last stand 3d',
     how: 'Phone, tablet, mouse, keyboard or controller',
     earn: '1 star for each of the 30 stages you clear.',
     stars() { return Math.min(30, +json('holdout-highway-1').s || 0); } },
