@@ -41,6 +41,7 @@ button:disabled{opacity:.6;cursor:default}
 .back{display:flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;text-decoration:none}.back:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 .rush{background:var(--soft);box-shadow:none}
 @media(max-width:700px){#menu{justify-content:flex-start}#cards{grid-template-columns:1fr}.card{display:grid;grid-template-columns:38% 1fr;column-gap:8px}.card img{grid-row:1/4;height:100%;aspect-ratio:auto}.card h2{margin:4px 4px 0;font-size:20px}}
+@media(max-height:500px) and (orientation:landscape){#menu{gap:8px;padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}#menu h1{font-size:32px;max-width:none}#menu header p{margin:6px 0 0;padding:5px 12px;font-size:14px}#cards{gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}.card{padding:7px;display:block}.card img{aspect-ratio:16/6;height:auto}.card h2{font-size:18px;margin:5px 4px 0}.card p{font-size:13px;line-height:1.25;margin:0 4px 6px}.card div button{padding:6px;min-height:44px}#menu .bar{margin-top:10px!important;gap:8px}#menu .bar>*{padding:7px 13px;font-size:14px}}
 </style>
 <section id="menu" class="screen">
 <header><h1>Fern fixes it from afar</h1><p id="tag">She has a very long rifle and a very kind heart. Spot the problem, scope it, shoot it better.</p></header>
@@ -59,7 +60,7 @@ button:disabled{opacity:.6;cursor:default}
 #stats{position:absolute;right:14px;top:14px;display:grid;gap:8px;justify-items:end}
 #stats span{background:var(--ink);color:#fff;border-radius:12px;padding:6px 13px;font-weight:800;font-size:15px}
 #stats .t{background:var(--red);font:400 28px "Titan One",sans-serif}
-#stats button{font-size:14px;padding:8px 13px}
+#stats button{font-size:14px;padding:8px 13px}#stats .key{all:unset}.touch #stats .key{display:none}
 #scope{position:absolute;inset:0;--r:min(44vw,43vh)}
 #scope::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at center,transparent calc(var(--r) - 14px),#1a0e2a calc(var(--r) - 5px),#1a0e2a var(--r),#3b2456 calc(var(--r) + 2px),#3b2456 calc(var(--r) + 12px),#1a0e2aee calc(var(--r) + 15px))}
 #scope svg{position:absolute;left:50%;top:50%;width:calc(var(--r)*2);height:calc(var(--r)*2);transform:translate(-50%,-50%)}
@@ -79,11 +80,12 @@ button:disabled{opacity:.6;cursor:default}
 .cine::before,.cine::after{content:"";position:absolute;left:0;right:0;height:9vh;background:#1a0e2a}.cine::before{top:0}.cine::after{bottom:0}
 .cine #notes,.cine #stats,.cine #pad,.cine #keys,.cine #scope,.cine #dot,.cine #zoom,.cine #ring{visibility:hidden}
 @media(max-width:600px){#notes li{font-size:14px;padding:7px 10px}#notes li:nth-child(n+3){display:none}}
+@media(max-height:500px) and (orientation:landscape){#notes{width:min(230px,30vw);gap:6px}#notes li{font-size:13px;line-height:1.2;padding:6px 10px}#notes li:nth-child(n+3){display:none}#stats{grid-template-columns:auto auto;gap:6px;max-width:32vw}#stats span{font-size:13px;padding:5px 10px}#stats button{font-size:13px;padding:8px 11px;min-height:38px}.touch #say{top:14px;bottom:auto;max-width:33vw;font-size:15px;padding:8px 14px}}
 </style>
 <div id="hud" hidden>
 <div id="scope" hidden></div><div id="dot"></div><div id="zoom" hidden></div><div id="ring" hidden></div>
 <ul id="notes"></ul>
-<div id="stats"><span id="time" class="t" hidden></span><span id="hc"></span><span id="hj"></span><span id="ha"></span><span id="hm"></span><button id="bhint"></button><button id="bpause">Pause (P)</button></div>
+<div id="stats"><span id="time" class="t" hidden></span><span id="hc"></span><span id="hj"></span><span id="ha"></span><span id="hm"></span><button id="bhint"></button><button id="bpause">Pause<span class="key"> (P)</span></button></div>
 <div id="say" hidden role="status"></div>
 <div id="keys"></div>
 <div id="pad"><button class="z" id="pm" aria-label="Zoom out">−</button><button class="z" id="pp" aria-label="Zoom in">+</button><button id="ps">Scope</button><button class="go" id="pf">Fire</button></div>
@@ -544,7 +546,7 @@ function store(){if(!(run&&run.rush))save.run=run;keep()}
 function hud(){if(!run)return;
  const nh=openJobs().map(j=>`<li><b>${j.who}</b>${j.clue}${j.n>1?'<br>'+Array.from({length:j.n},(_,k)=>`<i class="${j.hit[k]?'on':''}"></i>`).join(''):''}</li>`).join('');if(nh!==notesHtml)$('notes').innerHTML=notesHtml=nh;
  $('hc').textContent=save.coins+' coins';$('hj').textContent=`Fixed ${run.done.length} of ${jobs.length}`;$('ha').textContent=`Acorns ${rec(level.id).ac.length} of ${nAc()}`;$('hm').textContent=`Misses ${run.miss}`;
- $('bhint').textContent=run.free?`Hint (H), ${run.free} free`:'Hint (H), 10 coins';$('time').hidden=!run.rush}
+ $('bhint').innerHTML='Hint<span class="key"> (H)</span>, '+(run.free?`${run.free} free`:'10 coins');$('time').hidden=!run.rush}
 function reticle(){const c=['#2a1740','#e8412f','#2a1740','#ff4fa0'][save.ret];const a=`stroke="${c}" stroke-width=".7" fill="none"`;
  $('scope').innerHTML='<svg viewBox="0 0 200 200" aria-hidden="true">'+[
  `<path ${a} d="M4 100H92M108 100H196M100 4V92M100 108V196"/><circle cx="100" cy="100" r="1.2" fill="${c}"/>`+[20,40,60].map(k=>`<path ${a} d="M${100-k} 97v6M${100+k} 97v6M97 ${100+k}h6"/>`).join(''),
