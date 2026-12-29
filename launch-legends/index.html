@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Launch Legends</title>
+<meta name="description" content="Load a slingshot, launch your car and drive, jump and flip through six giant worlds. A 3D driving game, free in your browser.">
+<meta name="theme-color" content="#101a33">
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+<style>
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;background:#101a33;color:#fff6df;font:600 18px/1.4 system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#canvas{display:block}#canvas:focus{outline:none}
+#status,#turn{position:fixed;inset:0;background:#101a33;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;box-sizing:border-box}
+#status h1{margin:0;font-size:clamp(44px,9vw,92px);line-height:.88;font-weight:900;color:#fff6df}#status h1 span{display:block;color:#ffc52e}
+#bar{width:min(420px,76vw);height:18px;border-radius:9px;background:#26375f;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#8fe04a;border-radius:9px}
+#notice{max-width:460px}#status a{color:#fff6df}
+#turn{display:none;z-index:2}#turn svg{width:92px}
+@media(orientation:portrait) and (max-width:600px) and (pointer:coarse){#turn{display:flex}}
+</style>
+</head>
+<body>
+<canvas id="canvas">This browser cannot show the game.</canvas>
+<div id="status"><h1><span>Launch</span>Legends</h1><div id="bar"><i></i></div><div id="notice" role="status">Loading</div><a href="/games/">Back to the arcade</a></div>
+<div id="turn"><svg viewBox="0 0 48 48" fill="none" stroke="#ffc52e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="19" width="36" height="21" rx="4"/><path d="M12 12a16 16 0 0 1 24 0M36 5v7h-7"/></svg>Turn your phone sideways to drive.</div>
+<noscript>This game needs JavaScript.</noscript>
+<script>
+// The engine is stored compressed (38 MB down to 9), so unpack it as it arrives. See web/build.sh.
+(() => { const load = window.fetch; window.fetch = (file, options) => {
+  const name = (typeof file === 'string' ? file : file && file.url || '').split('?')[0]; if (!name.endsWith('index.wasm')) return load.call(window, file, options);
+  return load.call(window, 'index.wasm.gz.bin').then(r => r.ok ? new Response(r.body.pipeThrough(new DecompressionStream('gzip')), { status: 200, headers: { 'content-type': 'application/wasm' } }) : r);
+}; })();
+</script>
+<script src="index.js"></script>
+<script>
+const status = document.getElementById('status'), fill = document.querySelector('#bar i'), notice = document.getElementById('notice');
+const fail = why => { console.error(why); document.getElementById('bar').hidden = true; notice.textContent = why; };
+const missing = Engine.getMissingFeatures({ threads: false });
+if (missing.length || !window.DecompressionStream) fail('This game needs a newer browser with 3D graphics (WebGL 2). Update yours, or try Chrome, Edge, Firefox or Safari.');
+else new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":5170856,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({ onProgress(now, all) { if (all > 0) { const k = Math.min(1, now / all); fill.style.width = k * 100 + '%'; if (k === 1) notice.textContent = 'Starting the engine'; } } })
+  .then(() => status.remove(), e => fail('The game could not start. Check your connection and reload the page. (' + (e && e.message || e) + ')'));
+addEventListener('contextmenu', e => e.preventDefault());
+</script>
+</body>
+</html>
+

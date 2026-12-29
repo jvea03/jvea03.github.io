@@ -42,6 +42,10 @@ Its source is the `lantern-legends` folder of the private `browser-games` reposi
 
 Made by SQuintero760. Its source is the `SQuintero760-LegendsoftheFallenKingdom-StageOne` branch (pull request 20). `legends-of-the-fallen-kingdom/` holds the built game, not the source: in the source folder run `npm ci`, `npm test` and `npm run build`, then replace everything except `LICENSES.txt` with the contents of `dist/`. `games.js` reads the finished quests and the party from its save slots, in the browser database `lofk`.
 
+## Update Launch Legends
+
+Made by SQuintero760 with Godot (pull request 22). The browser version's source is the `launch-legends` folder of the private `browser-games` repository. Run `web/build.sh` there and replace `launch-legends/` with what it puts in `builds/web/`. The engine is stored compressed as `index.wasm.gz.bin` and the page unpacks it. `games.js` counts the medals in its save file, `Launch Legends/save.json`, in the browser's database.
+
 ## Update Hotel Nope
 
 Its source is the `hotel-nope` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `view.js` and `game.js` over `hotel-nope/`. `games.js` reads `s` (rooms finished) in its save key `hotel-nope-1`.
