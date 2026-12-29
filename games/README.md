@@ -52,7 +52,7 @@ Its source is the `hotel-nope` folder of the private `browser-games` repository.
 
 ## Update Holdout Highway
 
-Its source is the `holdout-highway` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `models.js`, `view.js` and `game.js` over `holdout-highway/`. `games.js` reads `s` (stages cleared) in its save key `holdout-highway-1`.
+Its source is the `holdout-highway` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `fx.js`, `models.js`, `view.js` and `game.js` over `holdout-highway/`. `games.js` reads `s` (stages cleared) in its save key `holdout-highway-1`.
 
 ## Update Grudgewood
 
