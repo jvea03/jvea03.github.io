@@ -46,6 +46,10 @@ Made by SQuintero760. Its source is the `SQuintero760-LegendsoftheFallenKingdom-
 
 Its source is the `hotel-nope` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `view.js` and `game.js` over `hotel-nope/`. `games.js` reads `s` (rooms finished) in its save key `hotel-nope-1`.
 
+## Update Holdout Highway
+
+Its source is the `holdout-highway` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `models.js`, `view.js` and `game.js` over `holdout-highway/`. `games.js` reads `s` (stages cleared) in its save key `holdout-highway-1`.
+
 ## Update Grudgewood
 
 Its source is the `grudgewood` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `view.js` and `game.js` over `grudgewood/`. `games.js` reads `s` (sections finished) and `a` (golden acorns) in its save key `grudgewood-1`.
