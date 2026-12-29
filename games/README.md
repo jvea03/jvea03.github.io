@@ -59,6 +59,10 @@ Its source is the `hotel-nope` folder of the private `browser-games` repository.
 
 Its source is the `kettle-corps` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `models.js`, `view.js` and `game.js` over `kettle-corps/`, and raise the `?v=` numbers in `index.html`. `games.js` reads the battle stars, `st`, in its save key `kettle-corps-1`.
 
+## Update Thunder Tugs
+
+Its source is the `thunder-tugs` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `models.js`, `view.js` and `game.js` over `thunder-tugs/`, and raise the `?v=` numbers in `index.html`. `games.js` reads the battle stars, `st`, in its save key `thunder-tugs-1`.
+
 ## Update Holdout Highway
 
 Its source is the `holdout-highway` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `fx.js`, `models.js`, `view.js` and `game.js` over `holdout-highway/`. `games.js` reads `s` (stages cleared) in its save key `holdout-highway-1`.
