@@ -109,8 +109,8 @@ h2 { font-size: clamp(24px, 5vw, 34px); color: #ffd84a; text-shadow: 0 3px 0 #00
   .hero { padding: 2px; }
   .hero b { font-size: 11px; }
   .hero canvas { width: 33px; height: 36px; }
-  .worlds { font-size: 11px; }
-  .worlds button { padding: 3px 8px; }
+  .worlds { font-size: 12px; }
+  .worlds button { padding: 3px 10px; min-height: 36px; }
   .worldinfo { display: none; }
   h2 { font-size: 20px; }
   .card { min-height: 0; }

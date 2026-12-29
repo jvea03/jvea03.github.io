@@ -226,7 +226,10 @@ body.touch #dash { left: 50%; bottom: .4rem; transform: translateX(-50%) scale(.
 @media (max-height: 520px) {
   .card.mode { padding: .45rem .55rem; } .card.mode b { font-size: 1.05rem; } .card.mode span { display: none; } .modes { gap: .4rem; }
   .card.mode em { font-size: .72rem; }
-  .card.boss img { width: 5.4rem; height: 5.4rem; } .card.arena img, .card.arena i { height: 3.8rem; }
+  .card.boss img { width: 5.4rem; height: 5.4rem; } .card.arena img, .card.arena i { height: 3.2rem; }
+  .card.arena span { display: none; } .btn.small { font-size: .95rem; min-height: 2.9rem; padding: .3em .9em; } #corner button { width: 3.4rem; height: 3rem; }
+  .sheet.play .arenas { grid-template-columns: repeat(5, 1fr); gap: .4rem; }
+  .sheet.play { gap: .55rem; padding: .7rem .8rem; } .sheet.play .chip { min-height: 2.6rem; }
   .card.part img { width: 3.8rem; height: 3.8rem; }
   #board { top: 4.9rem; font-size: .78rem; width: 10rem; }
   html { font-size: 12.5px; }
