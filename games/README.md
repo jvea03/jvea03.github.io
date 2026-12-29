@@ -42,6 +42,10 @@ Its source is the `lantern-legends` folder of the private `browser-games` reposi
 
 Made by SQuintero760. Its source is the `SQuintero760-LegendsoftheFallenKingdom-StageOne` branch (pull request 20). `legends-of-the-fallen-kingdom/` holds the built game, not the source: in the source folder run `npm ci`, `npm test` and `npm run build`, then replace everything except `LICENSES.txt` with the contents of `dist/`. `games.js` reads the finished quests and the party from its save slots, in the browser database `lofk`.
 
+## Update Holdout Highway
+
+Its source is the `holdout-highway` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `models.js`, `view.js` and `game.js` over `holdout-highway/`. `games.js` reads `s` (stages cleared) in its save key `holdout-highway-1`.
+
 ## Update Grudgewood
 
 Its source is the `grudgewood` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `view.js` and `game.js` over `grudgewood/`. `games.js` reads `s` (sections finished) and `a` (golden acorns) in its save key `grudgewood-1`.
