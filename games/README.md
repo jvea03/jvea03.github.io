@@ -55,6 +55,10 @@ Made by SQuintero760 with Godot (pull request 31). `after-hours/` holds the buil
 
 Its source is the `hotel-nope` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `view.js` and `game.js` over `hotel-nope/`. `games.js` reads `s` (rooms finished) in its save key `hotel-nope-1`.
 
+## Update Kettle Corps
+
+Its source is the `kettle-corps` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `models.js`, `view.js` and `game.js` over `kettle-corps/`, and raise the `?v=` numbers in `index.html`. `games.js` reads the battle stars, `st`, in its save key `kettle-corps-1`.
+
 ## Update Holdout Highway
 
 Its source is the `holdout-highway` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `fx.js`, `models.js`, `view.js` and `game.js` over `holdout-highway/`. `games.js` reads `s` (stages cleared) in its save key `holdout-highway-1`.
