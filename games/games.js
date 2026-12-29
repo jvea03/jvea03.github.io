@@ -155,4 +155,9 @@ const GAMES = [
     how: 'Phone, tablet or keyboard',
     earn: '1 star for each of the 30 levels you finish.',
     stars() { return Object.keys(json('lga-midnight-museum').g || {}).filter(k => /^L\d+$/.test(k)).length; } },
+  { id: 'wordsmith', name: 'The Last Wordsmith', url: '/the-last-wordsmith/', art: 'wordsmith', unranked: true,
+    added: '2026-12-29', find: 'word words letters spelling rpg fantasy magic spell adventure story boss dungeon paper book',
+    how: 'Phone, tablet or keyboard',
+    earn: '3 stars for each of the 5 realm bosses, 5 each for beating the Scrambler and clearing floor 10 of the Endless Archive, 4 for finding 20 magic words and 1 for spelling 5 truly obscure words.',
+    stars() { const g = json('lga-the-last-wordsmith').g || {}; return ['boss1', 'boss2', 'boss3', 'boss4', 'boss5'].filter(k => g[k]).length * 3 + ['hollow', 'archive10'].filter(k => g[k]).length * 5 + (g.words20 ? 4 : 0) + (g.obscure5 ? 1 : 0); } },
 ];
