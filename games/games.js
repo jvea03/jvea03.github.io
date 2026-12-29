@@ -36,6 +36,13 @@ const fallenSaves = () => new Promise(done => {
   } catch { done([]); }
 });
 const GAMES = [
+  { id: 'launch', name: 'Launch Legends', url: '/launch-legends/', art: 'launch', unranked: true,
+    added: '2026-12-29', find: 'car cars driving racing race stunt stunts jump flip ramp slingshot truck monster kart garage upgrade 3d',
+    how: 'Phone or tablet held sideways, keyboard or controller',
+    earn: '1 star for each medal: 5 kinds of run on each of the 6 maps. Bronze is enough.',
+    save: '',
+    async load() { this.save = await godotSave('Launch Legends/save.json'); },
+    stars() { try { const r = JSON.parse(this.save).records || {}; return Math.min(30, Object.keys(r).filter(k => k.endsWith(':medal') && r[k] > 0).length); } catch { return 0; } } },
   { id: 'hotel', name: 'Hotel Nope', url: '/hotel-nope/', art: 'hotel', unranked: true,
     added: '2026-12-28', find: 'trap traps troll rage funny comedy platformer jump doors rooms puzzle hard 2d',
     how: 'Phone, tablet, keyboard or controller',
