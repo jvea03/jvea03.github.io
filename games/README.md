@@ -42,6 +42,10 @@ Its source is the `lantern-legends` folder of the private `browser-games` reposi
 
 Made by SQuintero760. Its source is the `SQuintero760-LegendsoftheFallenKingdom-StageOne` branch (pull request 20). `legends-of-the-fallen-kingdom/` holds the built game, not the source: in the source folder run `npm ci`, `npm test` and `npm run build`, then replace everything except `LICENSES.txt` with the contents of `dist/`. `games.js` reads the finished quests and the party from its save slots, in the browser database `lofk`.
 
+## Update Hotel Nope
+
+Its source is the `hotel-nope` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `view.js` and `game.js` over `hotel-nope/`. `games.js` reads `s` (rooms finished) in its save key `hotel-nope-1`.
+
 ## Update Holdout Highway
 
 Its source is the `holdout-highway` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `models.js`, `view.js` and `game.js` over `holdout-highway/`. `games.js` reads `s` (stages cleared) in its save key `holdout-highway-1`.
@@ -57,3 +61,7 @@ Its source is the `ember-camp` folder of the private `browser-games` repository.
 ## Update Wacky Derby
 
 Its source is the separate `wacky-derby` project. Copy its committed files over `wacky-derby/`, then hide the "In the stands" section (`<section hidden>`): live players only show up in the Claude version. Its save key `wacky-derby-1` is what `games.js` reads.
+
+## Update Fern Fixes It From Afar
+
+The whole game is one file, `fern-fixes-it/index.html`. `games.js` reads `lv` (the `stars` and the found acorns, `ac`, for `park`, `harbour` and `farm`) in its save key `fern-afar-1`.

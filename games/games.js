@@ -36,6 +36,11 @@ const fallenSaves = () => new Promise(done => {
   } catch { done([]); }
 });
 const GAMES = [
+  { id: 'hotel', name: 'Hotel Nope', url: '/hotel-nope/', art: 'hotel', unranked: true,
+    added: '2026-12-28', find: 'trap traps troll rage funny comedy platformer jump doors rooms puzzle hard 2d',
+    how: 'Phone, tablet, keyboard or controller',
+    earn: '1 star for each of the 30 rooms you finish without skipping.',
+    stars() { const s = json('hotel-nope-1').s; return Array.isArray(s) ? Math.min(30, s.filter(Boolean).length) : 0; } },
   { id: 'holdout', name: 'Holdout Highway', url: '/holdout-highway/', art: 'holdout', unranked: true,
     added: '2026-12-28', find: 'zombie zombies army squad soldiers shooter gates runner survival war base building upgrade heroes boss last stand 3d',
     how: 'Phone, tablet, mouse, keyboard or controller',
@@ -53,6 +58,11 @@ const GAMES = [
     how: 'Phone, tablet, keyboard or controller',
     earn: '1 star for each of the 20 trail sections you finish without skipping, and 1 for each of the 10 golden acorns you carry to a flag.',
     stars() { const s = json('grudgewood-1'), n = (a, m) => Array.isArray(a) ? Math.min(m, a.filter(Boolean).length) : 0; return n(s.s, 20) + n(s.a, 10); } },
+  { id: 'fern', name: 'Fern Fixes It From Afar', url: '/fern-fixes-it/', art: 'fern', unranked: true,
+    added: '2026-12-27', find: 'sniper hidden object puzzle seek search shooting scope aim funny cozy town farm harbour acorns 3d',
+    how: 'Phone, tablet, or keyboard and mouse',
+    earn: '2 arcade stars for every star you win in each of the 3 places, and 4 more for finding all five golden acorns in a place.',
+    stars() { const lv = json('fern-afar-1').lv || {}; return ['park', 'harbour', 'farm'].reduce((n, k) => { const p = lv[k] || {}; return n + Math.min(3, +p.stars || 0) * 2 + (Array.isArray(p.ac) && p.ac.length >= 5 ? 4 : 0); }, 0); } },
   { id: 'ember', name: 'Ember Camp', url: '/ember-camp/', art: 'ember', unranked: true,
     added: '2026-12-27', find: 'survival forest night camp campfire fire monster spooky craft crafting chop trees explore rescue 3d',
     how: 'Keyboard and mouse, phone or tablet',
