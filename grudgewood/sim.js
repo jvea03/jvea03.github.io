@@ -99,19 +99,36 @@ const KIND = {
     force: t => { const u = t.s.t % t.c.per; return u > t.c.per * .45 ? t.c.ax * min(1, (u - t.c.per * .45) * 3) : 0; },
     step(w, t, a, b, dt) { const c = t.c, p = w.p; if (a % c.per < c.per * .45 && b % c.per >= c.per * .45 && p.f > c.f0 - 12 && p.f < c.f1) w.say('gust', 0, 1, p.f); if (p.f > c.f0 && p.f < c.f1) p.x += KIND.wind.force(t) * dt; },
   },
-  boss: { // Old Grudge: five letterboxes, one very bad mood
+  stare: { // it only sees you when you move. Eyes: 0 shut, up to 1 wide open
+    open: t => { const c = t.c, u = (t.s.t + (c.off || 0)) % c.per, on = c.per * (c.nap || .55); return u < on - .5 ? 0 : u < on ? .35 * (u - on + .5) / .5 : u < on + .12 ? .35 + .65 * (u - on) / .12 : u < c.per - .15 ? 1 : (c.per - u) / .15; },
+    step(w, t, a, b) {
+      const c = t.c, p = w.p, u = (b + (c.off || 0)) % c.per, v = (a + (c.off || 0)) % c.per, on = c.per * (c.nap || .55), here = p.f > c.f0 && p.f < c.f1; if (p.f > c.f0 - 10 && p.f < c.f1) { if (cross(v, u, on - .5)) w.say('stir', c.x, 3, c.f); if (cross(v, u, on)) w.say('gasp', c.x, 3, c.f); }
+      if (here && u > on + .28 && u < c.per - .15 && (hypot(p.vx, p.vf) > .7 || !p.on)) w.kill('stare', t, 0, 8, -9);
+    },
+  },
+  lift: { // warm breath from below: floats you up to `top` while you are over it
+    blow: t => !t.c.per || (t.s.t + (t.c.off || 0)) % t.c.per < t.c.per * .62,
+    step(w, t, a, b, dt) { const c = t.c, p = w.p; if (!KIND.lift.blow(t) || abs(p.x - c.x) > c.w || abs(p.f - c.f) > c.d || p.y > c.top || p.y < -5) return; if (p.vy < 5.5) p.vy = min(5.5, p.vy + (GRAV + 34) * dt); if (p.on) { p.on = 0; w.say('gust', c.x, 0, c.f); } p.coy = 0; },
+  },
+  blink: { // now you see it. `hold` is how much of each `per` it is there
+    left: t => { const c = t.c, u = (t.s.t + (c.off || 0)) % c.per, h = c.per * (c.hold || .6); return u < h ? min(1, (h - u) / .45) : 0; }, // 1 solid, falling to 0 as it is about to go
+    step() {},
+    box(t) { const c = t.c; return KIND.blink.left(t) > 0 ? { x0: c.x - c.w, x1: c.x + c.w, f0: c.f - c.d, f1: c.f + c.d, y0: -.35, y1: 0 } : null; },
+  },
+  boss: { // Old Grudge (and later someone smaller): five letterboxes, one very bad mood
     init: t => { t.s.got = [0, 0, 0, 0, 0]; t.s.n = 0; t.s.next = 1.6; t.s.q = []; },
     step(w, t, a, b, dt) {
-      const c = t.c, s = t.s, p = w.p, done = s.got.reduce((x, y) => x + y, 0); if (cross(a, b, .01)) w.say('roar', 0, 4, c.f);
-      c.box.forEach(([x, f], i) => { if (!s.got[i] && near(p, x, f, 1.35)) { s.got[i] = 1; w.say('post', x, 1, f); if (done === 4) { w.won = true; w.say('win', 0, 2, f); } } });
+      const c = t.c, s = t.s, p = w.p, done = s.got.reduce((x, y) => x + y, 0); if (cross(a, b, .01)) w.say(c.small ? 'squeak' : 'roar', 0, 4, c.f);
+      c.box.forEach(([x, f], i) => { if (!s.got[i] && near(p, x, f, 1.35)) { s.got[i] = 1; w.say('post', x, 1, f); if (done === c.box.length - 1) { w.won = true; w.say('win', 0, 2, f); } } });
       if (w.won) { s.q = []; return; }
       s.next -= dt; if (s.next <= 0) {
-        const n = s.n++, add = (k, x, f, r, d) => s.q.push({ k, x: clamp(x, -5, 5), f, r, t: -d }); s.next = [1.6, 1.5, 1.4, 1.25, 1.1][done];
-        if (n % 4 === 0) { add('spike', p.x + p.vx * .75, p.f + p.vf * .75, 1.2, .75); add('spike', p.x, p.f, 1, .75); }
+        const n = s.n++, add = (k, x, f, r, d) => s.q.push({ k, x: clamp(x, -5, 5), f, r, t: -d }); s.next = (c.small ? [1.7, 1.6, 1.5, 1.45, 1.4, 1.3] : [1.6, 1.5, 1.4, 1.25, 1.1])[done];
+        if (c.small && n % 3 === 2) { const gap = (n * 5 % 5) - 2; for (let k = 0; k < 3; k++) for (let i = -2; i <= 2; i++) if (i !== clamp(gap + k * (n % 2 ? 1 : -1), -2, 2)) add('spike', i * 2.2, c.f - 9 - k * 4.5, .95, .9 + k * .45); } // three rows march at you, with a gap that moves
+        else if (n % 4 === 0) { add('spike', p.x + p.vx * .75, p.f + p.vf * .75, 1.2, .75); add('spike', p.x, p.f, 1, .75); }
         else if (n % 4 === 1) { const gap = (n * 7 % 5) - 2; for (let i = -2; i <= 2; i++) if (i !== gap) add('spike', i * 2.2, p.f + 1.5, .95, .95); }
         else if (n % 4 === 2) for (const [x, f] of [[0, 0], [2.4, 1.6], [-2.4, 1.6]]) add('drop', p.x + x, p.f + f, .9, .3);
         else { add('spike', p.x + p.vx * .8, p.f + p.vf * .8, 1.2, .8); add('spike', p.x + p.vx * 1.1, p.f + p.vf * 1.1, 1.1, 1.1); }
-        w.say('grunt', 0, 4, c.f);
+        w.say(c.small ? 'squeak' : 'grunt', 0, 4, c.f);
       }
       for (const q of s.q) {
         const o = q.t; q.t += dt; if (cross(o, q.t, q.k === 'drop' ? .55 : 0)) w.say(q.k === 'drop' ? 'thud' : 'burst', q.x, 0, q.f); if (q.t < 0) continue;
@@ -123,7 +140,7 @@ const KIND = {
 };
 
 // ---------- the trail ----------
-const ACTS = ['Sunny Trail', 'The Soggy Bit', 'Rustleaf Ridge', 'Frostpine Pass', 'Grudge Hollow'];
+const ACTS = ['Sunny Trail', 'The Soggy Bit', 'Rustleaf Ridge', 'Frostpine Pass', 'Grudge Hollow', 'The Night Shift', 'Cloudtop'];
 const SEC = []; let L;
 const R = 1, l = -1;
 function part(act, name, len, build) { const o = { act, name, len, ground: [], traps: [], props: [], acorn: null }; L = o; build(); SEC.push(o); }
@@ -213,9 +230,45 @@ part(4, 'Old Grudge', 50, () => {
   G(0, 50); sign(-2.8, 5, 'Post five\napologies'); P('oak', 0, 43); X('boss', { f: 43, at: 12, box: [[-4, 18], [4, 23], [-4, 29], [4.2, 34], [0, 37.5]] }); acorn(-5, .9, 32);
 });
 
+// Act 6. Old Grudge forgave you. The evening staff did not get the memo.
+const stare = (f0, f1, o = {}) => X('stare', { x: 0, f: f1 + 3.5, f0, f1, per: 3.6, ...o });
+const lift = (f, o = {}) => X('lift', { x: 0, f, w: 1.9, d: 1.5, top: 2.4, ...o });
+const blink = (x, f, off, o = {}) => X('blink', { x, f, w: 1.5, d: 1.3, per: 2.6, off, ...o });
+part(5, 'All Forgiven', 54, () => {
+  G(0, 24); sign(-2.8, 5, 'All forgiven!\nHome is\nthis way'); sign(2.8, 11, 'Honest'); fall(l, 18, { at: 13.6 }); swat(R, 21.4, { at: 18.2, air: 1, delay: .1, hold: .5 }); G(26.8, 54); drop(0, 28.4, { at: 24.4, r: 1.5, what: 'apple' }); X('fall', { x: 0, f: 42, dx: 0, df: -1, len: 9, at: 33.5, delay: .1 }); spike(-3.4, 38.6, { r: 2.2, rf: .8, at: 36.8, x0: -6, x1: -.6 }); fall(R, 48, { at: 43.6 });
+});
+part(5, 'Only When You Move', 58, () => {
+  G(0, 58); sign(-2.8, 6, 'It only sees\nyou move'); stare(11, 30, { x: 5, f: 32 }); P('rocks', 0, 20); swat(l, 34.6); stare(38, 51, { x: -5, f: 53, per: 3, off: 1 }); drop(0, 44, { r: 1.2, at: 40.6, delay: .3 }); acorn(4.8, .9, 26); X('spike', { x: 4.8, f: 26, r: 1, at: { x: 4.8, f: 26, r: 1 }, delay: .75 });
+});
+part(5, 'Now You See It', 54, () => {
+  G(0, 11); sign(2.8, 6, 'Bridge open\nsometimes'); blink(0, 13.6, 0); blink(-1.4, 17.4, .8); blink(1.2, 21.2, 1.6); G(23.8, 32); spike(0, 25.4, { r: 2.4, rf: .9, at: 21, air: 1, delay: .45 }); swat(R, 29.6); blink(0, 34.4, .4, { per: 2.1 }); plat(0, 38.2, 1.5, 1.2, { dx: 2.4, per: 3 }); blink(0, 42, 1.2, { per: 2.1 }); G(44.6, 54); fall(l, 49);
+});
+part(5, 'Do Not Wake Grandpa', 60, () => {
+  G(0, 27); sign(-2.8, 5, 'Shhh'); stare(9, 26, { x: -5, f: 28, per: 4.2, nap: .5 }); X('clap', { f: 15, per: 2.1 }); X('swing', { f: 21, per: 2.8 }); G(29.8, 60); X('stare', { x: 5, f: 50, f0: 32, f1: 47, per: 3.4, off: .6, nap: .6 }); for (const f of [36, 41]) X('shoot', { x: f === 36 ? 7 : -7, f, dx: f === 36 ? -1 : 1, df: 0, v: 8, per: 1.7, len: 14, at: 29.8 }); X('chase', { x: 0, f: 41, v: 5.6, end: 59, at: 50.5, delay: .15 }); acorn(-4.8, .9, 45); swat(l, 45, { at: { x: -4.8, f: 45, r: 1.2 }, delay: .7, len: 5 });
+});
+part(5, 'Clocking Off', 60, () => {
+  G(0, 20); X('chase', { x: 0, f: 1, v: 5.4, end: 36, at: 9 }); swat(R, 14, { low: 1, hold: .8 }); blink(0, 22.6, .5, { per: 1.9, hold: .7 }); G(25, 38); swat(l, 30, { low: 1, hold: .8 }); X('clap', { f: 34.5, per: 1.7 }); hole(38, 41.4, -6, 1); G(41.4, 60); stare(43, 53, { x: 0, f: 57.5, per: 2.8, nap: .6 }); spike(0, 48, { r: 2, rf: .9, at: 45.8, delay: .25 });
+});
+// Act 7
+part(6, 'Warm Air', 56, () => {
+  G(0, 11); sign(-2.8, 5, 'The clouds\nbreathe out'); lift(14); lift(18.4); G(21.6, 30); drop(0, 23.4, { r: 1.5, at: 19.8, delay: .1 }); G(30, 33, -2, 2); lift(36, { per: 3 }); lift(40.4, { per: 3, off: 1.5 }); G(43.6, 56); X('swing', { f: 46.5, per: 2.3 }); fall(R, 51.6); acorn(1.4, 3.4, 18.4);
+});
+part(6, 'Head in the Clouds', 58, () => {
+  G(0, 10); blink(0, 12.8, 0, { per: 2.4 }); lift(16.8, { x: 1.6 }); blink(1.4, 20.8, 1, { per: 2.4 }); G(23.6, 31, -2.4, 2.4); X('wind', { f0: 23.6, f1: 31, ax: 3.4, per: 2.8 }); spike(0, 28, { r: 1.3 }); X('shy', { x: 0, f: 33.8, w: 1.5, d: 1.3, dx: 4.4, at: 28.8, air: 1 }); G(37, 58); stare(39, 50, { x: 4.6, f: 53, per: 3 }); X('roll', { x: -3, f: 56, r: 1.8, v: 8, dir: -1, end: 36, at: 42 }); swat(R, 54);
+});
+part(6, 'Tightrope', 58, () => {
+  G(0, 9); sign(2.8, 5, 'One at\na time'); G(9, 25, -.9, .9); X('swing', { f: 14, per: 2.6 }); X('swing', { f: 19.5, per: 2.2, off: .8 }); G(25, 31); X('shoot', { x: 0, f: 48.6, dx: 0, df: -1, v: 9, per: 2, len: 22, at: 26 }); G(31, 41, -1, 1); X('wind', { f0: 33, f1: 41, ax: -2.6, per: 3.4 }); G(43.6, 58); swat(l, 45, { at: 41.6, air: 1, delay: .5 }); fall(R, 53); acorn(-4.8, .9, 28); drop(-4.8, 28, { at: { x: -4.8, f: 28, r: 1.2 }, r: 1.6, delay: .45 });
+});
+part(6, 'Everything at Once', 70, () => {
+  G(0, 12); drop(0, 9, { r: 1.6, what: 'piano', at: 5.6, quip: 'They saved up for a second piano.' }); X('spring', { x: 0, f: 11, r: 1.1, vy: 13, vf: 7 }); G(17.6, 26); X('clap', { f: 21, per: 1.8 }); blink(0, 28.6, .3, { per: 2.2 }); lift(32.6); blink(0, 36.6, 1.1, { per: 2.2 }); G(39.2, 53); stare(40.4, 50, { x: -4.8, f: 54, per: 2.9 }); hole(50.4, 53, -1.6, 6); L.ground = L.ground.filter(g => g.f0 !== 39.2); G(39.2, 50.4); G(53, 70); X('roll', { x: 0, f: 49, r: 2.6, v: 7, dir: 1, end: 69, at: 55 }); swat(R, 60, { low: 1, hold: 1.2 }); fall(l, 65, { at: 60 });
+});
+part(6, 'The Smallest Grudge', 50, () => {
+  G(0, 50); sign(-2.8, 5, 'You carved\nyour name in\nmy mum'); P('oak', 0, 43); X('boss', { f: 43, at: 12, small: 1, box: [[4, 17], [-4.2, 21], [4.2, 26], [-4, 31], [4, 35], [0, 38]] }); acorn(5, .9, 38);
+});
+
 let off = 0; const TRAPS = [], GROUND = []; let nut = 0;
 SEC.forEach((o, i) => {
-  o.i = i; o.f0 = off; o.f1 = off + o.len; o.wet = o.act !== 2 && o.act !== 4;
+  o.i = i; o.f0 = off; o.f1 = off + o.len; o.wet = ![2, 4, 6].includes(o.act); o.boss = o.traps.find(t => t.k === 'boss');
   for (const g of o.ground) { g.f0 += off; g.f1 += off; g.sec = i; GROUND.push(g); }
   for (const p of o.props) p.f += off;
   if (o.acorn) { o.acorn.f += off; o.acorn.id = nut++; }
@@ -241,7 +294,7 @@ function World(sec = 0) {
   w.step = (go, jump, held) => {
     const p = w.p, dt = STEP; w.t += dt; if (p.dead) { p.vy -= GRAV * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.f += p.vf * dt; if (p.y < 0 && p.y > -.6 && p.vy < 0 && p.dead !== 'water' && p.dead !== 'cliff' && w.floor.some(g => g.y1 === 0 && p.x > g.x0 && p.x < g.x1 && p.f > g.f0 && p.f < g.f1)) { p.y = 0; p.vy *= -.35; p.vx *= .5; p.vf *= .5; } }
     const old = w.boxes();
-    for (const t of w.live) { const s = t.s, k = KIND[t.k], a = s.t; if (!s.on && !p.dead && (k.set ? k.set(w, t) : sprung(w, t.c))) s.on = true; if (s.on) { s.t += dt; k.step(w, t, a, s.t, dt); } }
+    for (const t of w.live) { const s = t.s, k = KIND[t.k], a = s.t; if (!s.on && !p.dead && (t.sec >= w.sec || t.c.at === undefined) && (k.set ? k.set(w, t) : sprung(w, t.c))) s.on = true; if (s.on) { s.t += dt; k.step(w, t, a, s.t, dt); } }
     if (p.dead || w.won) return;
     const now = w.boxes(), all = w.floor.concat(now);
     if (p.on > 0) { const a = old.find(b => b.id === p.on), b = now.find(b => b.id === p.on); if (a && b && b.move) { p.x += b.x0 - a.x0; p.f += b.f0 - a.f0; p.y = b.y1; } }
