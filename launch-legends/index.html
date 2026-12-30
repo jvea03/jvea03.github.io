@@ -28,7 +28,9 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-ac
 <script>
 // The engine is stored compressed (38 MB down to 9), so unpack it as it arrives. See web/build.sh.
 (() => { const load = window.fetch; window.fetch = (file, options) => {
-  const name = (typeof file === 'string' ? file : file && file.url || '').split('?')[0]; if (!name.endsWith('index.wasm')) return load.call(window, file, options);
+  const name = (typeof file === 'string' ? file : file && file.url || '').split('?')[0]; // Always ask for the newest game file, so an update shows up at once. Unchanged files still come from the cache.
+  if (name.endsWith('index.pck')) return load.call(window, file, { ...options, cache: 'no-cache' });
+  if (!name.endsWith('index.wasm')) return load.call(window, file, options);
   return load.call(window, 'index.wasm.gz.bin').then(r => r.ok ? new Response(r.body.pipeThrough(new DecompressionStream('gzip')), { status: 200, headers: { 'content-type': 'application/wasm' } }) : r);
 }; })();
 </script>
@@ -38,7 +40,7 @@ const status = document.getElementById('status'), fill = document.querySelector(
 const fail = why => { console.error(why); document.getElementById('bar').hidden = true; notice.textContent = why; };
 const missing = Engine.getMissingFeatures({ threads: false });
 if (missing.length || !window.DecompressionStream) fail('This game needs a newer browser with 3D graphics (WebGL 2). Update yours, or try Chrome, Edge, Firefox or Safari.');
-else new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":5170856,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({ onProgress(now, all) { if (all > 0) { const k = Math.min(1, now / all); fill.style.width = k * 100 + '%'; if (k === 1) notice.textContent = 'Starting the engine'; } } })
+else new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":5224916,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({ onProgress(now, all) { if (all > 0) { const k = Math.min(1, now / all); fill.style.width = k * 100 + '%'; if (k === 1) notice.textContent = 'Starting the engine'; } } })
   .then(() => status.remove(), e => fail('The game could not start. Check your connection and reload the page. (' + (e && e.message || e) + ')'));
 addEventListener('contextmenu', e => e.preventDefault());
 </script>
