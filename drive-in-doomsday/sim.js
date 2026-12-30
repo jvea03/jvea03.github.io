@@ -1,4 +1,4 @@
-// Drive-In Doomsday: the rules, the snacks and the five monsters. No drawing here, so it can be tested on its own.
+// Drive-In Doomsday: the rules, the snacks and the ten monsters. No drawing here, so it can be tested on its own.
 const Sim = {};
 {
   const S = Sim, { PI, sin, cos, abs, min, max, hypot, atan2, floor, sign } = Math, TAU = PI * 2;
@@ -14,6 +14,11 @@ const Sim = {};
     { id: 'toaster', title: 'The Toaster From Tomorrow', star: 'Crumbsworth', tag: 'Tomorrow is burnt on both sides!', hp: [230, 250, 280], par: 125, r: 2.7, h: 4.6, tip: 'Hop over the hot wires as they sweep round.' },
     { id: 'saucer', title: 'Parking Lot Invaders', star: 'Admiral Blip', tag: 'They came for the good spots!', hp: [240, 270, 300], par: 135, r: 3, h: 2.4, fly: 4.6, tip: 'Keep moving when the beam is after you.' },
     { id: 'brain', title: 'The Brain That Ran for Mayor', star: 'Mayor Medulla', tag: 'A vote for him is a vote for DOOM!', hp: [260, 300, 340], par: 150, r: 2.5, h: 5.4, tip: 'Swat every yellow thought straight back at him.' },
+    { id: 'eye', title: 'The Eye That Wouldn’t Shut', star: 'Baron von Blink', tag: 'Look away while you still can!', hp: [250, 280, 320], par: 145, r: 2.2, h: 4.2, fly: 1.9, tip: 'His gaze is slow to turn. Keep running round him.' },
+    { id: 'tv', title: 'Do Not Adjust Your Set', star: 'Old Rabbit Ears', tag: 'There is nothing good on tonight!', hp: [260, 290, 330], par: 150, r: 2.6, h: 5, tip: 'Watch the colour bars. One stripe is always safe.' },
+    { id: 'tman', title: 'The Man Who Stood Like This', star: 'Stiff Stanley', tag: 'He cannot bend. He will not stop!', hp: [270, 300, 340], par: 155, r: 1.5, h: 6, tip: 'Slip through the gap when his little men march.' },
+    { id: 'plus', title: 'It All Adds Up', star: 'Professor Plus', tag: 'Your days are numbered!', hp: [280, 310, 350], par: 160, r: 2, h: 5.4, tip: 'Between the two halves of an equals sign, you are safe.' },
+    { id: 'splice', title: 'The Double Feature Creature', star: 'The Splice', tag: 'Every monster! One ticket!', hp: [340, 390, 450], par: 205, r: 3, h: 7.4, tip: 'You have seen every trick before. Watch which part wakes up.' },
   ];
   S.SNACKS = [
     { id: 'pop', name: 'Popcorn', say: 'Quick and straight, from any distance.', open: 0, every: .11, dmg: 1, v: 38, life: 1.1 },
@@ -23,28 +28,28 @@ const Sim = {};
   S.GOALS = f => ['Finish reel 1', 'Finish reel 2', 'Finish reel 3 and win', 'Win with 3 or more hearts', `Win in under ${floor(f.par / 60)}:${String(f.par % 60).padStart(2, '0')}`, 'Win the Late Show'];
 
   S.begin = (film, late = false, snack = 0, seed = 7) => {
-    const F = S.FILMS[film], B = { film, F, late, t: 0, seed, events: [], shots: [], pops: [], rings: [], zones: [], beams: [], mobs: [], over: false, won: false, view: 0, end: 0, bits: 0, n: 0 };
+    const F = S.FILMS[film], B = { film, F, late, t: 0, seed, events: [], shots: [], pops: [], rings: [], zones: [], beams: [], mobs: [], over: false, won: false, view: 0, end: 0, bits: 0, n: 0, st: F.id };
     B.pace = late ? 1.22 : 1; B.rest = late ? .62 : 1;
     B.p = { x: 0, y: 0, z: -10, vx: 0, vy: 0, vz: 0, ground: true, hp: late ? 3 : 5, top: late ? 3 : 5, inv: 0, dash: 0, dashCd: 0, dx: 0, dz: 1, air: 1, swat: 0, swatCd: 0, fire: 0, meter: 0, show: 0, snack, face: 0, buf: 0, coy: 0, fires: false, hurt: 0 };
     B.b = { x: 0, y: F.fly || 0, z: 4, r: F.r, h: F.h, face: PI, reel: 0, hp: F.hp[0] * (late ? 1.12 : 1), max: F.hp[0] * (late ? 1.12 : 1), inv: 2.2, wait: 2.2, pose: 'roar', pt: 0, mv: null, hit: 0, solid: true, turn: true };
     B.gen = brain(B); return B;
   };
   const rnd = B => { B.seed = (B.seed * 16807) % 2147483647; return (B.seed & 0xfffff) / 0x100000; };
-  const ev = (B, e, o = {}) => B.events.push({ e, ...o });
+  const ev = (B, e, o = {}) => B.events.push({ e, st: B.st, ...o });
   const inside = (o, m) => { const d = hypot(o.x, o.z), R = S.R - m; if (d > R) { o.x *= R / d; o.z *= R / d; } return o; };
 
   // --- things a monster can do. Each is a small script that waits by yielding seconds.
   const pose = (B, p) => { B.b.pose = p; B.b.pt = 0; };
   const aim = B => atan2(B.p.x - B.b.x, B.p.z - B.b.z);
-  const shot = (B, a, v, o = {}) => { const b = B.b, r = o.from === undefined ? b.r * .8 : o.from; B.shots.push({ id: ++B.n, x: b.x + sin(a) * r, y: 1, z: b.z + cos(a) * r, vx: sin(a) * v * B.pace, vy: 0, vz: cos(a) * v * B.pace, r: .42, g: 0, life: 6, kind: 'orb', ...o }); };
+  const shot = (B, a, v, o = {}) => { const b = B.b, r = o.from === undefined ? b.r * .8 : o.from; B.shots.push({ id: ++B.n, x: b.x + sin(a) * r, y: 1, z: b.z + cos(a) * r, vx: sin(a) * v * B.pace, vy: 0, vz: cos(a) * v * B.pace, r: .42, g: 0, life: 6, kind: 'orb', st: B.st, ...o }); };
   // A lobbed thing that comes down on a marked spot.
-  const lob = (B, x, z, T, o = {}) => { const b = B.b, y = o.y || b.y + b.h * .9, g = 18, q = inside({ x, z }, .5); T /= B.pace; B.shots.push({ id: ++B.n, x: b.x, y, z: b.z, vx: (q.x - b.x) / T, vz: (q.z - b.z) / T, vy: (.3 - y + g * T * T / 2) / T, r: .55, g, life: T + .02, kind: 'orb', land: 1.5, ...o }); B.zones.push({ id: ++B.n, x: q.x, z: q.z, r: 1.5, warn: T, on: 0, t: 0, kind: 'mark', soft: true }); };
-  const ring = (B, v = 9, o = {}) => B.rings.push({ id: ++B.n, x: B.b.x, z: B.b.z, r: B.b.r * .6, v: v * B.pace, h: .8, w: .45, gaps: null, kind: 'wave', ...o });
-  const zone = (B, x, z, r, warn, on = .3, o = {}) => { const q = inside({ x, z }, .3); B.zones.push({ id: ++B.n, x: q.x, z: q.z, r, warn: warn / (B.late ? 1.12 : 1), on, t: 0, kind: 'blast', ...o }); };
-  const beam = (B, a, o) => B.beams.push({ id: ++B.n, a, w: .35, len: 40, spin: 0, warn: 1, on: 3, t: 0, h: .75, kind: 'wire', ...o });
+  const lob = (B, x, z, T, o = {}) => { const b = B.b, y = o.y || b.y + b.h * .9, g = 18, q = inside({ x, z }, .5); T /= B.pace; B.shots.push({ id: ++B.n, x: b.x, y, z: b.z, vx: (q.x - b.x) / T, vz: (q.z - b.z) / T, vy: (.3 - y + g * T * T / 2) / T, r: .55, g, life: T + .02, kind: 'orb', land: 1.5, st: B.st, ...o }); B.zones.push({ id: ++B.n, x: q.x, z: q.z, r: 1.5, warn: T, on: 0, t: 0, kind: 'mark', soft: true, st: B.st }); };
+  const ring = (B, v = 9, o = {}) => B.rings.push({ id: ++B.n, x: B.b.x, z: B.b.z, r: B.b.r * .6, v: v * B.pace, h: .8, w: .45, gaps: null, kind: 'wave', st: B.st, ...o });
+  const zone = (B, x, z, r, warn, on = .3, o = {}) => { const q = inside({ x, z }, .3); B.zones.push({ id: ++B.n, x: q.x, z: q.z, r, warn: warn / (B.late ? 1.12 : 1), on, t: 0, kind: 'blast', st: B.st, ...o }); };
+  const beam = (B, a, o) => B.beams.push({ id: ++B.n, a, w: .35, len: 40, spin: 0, warn: 1, on: 3, t: 0, h: .75, kind: 'wire', st: B.st, ...o });
   const mob = (B, x, z, o) => { const q = inside({ x, z }, 1); B.mobs.push({ id: ++B.n, x: q.x, y: 0, z: q.z, r: .65, hp: 5, v: 4.4, t: rnd(B) * 2, kind: 'roll', born: B.t, ...o }); };
   function* go(B, x, z, T, hop = 0) { const b = B.b, q = inside({ x, z }, b.r + .4); b.mv = { x0: b.x, z0: b.z, x1: q.x, z1: q.z, t: 0, T, hop, y0: b.y }; yield T + S.STEP; }
-  function* slam(B, x, z, T, hop, v = 9, o = {}) { const b = B.b, q = inside({ x, z }, b.r + .4); pose(B, 'crouch'); yield .42 / B.pace; pose(B, 'leap'); ev(B, 'leap'); B.zones.push({ id: ++B.n, x: q.x, z: q.z, r: b.r + .5, warn: T, on: .12, t: 0, kind: 'land' }); yield* go(B, q.x, q.z, T, hop); pose(B, 'land'); ev(B, 'slam', { x: b.x, z: b.z }); ring(B, v, o); }
+  function* slam(B, x, z, T, hop, v = 9, o = {}) { const b = B.b, q = inside({ x, z }, b.r + .4); pose(B, 'crouch'); yield .42 / B.pace; pose(B, 'leap'); ev(B, 'leap'); B.zones.push({ id: ++B.n, x: q.x, z: q.z, r: b.r + .5, warn: T, on: .12, t: 0, kind: 'land', st: B.st }); yield* go(B, q.x, q.z, T, hop); pose(B, 'land'); ev(B, 'slam', { x: b.x, z: b.z }); ring(B, v, o); }
   // Fans: n shots side by side. One of them is yellow and can be swatted back.
   const fan = (B, n, spread, v, o = {}) => { const a = aim(B), hot = floor(rnd(B) * n); for (let i = 0; i < n; i++) shot(B, a + (n > 1 ? (i / (n - 1) - .5) * spread : 0), v, { hot: i === hot, ...o }); ev(B, 'spit'); };
 
@@ -59,7 +64,7 @@ const Sim = {};
     cricket: {
       *leap(B, n = 2) { for (let i = 0; i < n; i++) { const a = rnd(B) * TAU; yield* slam(B, B.p.x + sin(a) * 1.5, B.p.z + cos(a) * 1.5, .6, 7, 11); yield .28 * B.rest; } },
       *fiddle(B, n = 4) { pose(B, 'fiddle'); yield .65; let g = aim(B); for (let i = 0; i < n; i++) { g += (rnd(B) < .5 ? -1 : 1) * (.5 + rnd(B) * .35); ring(B, 6.6, { gaps: [g, g + PI], gw: .42, h: 9, w: .4, kind: 'sound' }); ev(B, 'fiddle', { n: i }); yield 1.12 * B.rest + .2; } },
-      *charge(B, n = 2) { for (let i = 0; i < n; i++) { const b = B.b, a = aim(B); pose(B, 'crouch'); b.turn = false; b.face = a; beam(B, a, { x: b.x, z: b.z, w: b.r * .8, warn: .9 / B.pace, on: 0, kind: 'lane' }); yield .9 / B.pace; pose(B, 'dash'); ev(B, 'charge'); const reach = -(b.x * sin(a) + b.z * cos(a)) + Math.sqrt(max(0, (b.x * sin(a) + b.z * cos(a)) ** 2 - b.x * b.x - b.z * b.z + (S.R - b.r - .4) ** 2)); yield* go(B, b.x + sin(a) * reach, b.z + cos(a) * reach, max(.16, reach / 30)); b.turn = true; pose(B, 'land'); yield .55 * B.rest; } },
+      *charge(B, n = 2, slow = .9) { for (let i = 0; i < n; i++) { const b = B.b, a = aim(B); pose(B, 'crouch'); b.turn = false; b.face = a; beam(B, a, { x: b.x, z: b.z, w: b.r + .4, warn: slow / B.pace, on: 0, kind: 'lane' }); yield slow / B.pace; pose(B, 'dash'); ev(B, 'charge'); const reach = -(b.x * sin(a) + b.z * cos(a)) + Math.sqrt(max(0, (b.x * sin(a) + b.z * cos(a)) ** 2 - b.x * b.x - b.z * b.z + (S.R - b.r - .4) ** 2)); yield* go(B, b.x + sin(a) * reach, b.z + cos(a) * reach, max(.16, reach / 30)); b.turn = true; pose(B, 'land'); yield .55 * B.rest; } },
       *spit(B, n = 12) { pose(B, 'spit'); yield .35; for (let i = 0; i < n; i++) { shot(B, aim(B) + sin(i * 1.1) * .22, 12.5, { kind: 'seed', hot: i % 5 === 4, y: 1.1 }); ev(B, 'tick'); yield .15; } yield .3; },
       *eggs(B, n = 3) { pose(B, 'shake'); yield .5; for (let i = 0; i < n; i++) { const a = aim(B) + (i - (n - 1) / 2) * 1; mob(B, B.b.x + sin(a) * 4, B.b.z + cos(a) * 4, { kind: 'hop', v: 5, hp: 4, r: .55 }); } ev(B, 'mobs'); yield .6; },
     },
@@ -85,8 +90,48 @@ const Sim = {};
       *stomp(B, n = 3) { for (let i = 0; i < n; i++) { yield* slam(B, B.p.x, B.p.z, .7, 4, 10); yield .32 * B.rest; } },
       *storm(B, n = 3) { pose(B, 'think'); ev(B, 'hum'); yield .4; for (let i = 0; i < n; i++) { const a = rnd(B) * PI, px = B.p.x, pz = B.p.z; for (let u = -3; u <= 3; u++) for (const k of i % 2 ? [-1, 1] : [0]) zone(B, px + sin(a) * u * 3.6 + cos(a) * k * 3, pz + cos(a) * u * 3.6 - sin(a) * k * 3, 1.75, .95, .3, { kind: 'bolt' }); ev(B, 'tick'); yield .8 * B.rest + .15; } yield .6; },
       *ballots(B, n = 10) { pose(B, 'pop'); yield .4; for (let i = 0; i < n; i++) { const a = rnd(B) * TAU, d = i % 2 ? 0 : 1.5 + rnd(B) * 5; lob(B, B.p.x + sin(a) * d, B.p.z + cos(a) * d, 1.15, { kind: 'ballot', hot: i % 4 === 3 }); ev(B, 'spit'); yield .19 * B.rest + .03; } yield .5; },
-      *spiral(B, T = 3.4) { yield* go(B, 0, 0, .8, 2); pose(B, 'spin'); yield .4; const a = rnd(B) * TAU; for (let i = 0; i < T / .17; i++) { const s = i < T / .34 ? 1 : -1; for (let k = 0; k < 4; k++) shot(B, a + s * i * .17 + k * TAU / 4, 7.4, { kind: 'orb', hot: k === 0 && i % 5 === 2 }); if (i % 2) ev(B, 'tick'); yield .17; } },
+      *spiral(B, T = 3.4) { yield* go(B, 0, 0, .8, 2); pose(B, 'spin'); yield .4; const a = rnd(B) * TAU; for (let i = 0; i < T / .17; i++) { const s = i < T / .34 ? 1 : -1; for (let k = 0; k < 4; k++) shot(B, a + s * i * .17 + k * TAU / 4, 7.4, { kind: 'badge', hot: k === 0 && i % 5 === 2 }); if (i % 2) ev(B, 'tick'); yield .17; } },
     },
+    eye: {
+      *gaze(B, T = 3) { pose(B, 'stare'); ev(B, 'hum'); const a = aim(B) + (rnd(B) < .5 ? -1.3 : 1.3); beam(B, a, { kind: 'gaze', w: .5, h: 9, warn: 1.1, on: T, track: .48 * B.pace }); yield 1.1; for (let i = 0; i < T / .75; i++) { if (B.b.reel > 0 && i % 2) fan(B, 3, 1.5, 9, { kind: 'lash' }); yield .75; } },
+      *tears(B, n = 8) { pose(B, 'cry'); yield .4; for (let i = 0; i < n; i++) { const a = rnd(B) * TAU, d = i % 2 ? 0 : 1.5 + rnd(B) * 4.5; lob(B, B.p.x + sin(a) * d, B.p.z + cos(a) * d, 1.1, { kind: 'tear', hot: i % 4 === 2 }); ev(B, 'spit'); yield .22 * B.rest + .02; } yield .5; },
+      *lashes(B, n = 3) { for (let i = 0; i < n; i++) { pose(B, 'wide'); yield .3; fan(B, 6 + i % 2, 1.7, 11.5, { kind: 'lash' }); yield .5 * B.rest; } },
+      *blink(B, n = 3) { for (let i = 0; i < n; i++) { const b = B.b; pose(B, 'blink'); ev(B, 'blink', { x: b.x, y: b.y + 2, z: b.z }); yield .34; const a = atan2(b.x - B.p.x, b.z - B.p.z) + (rnd(B) < .5 ? 1 : -1) * (1.2 + rnd(B) * .9), q = inside({ x: B.p.x + sin(a) * 9, z: B.p.z + cos(a) * 9 }, b.r + .5); b.x = q.x; b.z = q.z; b.face = aim(B); pose(B, 'wide'); yield .4; fan(B, 5, 1, 10.5, { kind: 'lash' }); yield .5 * B.rest; } },
+      *hypno(B, n = 4) { pose(B, 'hypno'); yield .6; let g = aim(B); for (let i = 0; i < n; i++) { g += .75; ring(B, 6.8, { gaps: [g, g + PI], gw: .44, h: 9, w: .4, kind: 'sound' }); ev(B, 'fiddle', { n: i }); yield 1.05 * B.rest + .2; } },
+      *veins(B, n = 3) { pose(B, 'stare'); yield .35; for (let i = 0; i < n; i++) { const a = aim(B), k = 7; for (let q = 0; q < k; q++) for (let u = 0; u < 4; u++) zone(B, B.b.x + sin(a + q * TAU / k + sin(u * 2) * .1) * (3 + u * 3.4), B.b.z + cos(a + q * TAU / k + sin(u * 2) * .1) * (3 + u * 3.4), 1.25, .85 + u * .1, .3, { kind: 'vein' }); ev(B, 'tick'); yield 1.25 * B.rest + .1; } },
+      *peepers(B, n = 3) { pose(B, 'shake'); yield .5; for (let i = 0; i < n; i++) { const a = i * TAU / n + rnd(B); mob(B, B.b.x + sin(a) * 3.4, B.b.z + cos(a) * 3.4, { kind: 'peep', v: 4.6 }); } ev(B, 'mobs'); yield .7; },
+    },
+    tv: {
+      // Seven stripes cover the whole floor, except for one or two.
+      *bars(B, n = 2) { pose(B, 'bars'); ev(B, 'ding'); yield .4; for (let i = 0; i < n; i++) { const a = i % 2 ? 0 : PI / 2, c = cos(a), s = sin(a), here = clamp(Math.round((B.p.x * c - B.p.z * s) / 4.7), -3, 3), safe = clamp(here + (rnd(B) < .5 ? -1 : 1), -3, 3); for (let k = -3; k <= 3; k++) if (k !== safe) beam(B, a, { kind: 'bar', c: k + 3, x: c * k * 4.7 - s * 18, z: -s * k * 4.7 - c * 18, w: 2.1, h: 9, warn: 1.35 / (B.late ? 1.15 : 1), on: .4 }); yield 1.35; ev(B, 'boom', { k: 'bar', x: 0, z: 0 }); yield .75 * B.rest; } },
+      *snow(B, T = 2.4) { pose(B, 'snow'); ev(B, 'zap'); yield .45; for (let i = 0; i < T / .12; i++) { for (let k = 0; k < 2; k++) shot(B, aim(B) + (rnd(B) - .5) * (k ? 5.5 : 1.5), 6.5 + rnd(B) * 3.5, { kind: 'pixel', hot: !k && i % 7 === 4 }); if (i % 2) ev(B, 'tick'); yield .12; } },
+      *western(B, n = 10) { pose(B, 'western'); yield .5; for (let i = 0; i < n; i++) { shot(B, aim(B) + (i % 3 - 1) * .24, 13, { kind: 'slug', hot: i % 5 === 3 }); ev(B, 'spit'); yield .19; } yield .3; },
+      *weather(B, n = 9) { pose(B, 'weather'); ev(B, 'hum'); yield .5; for (let i = 0; i < n; i++) { const a = rnd(B) * TAU, d = i % 3 ? 2 + rnd(B) * 6 : 0; zone(B, B.p.x + sin(a) * d, B.p.z + cos(a) * d, 1.9, 1, .28, { kind: 'bolt' }); yield .2 * B.rest + .03; } yield .8; },
+      *sport(B, n = 7) { pose(B, 'sport'); yield .45; for (let i = 0; i < n; i++) { const q = i % 2 ? 0 : 1; lob(B, B.p.x + (rnd(B) - .5) * 8 * q, B.p.z + (rnd(B) - .5) * 8 * q, 1.05, { kind: 'ball', hot: i % 3 === 1 }); ev(B, 'pop'); yield .24 * B.rest + .02; } yield .5; },
+      *aerial(B, T = 4) { yield* go(B, 0, 0, .8, 2); pose(B, 'snow'); const a = aim(B) + PI / 2, s = rnd(B) < .5 ? -1 : 1; for (const k of [0, PI]) beam(B, a + k, { kind: 'aerial', spin: s * 1.3 * B.pace, warn: 1, on: T }); ev(B, 'hum'); yield T + 1.1; },
+      *stomp(B, n = 2) { for (let i = 0; i < n; i++) { yield* slam(B, B.p.x * .8, B.p.z * .8, .65, 3.5, 9.5); yield .4 * B.rest; } },
+    },
+    tman: {
+      *slide(B, n = 2) { yield* ACTS.cricket.charge(B, n, 1.25); },
+      *arms(B, T = 4) { yield* go(B, 0, 0, .7); pose(B, 'sink'); ev(B, 'hum'); const a = aim(B) + PI / 2, s = rnd(B) < .5 ? -1 : 1; for (const k of [0, PI]) beam(B, a + k, { kind: 'arm', spin: s * 1.4 * B.pace, warn: 1, on: T, len: 19 }); yield T + 1.1; },
+      // A row of little men marches across the floor. There is always a gap.
+      *march(B, n = 3) { pose(B, 'point'); yield .4; let hole = 0; for (let i = 0; i < n; i++) { const a = B.view + PI + (i % 2 ? PI / 2 : 0), c = cos(a), s = sin(a), here = (B.p.x * c - B.p.z * s) / 2.1; hole = clamp(Math.round(here + (rnd(B) < .5 ? -2 : 2)), -3, 3); for (let k = -5; k <= 5; k++) if (abs(k - hole) > .9) B.shots.push({ id: ++B.n, x: c * k * 2.1 - s * 14.5, y: 1, z: -s * k * 2.1 - c * 14.5, vx: s * 6.6 * B.pace, vy: 0, vz: c * 6.6 * B.pace, r: .5, g: 0, life: 6, kind: 'mini', st: B.st, hot: abs(k - hole) === 3 && k % 2 !== 0 }); ev(B, 'mobs'); yield 1.75 * B.rest + .25; } },
+      *drop(B, n = 3) { for (let i = 0; i < n; i++) { yield* slam(B, B.p.x, B.p.z, .85, 13, 10); yield .35 * B.rest; } },
+      *glitch(B, n = 3) { for (let i = 0; i < n; i++) { const b = B.b; pose(B, 'glitch'); ev(B, 'blink', { x: b.x, y: 3, z: b.z }); yield .32; const a = rnd(B) * TAU, q = inside({ x: B.p.x + sin(a) * 7.5, z: B.p.z + cos(a) * 7.5 }, 2); b.x = q.x; b.z = q.z; b.face = aim(B); for (let k = 0; k < 5; k++) { const e = k * TAU / 5 + rnd(B), d = k ? 3.4 : 0; zone(B, B.p.x + sin(e) * d, B.p.z + cos(e) * d, 1.6, .85, .3, { kind: 'grid' }); } ev(B, 'tick'); yield .95 * B.rest + .1; } },
+      *hats(B, n = 3) { for (let i = 0; i < n; i++) { pose(B, 'point'); yield .3; fan(B, 5, 1.3, 10.5, { kind: 'hat' }); yield .45 * B.rest; } },
+    },
+    plus: {
+      *cross(B, n = 4) { pose(B, 'spin'); ev(B, 'hum'); yield .4; for (let i = 0; i < n; i++) { zone(B, B.p.x, B.p.z, 6.5, .95, .3, { kind: 'sum', arm: 1.05, a: i % 2 ? PI / 4 : 0 }); ev(B, 'tick'); yield .72 * B.rest + .12; } yield .6; },
+      *rulers(B, T = 4) { yield* go(B, 0, 0, .8, 2); pose(B, 'spin'); const a = aim(B) + PI / 4, s = rnd(B) < .5 ? -1 : 1; for (let k = 0; k < 4; k++) beam(B, a + k * PI / 2, { kind: 'ruler', spin: s * .85 * B.pace, warn: 1, on: T, len: 19 }); ev(B, 'hum'); yield T + 1.1; },
+      *numbers(B, n = 3) { for (let i = 0; i < n; i++) { pose(B, 'spit'); yield .28; fan(B, 5 + i % 2, 1.4, 10, { kind: ['n1', 'n2', 'n3'][i % 3] }); yield .42 * B.rest; } },
+      // An equals sign: two bars, with a safe strip between them.
+      *equals(B, n = 3) { pose(B, 'point'); yield .35; for (let i = 0; i < n; i++) { const a = i % 2 ? aim(B) + PI / 2 : aim(B), c = cos(a), s = sin(a); for (const k of [-1, 1]) beam(B, a, { kind: 'equal', x: B.p.x + c * k * 2.6 - s * 34, z: B.p.z - s * k * 2.6 - c * 34, len: 70, w: 1.35, h: 9, warn: .95, on: .35 }); yield .95; ev(B, 'boom', { k: 'bar', x: B.p.x, z: B.p.z }); yield .5 * B.rest; } },
+      // One, then two, then four.
+      *sums(B, n = 2) { for (let i = 0; i < n; i++) { pose(B, 'shake'); yield .4; for (let k = 0; k < 2 ** i; k++) { const a = aim(B) + (k - (2 ** i - 1) / 2) * 1.1; mob(B, B.b.x + sin(a) * 3.6, B.b.z + cos(a) * 3.6, { kind: 'add', v: 4.8, hp: 4, r: .55 }); } ev(B, 'mobs'); yield .8; } },
+      *roll(B, n = 2) { yield* ACTS.cricket.charge(B, n); },
+      *spiral(B, T = 3) { yield* go(B, 0, 0, .8, 2); pose(B, 'spin'); yield .4; const a = rnd(B) * TAU; for (let i = 0; i < T / .2; i++) { for (let k = 0; k < 4; k++) shot(B, a + i * .13 + k * PI / 2, 7.6, { kind: ['n1', 'n2', 'n3'][(i + k) % 3], hot: k === i % 4 && i % 4 === 1 }); ev(B, 'tick'); yield .2; } },
+    },
+    splice: {},
   };
   // What each monster does in each reel, in order. A reel starts with something new, then repeats.
   const PLAN = {
@@ -95,11 +140,17 @@ const Sim = {};
     toaster: [[['sparks', 3], ['toast', 8], ['stomp', 2]], [['wires', 2], ['toast', 11], ['sparks', 4], ['stomp', 2]], [['crumbs', 2.6], ['wires', 3], ['toast', 14], ['stomp', 3], ['sparks', 4]]],
     saucer: [[['spokes', 3], ['hover'], ['bombs', 2], ['tractor', 3]], [['drones', 2], ['tractor', 3.6], ['rays', 2], ['bombs', 2], ['spokes', 4]], [['crash', 2], ['rays', 3], ['tractor', 3.6], ['spokes', 5], ['drones', 2], ['bombs', 3]]],
     brain: [[['think', 5], ['ballots', 8], ['stomp', 2], ['speech', 3]], [['storm', 3], ['think', 6], ['speech', 4], ['stomp', 3], ['ballots', 10]], [['spiral', 3.4], ['storm', 4], ['speech', 4], ['think', 7], ['stomp', 3], ['ballots', 12]]],
+    eye: [[['lashes', 2], ['gaze', 2.6], ['tears', 6]], [['blink', 3], ['gaze', 3], ['peepers', 3], ['tears', 8]], [['veins', 3], ['hypno', 4], ['blink', 3], ['gaze', 3.4], ['tears', 10], ['lashes', 3]]],
+    tv: [[['western', 8], ['weather', 7], ['sport', 6]], [['bars', 2], ['snow', 2.2], ['stomp', 2], ['weather', 9]], [['aerial', 3.6], ['bars', 3], ['snow', 2.6], ['sport', 8], ['western', 11], ['stomp', 2]]],
+    tman: [[['hats', 2], ['march', 2], ['drop', 2]], [['slide', 2], ['march', 3], ['glitch', 3], ['hats', 3]], [['arms', 4], ['drop', 3], ['glitch', 4], ['march', 3], ['slide', 2], ['hats', 3]]],
+    plus: [[['numbers', 2], ['cross', 3], ['sums', 2]], [['equals', 3], ['numbers', 3], ['roll', 2], ['cross', 4]], [['rulers', 4], ['cross', 5], ['equals', 4], ['sums', 2], ['spiral', 2.8], ['roll', 2]]],
+    // The Splice borrows from everyone. Each reel wakes up different parts.
+    splice: [[['jelly.hops', 2], ['toaster.toast', 8], ['tman.march', 2], ['cricket.fiddle', 3], ['tv.western', 8]], [['eye.gaze', 2.8], ['plus.cross', 4], ['brain.think', 5], ['tv.bars', 2], ['jelly.cherries', 3]], [['saucer.spokes', 3], ['toaster.wires', 2, 3.6], ['eye.tears', 9], ['plus.equals', 3], ['brain.storm', 3], ['tman.hats', 3], ['jelly.hops', 2]]],
   };
   S.ACTS = ACTS; S.PLAN = PLAN;
   function* brain(B) {
     const k = B.F.id; let i = 0;
-    for (;;) { const plan = PLAN[k][B.b.reel], a = plan[i++ % plan.length]; yield* ACTS[k][a[0]](B, ...a.slice(1)); pose(B, B.F.fly ? 'fly' : 'idle'); yield .75 * B.rest; }
+    for (;;) { const plan = PLAN[k][B.b.reel], a = plan[i++ % plan.length], [who, what] = a[0].includes('.') ? a[0].split('.') : [k, a[0]]; B.st = B.b.part = who; yield* ACTS[who][what](B, ...a.slice(1)); B.b.part = ''; pose(B, B.F.fly ? 'fly' : 'idle'); yield .75 * B.rest; }
   }
 
   // --- damage
@@ -116,6 +167,7 @@ const Sim = {};
     const p = B.p; if (p.inv > 0 || p.dash > 0 || p.show > 0 || B.over) return false; p.hp--; p.inv = 1.5; p.hurt = .35; const a = atan2(p.x - x, p.z - z); p.vx = sin(a) * 9; p.vz = cos(a) * 9; ev(B, 'ouch', { x: p.x, y: p.y + 1, z: p.z });
     if (p.hp <= 0) { B.over = true; B.end = B.t; ev(B, 'lose'); } return true;
   };
+  const inZone = S.inZone = (o, x, z) => { const dx = x - o.x, dz = z - o.z; if (hypot(dx, dz) > o.r + .1) return false; if (!o.arm) return true; const c = cos(o.a), s = sin(o.a); return min(abs(dx * c - dz * s), abs(dx * s + dz * c)) < o.arm + .1; };
   const touching = (p, x, y, z, r) => hypot(p.x - x, p.z - z) < r + .34 && y > p.y - r && y < p.y + 1.5 + r;
 
   S.target = B => { const p = B.p, b = B.b; let best = { x: b.x, y: b.y + b.h * .5, z: b.z }, d = 6; for (const m of B.mobs) { const q = hypot(m.x - p.x, m.z - p.z); if (q < d) { d = q; best = { x: m.x, y: m.y + .6, z: m.z }; } } return best; };
@@ -181,10 +233,10 @@ const Sim = {};
     for (const o of B.rings) { o.r += o.v * dt; const d = hypot(p.x - o.x, p.z - o.z); if (abs(d - o.r) < o.w + .1 && p.y < o.h) { const a = atan2(p.x - o.x, p.z - o.z); if (!o.gaps || !o.gaps.some(g => abs(wrap(a - g)) < o.gw)) hurt(B, o.x, o.z); } }
     B.rings = B.rings.filter(o => o.r < S.R * 2.1);
 
-    for (const o of B.zones) { o.t += dt; if (o.chase && o.t > .3) { const dx = p.x - o.x, dz = p.z - o.z, d = hypot(dx, dz) || 1, v = min(o.chase * dt, d); o.x += dx / d * v; o.z += dz / d * v; b.x += (o.x - b.x) * min(1, dt * 4); b.z += (o.z - b.z) * min(1, dt * 4); } if (!o.lit && o.t >= o.warn) { o.lit = true; if (!o.soft) ev(B, 'boom', { x: o.x, z: o.z, k: o.kind, r: o.r }); } if (o.lit && !o.soft && o.t < o.warn + o.on && hypot(p.x - o.x, p.z - o.z) < o.r + .1 && p.y < 5) hurt(B, o.x, o.z); }
+    for (const o of B.zones) { o.t += dt; if (o.chase && o.t > .3) { const dx = p.x - o.x, dz = p.z - o.z, d = hypot(dx, dz) || 1, v = min(o.chase * dt, d); o.x += dx / d * v; o.z += dz / d * v; b.x += (o.x - b.x) * min(1, dt * 4); b.z += (o.z - b.z) * min(1, dt * 4); } if (!o.lit && o.t >= o.warn) { o.lit = true; if (!o.soft) ev(B, 'boom', { x: o.x, z: o.z, k: o.kind, r: o.r }); } if (o.lit && !o.soft && o.t < o.warn + o.on && inZone(o, p.x, p.z) && p.y < 5) hurt(B, o.x, o.z); }
     B.zones = B.zones.filter(o => o.t < o.warn + o.on);
 
-    for (const o of B.beams) { o.t += dt; const lit = o.t >= o.warn; if (lit) { o.a += o.spin * dt; if (!o.lit) { o.lit = true; if (o.on) ev(B, 'zap'); } } const x = o.x === undefined ? b.x : o.x, z = o.z === undefined ? b.z : o.z; if (lit && o.t < o.warn + o.on) { const dx = p.x - x, dz = p.z - z, f = dx * sin(o.a) + dz * cos(o.a), sd = abs(dx * cos(o.a) - dz * sin(o.a)); if (f > 0 && f < o.len && sd < o.w + .28 && p.y < o.h) hurt(B, p.x - sin(o.a), p.z - cos(o.a)); } }
+    for (const o of B.beams) { o.t += dt; const lit = o.t >= o.warn; if (lit) { o.a += o.track ? clamp(wrap(aim(B) - o.a), -o.track * dt, o.track * dt) : o.spin * dt; if (!o.lit) { o.lit = true; if (o.on) ev(B, 'zap'); } } const x = o.x === undefined ? b.x : o.x, z = o.z === undefined ? b.z : o.z; if (lit && o.t < o.warn + o.on) { const dx = p.x - x, dz = p.z - z, f = dx * sin(o.a) + dz * cos(o.a), sd = abs(dx * cos(o.a) - dz * sin(o.a)); if (f > 0 && f < o.len && sd < o.w + .28 && p.y < o.h) hurt(B, p.x - sin(o.a), p.z - cos(o.a)); } }
     B.beams = B.beams.filter(o => o.t < o.warn + o.on);
 
     for (const m of B.mobs) {
