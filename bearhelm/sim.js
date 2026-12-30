@@ -1,4 +1,4 @@
-// Scarecrow Skirmish: the rules. Fighters, blows, bots, maps and the four kinds of battle. No drawing here, so it also runs in Node.
+// Bearhelm: the rules. Fighters, blows, bots, maps and the four kinds of battle. No drawing here, so it also runs in Node.
 const Sim = {};
 {
   const S = Sim, TAU = Math.PI * 2;
@@ -9,57 +9,75 @@ const Sim = {};
   const G = 15;
 
   // --- fighters. w, h, r: seconds to wind up, strike and recover. arc: half the angle the blow covers.
+  // len: hand to tip of the weapon. seq: the shape of each blow in a quick run of three.
   S.CLASSES = {
-    thresher: { name: 'Pip Thresh', role: 'Corn knife', about: 'Quick, wide cuts that catch two or three at once. A good place to start.', hp: 115, sp: 5.5, st: 100, block: 1, skill: 'whirl', open: 0,
-      L: { w: .24, h: .16, r: .24, dmg: 26, reach: 2.7, arc: 1.25, kind: 'side' }, H: { w: .5, h: .14, r: .42, dmg: 50, reach: 2.9, arc: .55, kind: 'over', lunge: 3 } },
-    barndoor: { name: 'Barnaby Latch', role: 'Barn door and mallet', about: 'Hides the whole team behind a door. Blocking costs him very little.', hp: 145, sp: 4.8, st: 120, block: .42, skill: 'rush', open: 0,
-      L: { w: .28, h: .13, r: .3, dmg: 23, reach: 2.4, arc: .8, kind: 'over' }, H: { w: .42, h: .16, r: .42, dmg: 30, reach: 2.4, arc: .9, kind: 'bash', lunge: 6, stun: .8 } },
-    forker: { name: 'Hettie Tines', role: 'Pitchfork', about: 'Longest reach in the field. Keep them at the pointy end.', hp: 100, sp: 5.3, st: 100, block: 1.15, skill: 'vault', open: 0,
-      L: { w: .27, h: .13, r: .26, dmg: 25, reach: 3.9, arc: .3, kind: 'thrust' }, H: { w: .48, h: .15, r: .44, dmg: 47, reach: 4.2, arc: .3, kind: 'thrust', lunge: 9 } },
-    stumper: { name: 'Old Clump', role: 'Tree stump on a stick', about: 'Slow, stubborn and very heavy. His big blows go straight through a guard.', hp: 135, sp: 4.7, st: 110, block: .9, skill: 'pound', open: 1, tough: true,
-      L: { w: .42, h: .18, r: .36, dmg: 38, reach: 2.9, arc: 1.3, kind: 'side' }, H: { w: .68, h: .14, r: .55, dmg: 70, reach: 3.1, arc: .65, kind: 'over', lunge: 3, crush: true } },
-    slinger: { name: 'Wren Pocket', role: 'Crabapple sling', about: 'Hold to stretch, let go to shoot. Hits to the head hurt more.', hp: 82, sp: 5.4, st: 100, block: 1.4, skill: 'jar', open: 2, ranged: true,
-      L: { w: .2, h: .1, r: .3, dmg: 14, reach: 1.9, arc: .8, kind: 'kick' }, H: { w: .3, h: .1, r: .3, dmg: 14, reach: 1.9, arc: .8, kind: 'kick' } },
-    mender: { name: 'Nan Bobbin', role: 'Needle and lantern', about: 'Allies near her lantern slowly mend. She restuffs the fallen twice as fast.', hp: 95, sp: 5.5, st: 100, block: 1.1, skill: 'stitch', open: 3, aura: 4,
-      L: { w: .26, h: .14, r: .26, dmg: 19, reach: 3, arc: .4, kind: 'thrust' }, H: { w: .5, h: .16, r: .4, dmg: 36, reach: 3, arc: 1.2, kind: 'side' } },
+    thresher: { name: 'Ser Bruno Oakpaw', role: 'Longsword', about: 'Quick, wide cuts that catch two or three at once. A good place to start.', hp: 115, sp: 5.5, st: 100, block: 1, skill: 'whirl', open: 0, len: 1.5,
+      L: { w: .24, h: .19, r: .24, dmg: 26, seq: ['side', 'side', 'diag'], lunge: 4 }, H: { w: .5, h: .18, r: .42, dmg: 50, kind: 'over', lunge: 6 } },
+    barndoor: { name: 'Barnaby Boulder', role: 'Tower shield and mace', about: 'A wall with legs. Blocking costs him very little.', hp: 145, sp: 4.8, st: 120, block: .42, skill: 'rush', open: 0, len: .95,
+      L: { w: .28, h: .17, r: .28, dmg: 23, seq: ['diag', 'side', 'over'], lunge: 5 }, H: { w: .42, h: .18, r: .42, dmg: 30, kind: 'bash', lunge: 10, stun: .8 } },
+    forker: { name: 'Hettie Thornclaw', role: 'Winged spear', about: 'Longest reach on the field. Keep them at the pointy end.', hp: 100, sp: 5.3, st: 100, block: 1.15, skill: 'vault', open: 0, len: 2.05,
+      L: { w: .27, h: .16, r: .26, dmg: 25, seq: ['thrust', 'thrust', 'side'], lunge: 4 }, H: { w: .48, h: .18, r: .44, dmg: 47, kind: 'thrust', lunge: 11 } },
+    stumper: { name: 'Old Grumbold', role: 'War hammer', about: 'Slow, stubborn and very heavy. His big blows go straight through a guard.', hp: 135, sp: 4.7, st: 110, block: .9, skill: 'pound', open: 1, tough: true, len: 1.5,
+      L: { w: .42, h: .22, r: .36, dmg: 38, seq: ['side', 'side', 'over'], lunge: 4 }, H: { w: .68, h: .18, r: .55, dmg: 70, kind: 'over', lunge: 6, crush: true } },
+    slinger: { name: 'Wren Honeydew', role: 'Longbow', about: 'Hold to draw, let go to loose. Hits to the head hurt more.', hp: 82, sp: 5.4, st: 100, block: 1.4, skill: 'jar', open: 2, ranged: true, len: .4,
+      L: { w: .2, h: .12, r: .3, dmg: 14, kind: 'kick', lunge: 5 }, H: { w: .3, h: .12, r: .3, dmg: 14, kind: 'kick', lunge: 5 } },
+    mender: { name: 'Nan Snowmantle', role: 'Dawn staff', about: 'Allies near her light slowly mend. She rallies the fallen twice as fast.', hp: 95, sp: 5.5, st: 100, block: 1.1, skill: 'stitch', open: 3, aura: 4, len: 1.25,
+      L: { w: .26, h: .17, r: .26, dmg: 19, seq: ['side', 'thrust', 'side'], lunge: 5 }, H: { w: .5, h: .2, r: .4, dmg: 36, kind: 'diag', lunge: 7 } },
   };
   S.CHAMPS = {
-    bonfire: { name: 'The Bonfire', role: 'Burns the front line', about: 'A wicker giant with a fire inside. Breathes a wave of flame.', hp: 430, sp: 5.4, st: 200, block: .5, skill: 'flame', open: 0, size: 1.55,
-      L: { w: .28, h: .2, r: .24, dmg: 46, reach: 3.7, arc: 1.4, kind: 'side' }, H: { w: .48, h: .16, r: .4, dmg: 82, reach: 4, arc: .9, kind: 'over', lunge: 4, crush: true } },
-    gale: { name: 'Granny Gale', role: 'Fast and slippery', about: 'A copper weathervane that came down to dance. Blows straight through a whole crowd.', hp: 310, sp: 7.4, st: 200, block: .8, skill: 'gust', open: 4, size: 1.35,
-      L: { w: .17, h: .14, r: .16, dmg: 36, reach: 3.2, arc: 1.2, kind: 'side' }, H: { w: .34, h: .14, r: .3, dmg: 62, reach: 3.9, arc: .5, kind: 'thrust', lunge: 9 } },
-    orchard: { name: 'Old Orchard', role: 'Shelters the team', about: 'A walking apple tree. Roots trip the enemy while apples mend friends.', hp: 580, sp: 4.6, st: 240, block: .35, skill: 'roots', open: 6, size: 1.7,
-      L: { w: .36, h: .2, r: .3, dmg: 40, reach: 3.8, arc: 1.4, kind: 'side' }, H: { w: .56, h: .16, r: .46, dmg: 72, reach: 4, arc: 1, kind: 'over', lunge: 2, crush: true } },
+    bonfire: { name: 'The Cinderclaw', role: 'Burns the front line', about: 'A black bear in burning iron with a greatsword to match. Breathes a wave of flame.', hp: 430, sp: 5.4, st: 200, block: .5, skill: 'flame', open: 0, size: 1.5, len: 1.85,
+      L: { w: .28, h: .22, r: .24, dmg: 46, seq: ['side', 'side', 'diag'], lunge: 4 }, H: { w: .48, h: .2, r: .4, dmg: 82, kind: 'over', lunge: 7, crush: true } },
+    gale: { name: 'Lady Tempest', role: 'Fast and slippery', about: 'A winged white bear wrapped in a storm. Blows straight through a whole crowd.', hp: 310, sp: 7.4, st: 200, block: .8, skill: 'gust', open: 4, size: 1.3, len: 1.75,
+      L: { w: .18, h: .16, r: .16, dmg: 36, seq: ['side', 'side', 'thrust'], lunge: 5 }, H: { w: .34, h: .18, r: .3, dmg: 62, kind: 'thrust', lunge: 11 } },
+    orchard: { name: 'Elder Mossback', role: 'Shelters the team', about: 'A bear grown from ancient oak, woken up angry. Roots trip the enemy while its light mends friends.', hp: 580, sp: 4.6, st: 240, block: .35, skill: 'roots', open: 6, size: 1.65, len: 1.6,
+      L: { w: .36, h: .24, r: .3, dmg: 40, seq: ['side', 'side', 'over'], lunge: 3 }, H: { w: .56, h: .2, r: .46, dmg: 72, kind: 'over', lunge: 4, crush: true } },
   };
   S.BOSSES = {
-    moulder: { name: 'Lord Moulder', role: 'Boss', hp: 2900, sp: 3.9, st: 400, block: .5, skill: 'bpound', size: 2.5, boss: true, tough: true,
-      L: { w: .62, h: .26, r: .6, dmg: 40, reach: 5.2, arc: 1.4, kind: 'side' }, H: { w: .95, h: .18, r: .85, dmg: 66, reach: 5.4, arc: .7, kind: 'over', crush: true } },
-    chaff: { name: 'King Chaff', role: 'Boss', hp: 3400, sp: 4.5, st: 400, block: .5, skill: 'bwhirl', size: 2.8, boss: true, tough: true,
-      L: { w: .55, h: .24, r: .5, dmg: 44, reach: 5.4, arc: 1.4, kind: 'side' }, H: { w: .85, h: .18, r: .75, dmg: 72, reach: 5.6, arc: .8, kind: 'over', crush: true } },
+    moulder: { name: 'Lord Hollowmaw', role: 'Boss', hp: 2650, sp: 3.9, st: 400, block: .5, skill: 'bpound', size: 2.4, len: 1.9, boss: true, tough: true,
+      L: { w: .66, h: .32, r: .6, dmg: 40, seq: ['side', 'side', 'side'] }, H: { w: .95, h: .22, r: .85, dmg: 66, kind: 'over', crush: true } },
+    chaff: { name: 'King Grimmaw', role: 'Boss', hp: 3150, sp: 4.5, st: 400, block: .5, skill: 'bwhirl', size: 2.6, len: 1.9, boss: true, tough: true,
+      L: { w: .58, h: .3, r: .5, dmg: 44, seq: ['side', 'side', 'diag'] }, H: { w: .85, h: .22, r: .75, dmg: 72, kind: 'over', crush: true } },
   };
-  S.KICK = { w: .2, h: .12, r: .34, dmg: 8, reach: 2, arc: .7, kind: 'kick', lunge: 3 };
+  S.KICK = { w: .2, h: .14, r: .34, dmg: 8, kind: 'kick', lunge: 7, reach: 1.2 };
+  for (const t of [S.CLASSES, S.CHAMPS, S.BOSSES]) for (const c of Object.values(t)) for (const a of [c.L, c.H]) { const k = a.kind || a.seq[0]; a.reach = (k === 'kick' ? 1.2 : k === 'bash' ? 1.15 : k === 'thrust' ? .72 + c.len : .62 + c.len) * (c.size || 1); }
+
+  // --- where the weapon is. The drawing uses this too, so what you see is what hits.
+  // f runs from 0, drawn back, to 1, followed through. Returned in the fighter's own space: x left, y up, z ahead.
+  const swift = f => f < .5 ? 2 * f * f : 1 - 2 * (1 - f) * (1 - f);
+  S.blade = (u, f, o = {}) => {
+    const e = swift(clamp(f, 0, 1)), k = u.kind, fl = u.flip || 1, pit = u.pit || 0, len = S.stats(u).len, low = 1 - .17 * ((u.size || 1) - 1); o.a = -1; let az = 0, el = 0;
+    if (k === 'kick') { o.x = -.12; o.y = lerp(.75, .95, e); o.z = lerp(.1, .3, e); o.dx = 0; o.dy = lerp(-.5, .12, e); o.dz = 1; o.len = lerp(.3, .85, e); o.a = lerp(-1, 1, e); }
+    else if (k === 'bash') { const z = lerp(.3, .95, e); o.x = .42; o.y = 1.15 * low; o.z = z; o.dx = -1; o.dy = 0; o.dz = 0; o.len = .84; }
+    else if (k === 'thrust') { o.x = lerp(-.26, -.05, e); o.y = lerp(1.16, 1.22, e) * low; o.z = lerp(-.3, .7, e); o.dx = lerp(.06, .02, e); o.dy = Math.sin(pit); o.dz = Math.cos(pit); o.len = len; }
+    else {
+      if (k === 'over') { el = lerp(2.4, -.5, e) + pit * e; az = fl * .1; o.x = -.06; o.y = (1.18 + .52 * Math.sin(clamp(el, 0, 1.75))) * low; o.z = .16 + .46 * Math.cos(el * .8); }
+      else { const d = k === 'diag'; az = fl * lerp(d ? -1.5 : -1.8, d ? 1.25 : 1.65, e); el = (d ? lerp(1.15, -.55, e) : lerp(.3, -.14, e)) + pit * (1 - Math.abs(e - .5)); const h = az * .62; o.x = Math.sin(h) * .46; o.y = (d ? lerp(1.62, .95, e) : lerp(1.3, 1.14, e)) * low; o.z = .16 + Math.cos(h) * .46; }
+      o.dx = Math.sin(az) * Math.cos(el); o.dy = Math.sin(el); o.dz = Math.cos(az) * Math.cos(el); o.len = len;
+    }
+    o.az = az; o.el = el; o.a = lerp(-1, 1, e); return o;
+  };
   S.SKILLS = {
-    whirl: ['Whirligig', 'Spin and cut everyone around you', 13], rush: ['Door dash', 'Charge behind the door and flatten people', 13], vault: ['Pole vault', 'Leap forward and land hard', 12], pound: ['Ground pound', 'Knock down everyone nearby', 15], jar: ['Cider jar', 'Throw a jar that bursts', 13], stitch: ['Quick stitch', 'Mend allies nearby and stand the fallen up', 17],
-    flame: ['Fire breath', 'A wave of flame ahead', 5], gust: ['Gust', 'Blow through the crowd', 3.6], roots: ['Windfall', 'Trip enemies and mend allies', 7], bpound: ['', '', 8], bwhirl: ['', '', 9],
+    whirl: ['Whirlwind', 'Spin and cut everyone around you', 13], rush: ['Shield charge', 'Run behind the shield and flatten people', 13], vault: ['Skyfall', 'Leap forward and land spear first', 12], pound: ['Earthshaker', 'Knock down everyone nearby', 15], jar: ['Fire flask', 'Throw a flask that bursts', 13], stitch: ['Dawnlight', 'Mend allies nearby and stand the fallen up', 17],
+    flame: ['Fire breath', 'A wave of flame ahead', 5], gust: ['Stormstep', 'Blow through the crowd', 3.6], roots: ['Deep roots', 'Trip enemies and mend allies', 7], bpound: ['', '', 8], bwhirl: ['', '', 9],
   };
-  S.UPS = { hp: ['Extra stuffing', '+8% health'], dmg: ['Sharper tools', '+6% damage'], st: ['Tighter stitching', '+10% stamina, faster special'] };
+  S.UPS = { hp: ['Thicker fur', '+8% health'], dmg: ['Sharper steel', '+6% damage'], st: ['Better straps', '+10% stamina, faster special'] };
   S.TOP = 5; S.upCost = l => 60 + l * 50;
   S.HERO_TIME = 24; S.DOWN_TIME = 9;
 
   // --- battles. foe: how sharp the other side is, from 0 to 1. n: fighters on each side.
   S.BATTLES = [
-    { name: 'Millers’ Acre', map: 'farm', mode: 'fields', n: 6, foe: .05, need: 110, falls: 4, goal: ['kills', 4], tip: 'Stand by a banner to raise your flag on it.' },
-    { name: 'The Cider Road', map: 'river', mode: 'cart', n: 7, foe: .16, falls: 4, goal: ['kills', 6], tip: 'The cart rolls for the side with more fighters beside it.' },
-    { name: 'Orchard Rows', map: 'orchard', mode: 'fields', n: 8, foe: .26, need: 140, falls: 5, goal: ['caps', 2], tip: 'Allies who fall can be restuffed. Stand close and hold the button.' },
-    { name: 'Knock at the Granary', map: 'keep', mode: 'siege', attack: 0, n: 9, foe: .34, falls: 6, goal: ['kills', 8], tip: 'Take the yard, break the gate, then take the granary.' },
-    { name: 'Lord Moulder', map: 'moor', mode: 'boss', boss: 'moulder', n: 8, foe: .36, lives: 30, falls: 6, goal: ['bossdmg', 350], tip: 'He is slow to swing. Roll through it, then hit him while he recovers.' },
+    { name: 'King’s Acre', map: 'farm', mode: 'fields', n: 6, foe: .05, need: 110, falls: 4, goal: ['kills', 4], tip: 'Stand by a banner to raise your flag on it.' },
+    { name: 'The Pilgrim Road', map: 'river', mode: 'cart', n: 7, foe: .16, falls: 4, goal: ['kills', 6], tip: 'The wagon rolls for the side with more fighters beside it.' },
+    { name: 'Amberwood', map: 'orchard', mode: 'fields', n: 8, foe: .26, need: 140, falls: 5, goal: ['caps', 2], tip: 'Allies who fall can be rallied. Stand close and hold the button.' },
+    { name: 'Storm the Keep', map: 'keep', mode: 'siege', attack: 0, n: 9, foe: .34, falls: 6, goal: ['kills', 8], tip: 'Take the yard, break the gate, then take the keep.' },
+    { name: 'Lord Hollowmaw', map: 'moor', mode: 'boss', boss: 'moulder', n: 8, foe: .36, lives: 30, falls: 6, goal: ['bossdmg', 350], tip: 'He is slow to swing. Roll through it, then hit him while he recovers.' },
     { name: 'Two Bridges', map: 'river', mode: 'fields', n: 10, foe: .48, need: 180, falls: 7, goal: ['champ', 3], tip: 'Save your champion for a crowd.' },
-    { name: 'Moonlight Haul', map: 'moor', mode: 'cart', n: 10, foe: .56, falls: 7, goal: ['revives', 2], tip: 'A restuffed friend can push right away.' },
-    { name: 'Hold the Granary', map: 'keep', mode: 'siege', attack: 1, n: 11, foe: .62, falls: 8, goal: ['kills', 12], tip: 'Every minute you hold them outside the gate counts.' },
-    { name: 'The Long Harvest', map: 'farm', mode: 'fields', n: 12, foe: .74, need: 210, falls: 8, goal: ['kills', 14], tip: 'They guard well now. Kick them, then strike.' },
-    { name: 'King Chaff', map: 'orchard', mode: 'boss', boss: 'chaff', n: 12, foe: .72, lives: 48, falls: 7, goal: ['bossdmg', 600], tip: 'When the blades spin, get out of reach.' },
+    { name: 'The Moonstone', map: 'moor', mode: 'cart', n: 10, foe: .56, falls: 7, goal: ['revives', 2], tip: 'A rallied friend can push right away.' },
+    { name: 'Hold the Keep', map: 'keep', mode: 'siege', attack: 1, n: 11, foe: .62, falls: 8, goal: ['kills', 12], tip: 'Every minute you hold them outside the gate counts.' },
+    { name: 'The Last Stand', map: 'farm', mode: 'fields', n: 12, foe: .74, need: 210, falls: 8, goal: ['kills', 14], tip: 'They guard well now. Kick them, then strike.' },
+    { name: 'King Grimmaw', map: 'orchard', mode: 'boss', boss: 'chaff', n: 12, foe: .72, lives: 48, falls: 7, goal: ['bossdmg', 600], tip: 'When the greatsword spins, get out of reach.' },
   ];
-  const NAMES = ['Bramble', 'Tuft', 'Mabs', 'Haywood', 'Dill', 'Oatley', 'Burr', 'Nettie', 'Figgis', 'Scruff', 'Barley', 'Twill', 'Moss', 'Peg', 'Turnip', 'Wick', 'Sorrel', 'Patches', 'Hob', 'Fennel', 'Rags', 'Clover', 'Thistle', 'Gourdon', 'Husk', 'Lint', 'Beet', 'Tansy', 'Cobb', 'Sedge'];
+  const NAMES = ['Bramble', 'Tuft', 'Mabs', 'Honeycomb', 'Dill', 'Bruin', 'Burr', 'Nettie', 'Figgis', 'Scruff', 'Barley', 'Twill', 'Moss', 'Peg', 'Turnip', 'Wick', 'Sorrel', 'Snuffle', 'Hob', 'Fennel', 'Grizzle', 'Clover', 'Thistle', 'Umber', 'Growler', 'Tumble', 'Beet', 'Tansy', 'Cubby', 'Sedge'];
 
   // --- maps. Everything solid is a circle or a turned box.
   S.map = (id, seed = 7) => {
@@ -148,6 +166,18 @@ const Sim = {};
   S.up = u => u.state !== 'down' && u.state !== 'dead';
   const stats = u => u.hero ? S.CHAMPS[u.hero] : u.c; S.stats = stats;
 
+  // --- touch: how close a weapon passes to a body
+  const near = (a, b, c, d) => { // shortest gap between two lines, and where along the first it is
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - c[0], vy = d[1] - c[1], vz = d[2] - c[2], wx = a[0] - c[0], wy = a[1] - c[1], wz = a[2] - c[2], A = ux * ux + uy * uy + uz * uz, E = vx * vx + vy * vy + vz * vz, F = vx * wx + vy * wy + vz * wz; let s = 0, t = 0; if (A < 1e-9) t = clamp(F / E, 0, 1); else { const c2 = ux * wx + uy * wy + uz * wz, b2 = ux * vx + uy * vy + uz * vz, den = A * E - b2 * b2; s = den > 1e-9 ? clamp((b2 * F - c2 * E) / den, 0, 1) : 0; t = (b2 * s + F) / E; if (t < 0) { t = 0; s = clamp(-c2 / A, 0, 1); } else if (t > 1) { t = 1; s = clamp((b2 - c2) / A, 0, 1); } }
+    return [hyp(wx + ux * s - vx * t, wy + uy * s - vy * t, wz + uz * s - vz * t), s];
+  };
+  S.near = near;
+  const body = t => { const q = t.size, top = t.state === 'dodge' ? .8 : t.state === 'stun' ? 1.5 : 1.62; return [[t.x, t.y + .28 * q, t.z], [t.x, t.y + top * q, t.z]]; }, girth = t => .33 * t.size ** .9;
+  const place = (u, x, y, z) => { const c = Math.cos(u.yaw), s = Math.sin(u.yaw), q = u.size; return [u.x + (x * c + z * s) * q, u.y + y * q, u.z + (-x * s + z * c) * q]; };
+  const line = (u, o, from = .12) => [place(u, o.x + o.dx * o.len * from, o.y + o.dy * o.len * from, o.z + o.dz * o.len * from), place(u, o.x + o.dx * o.len, o.y + o.dy * o.len, o.z + o.dz * o.len)];
+  // Nothing solid between here and there.
+  const openAir = (B, a, x, y, z) => { const n = Math.ceil(hyp(x - a.x, z - a.z) / .3); for (let i = 1; i < n; i++) if (S.blocked(B.M, lerp(a.x, x, i / n), y, lerp(a.z, z, i / n), 0, !B.gate || B.gate.open)) return false; return true; };
+
   // --- blows
   const stun = (B, u, s) => { if (u.boss && s < .9) return; if (u.state === 'grow' || !S.up(u)) return; u.state = 'stun'; u.t = 0; u.stun = s; u.guard = false; u.atk = null; u.draw = 0; };
   const gain = (B, u, v) => { if (u.boss || u.hero) return; u.meter = Math.min(100, u.meter + v * (u.me ? 1 : .6)); };
@@ -155,52 +185,62 @@ const Sim = {};
   const hurt = (B, t, by, dmg, o) => {
     if (!S.up(t) || t.safe > 0 || t.state === 'grow' || B.over) return null; if (t.state === 'dodge' && t.t < .36) { B.ev.push({ k: 'dodged', u: t, by }); return null; }
     if (t.state === 'skill' && (t.skill === 'gust')) return null;
-    const sx = o.x ?? by.x, sz = o.z ?? by.z, front = Math.abs(wrap(Math.atan2(sx - t.x, sz - t.z) - t.yaw)) < 1.3, T = stats(t), hy = t.y + 1.2 * t.size, d = hyp(sx - t.x, sz - t.z) || 1, nx = (t.x - sx) / d, nz = (t.z - sz) / d;
+    const sx = o.x ?? by.x, sz = o.z ?? by.z, front = Math.abs(wrap(Math.atan2(sx - t.x, sz - t.z) - t.yaw)) < (t.cls === 'barndoor' && !t.hero ? 1.5 : 1.25), T = stats(t), hy = o.at ? o.at[1] : t.y + 1.2 * t.size, d = hyp(sx - t.x, sz - t.z) || 1, nx = (t.x - sx) / d, nz = (t.z - sz) / d;
     if ((t.guard || (t.state === 'skill' && t.skill === 'rush')) && front && !o.through) {
       const rush = t.state === 'skill';
-      if (!rush && o.melee && t.guardT < .2) { stun(B, by, by.boss ? 1.3 : 1); t.stam = Math.min(t.stMax, t.stam + 20); gain(B, t, 6); if (t.me) { B.tally.parries++; B.tally.blocks++; } B.ev.push({ k: 'parry', u: t, by, x: (t.x + sx) / 2, y: hy, z: (t.z + sz) / 2 }); return 'parry'; }
+      if (!rush && o.melee && t.guardT < .2) { stun(B, by, by.boss ? 1.3 : 1); t.stam = Math.min(t.stMax, t.stam + 20); gain(B, t, 6); if (t.me) { B.tally.parries++; B.tally.blocks++; } B.ev.push({ k: 'parry', u: t, by, x: o.at ? o.at[0] : (t.x + sx) / 2, y: hy, z: o.at ? o.at[2] : (t.z + sz) / 2 }); return 'parry'; }
       if (!rush) { t.stam -= dmg * (o.crush ? 3 : 1) * T.block * .95; t.stWait = .9; } t.px += nx * 2; t.pz += nz * 2; if (t.me) B.tally.blocks++;
-      if (t.stam <= 0 && !rush) { t.stam = 0; stun(B, t, 1.25); B.ev.push({ k: 'break', u: t, by, x: t.x, y: hy, z: t.z }); if (!o.crush) return 'break'; } else { gain(B, t, 1.5); B.ev.push({ k: 'block', u: t, by, x: (t.x * 2 + sx) / 3, y: hy, z: (t.z * 2 + sz) / 3 }); return 'block'; }
+      if (t.stam <= 0 && !rush) { t.stam = 0; stun(B, t, 1.25); B.ev.push({ k: 'break', u: t, by, x: t.x, y: hy, z: t.z }); if (!o.crush) return 'break'; } else { gain(B, t, 1.5); B.ev.push({ k: 'block', u: t, by, x: o.at ? o.at[0] : (t.x * 2 + sx) / 3, y: hy, z: o.at ? o.at[2] : (t.z * 2 + sz) / 3 }); return 'block'; }
     }
-    let v = dmg * by.mul * (by.team ? lerp(.66, 1.04, B.P.foe) : 1) * (B.R() * .1 + .95); if (by.hero) v *= 1; if (t.state === 'stun') v *= 1.2; if (!front && o.melee) v *= 1.15; if (t.me && !by.boss) v *= .85; if (t.boss) v *= by.me ? 1 : .55; v = Math.min(v, t.hp); t.hp -= v; t.last = by; t.hitT = B.t;
+    let v = dmg * by.mul * (by.team ? lerp(.66, 1.04, B.P.foe) : 1) * (B.R() * .1 + .95); if (by.hero) v *= 1; if (t.state === 'stun') v *= 1.2; if (!front && o.melee) v *= 1.15; if (t.me && !by.boss) v *= .85; if (t.boss) v *= by.me ? 1 : .55; v = Math.min(v, t.hp); t.hp -= v; t.last = by; t.hitT = B.t; t.hurtA = wrap(Math.atan2(sx - t.x, sz - t.z) - t.yaw);
     gain(B, by, v * .2); gain(B, t, v * .07); if (by.me) { B.tally.dmg += v; if (t.boss) B.tally.bossdmg += v; }
     const heavy = o.heavy, big = t.hero || t.boss; if (!big) { const p = (o.push ?? (heavy ? 7 : 3)); t.px += nx * p; t.pz += nz * p; }
-    B.ev.push({ k: 'hit', u: t, by, dmg: v, heavy, head: o.head, fire: o.fire, x: t.x, y: o.y ?? hy, z: t.z, nx, nz });
+    B.ev.push({ k: 'hit', u: t, by, dmg: v, heavy, head: o.head, fire: o.fire, x: o.at ? o.at[0] : t.x, y: o.y ?? hy, z: o.at ? o.at[2] : t.z, nx, nz });
     if (t.hp <= .01) { fell(B, t, by); return 'kill'; }
     if (o.stun) { if (!t.hero) stun(B, t, o.stun); } else if (!big && t.tough <= B.t && !(t.c.tough && t.state === 'wind') && t.state !== 'skill') { t.tough = B.t + (t.me ? 1.1 : .75); stun(B, t, heavy ? .5 : .28); }
     return 'hit';
   };
   const fell = (B, t, by) => {
-    if (t.hero) { t.hero = null; t.r = .45; t.size = 1; t.hp = t.max * .5; t.meter = 0; t.safe = .8; t.state = 'stun'; t.t = 0; t.stun = .7; B.ev.push({ k: 'shrink', u: t }); if (by.me) B.tally.champ++; gain(B, by, 20); return; }
+    if (t.hero) { t.hero = null; t.r = .45; t.size = 1; t.hp = t.max * .5; t.meter = 0; t.safe = .8; t.state = 'stun'; t.t = 0; t.stun = .7; t.hurtA = 0; B.ev.push({ k: 'shrink', u: t }); if (by.me) B.tally.champ++; gain(B, by, 20); return; }
     t.hp = 0; t.state = t.boss ? 'dead' : 'down'; t.t = 0; t.fix = 0; t.guard = false; t.atk = null; t.draw = 0; t.wait = t.me ? 4.5 : 5 + B.R() * 2.5; by.kills++; gain(B, by, 8); if (by.me) { B.tally.kills++; if (by.hero) B.tally.champ++; } if (t.me) B.tally.falls++; B.ev.push({ k: 'fell', u: t, by, x: t.x, y: t.y, z: t.z });
   };
   const revive = (B, u, by) => { u.state = 'free'; u.t = 0; u.hp = u.max * .55; u.safe = 1; u.stam = u.stMax * .7; u.fix = 0; gain(B, by, 12); if (by.me) B.tally.revives++; B.ev.push({ k: 'revive', u, by, x: u.x, y: u.y + 1, z: u.z }); };
   const foes = (B, u, f) => { for (const t of B.units) if (t.team !== u.team && S.up(t)) f(t); };
-  const burst = (B, u, x, z, rad, dmg, o) => { let n = 0; foes(B, u, t => { if (hyp(t.x - x, t.z - z) < rad + t.r && hurt(B, t, u, dmg, { x, z, ...o })) n++; }); const g = B.gate; if (g && !g.open && u.team === B.P.attack && hyp(g.x - x, clamp(z, -3.3, 3.3) - z) < rad + .6) smash(B, u, dmg); return n; };
+  const burst = (B, u, x, z, rad, dmg, o) => { let n = 0; foes(B, u, t => { if (hyp(t.x - x, t.z - z) < rad + t.r && Math.abs(t.y - B.M.ground(x, z)) < 3 && openAir(B, { x, z }, t.x, t.y + 1, t.z) && hurt(B, t, u, dmg, { x, z, ...o })) n++; }); const g = B.gate; if (g && !g.open && u.team === B.P.attack && hyp(g.x - x, clamp(z, -3.3, 3.3) - z) < rad + .6) smash(B, u, dmg); return n; };
   const smash = (B, u, dmg) => { const g = B.gate; g.hp -= dmg * u.mul * (u.team ? .8 : 1); g.hit = B.t; if (u.me) gain(B, u, dmg * .08); B.ev.push({ k: 'gate', x: g.x - .7, y: B.M.ground(g.x, 0) + 1.5, z: clamp(u.z, -3, 3) }); };
-  const begin = (B, u, a, name) => { u.state = 'wind'; u.t = 0; u.atk = a; u.move = name; u.hits = new Set(); u.guard = false; u.swing = ++B.swing; u.flip = u.combo % 2 ? -1 : 1; let best = 9, to = null; foes(B, u, t => { const d = hyp(t.x - u.x, t.z - u.z), o = Math.abs(wrap(Math.atan2(t.x - u.x, t.z - u.z) - u.inp.yaw)); if (d < a.reach + 1.6 + t.r && o < .6 && d + o * 4 < best) { best = d + o * 4; to = t; } }); u.aimAt = to; };
+  const tilt = u => { const o = S.blade(u, .5, {}), hy = u.y + o.y * u.size, t = u.aimAt, d = t ? Math.max(.8, hyp(t.x - u.x, t.z - u.z) - .5 * u.size) : u.atk.reach, y = t ? t.y + (u.move === 'heavy' ? 1.25 : 1.1) * t.size : u.y + 1.1; u.pit = clamp(Math.atan2(y - hy, d), -.75, .6); };
+  const begin = (B, u, a, name) => { u.state = 'wind'; u.t = 0; u.atk = a; u.move = name; u.hits = new Set(); u.guard = false; u.swing = ++B.swing; u.kind = a.kind || a.seq[u.combo % 3]; u.flip = u.combo % 2 ? -1 : 1; u.pit = 0; u.clang = false; let best = 9, to = null; foes(B, u, t => { const d = hyp(t.x - u.x, t.z - u.z), o = Math.abs(wrap(Math.atan2(t.x - u.x, t.z - u.z) - u.inp.yaw)); if (d < a.reach + 1.4 + t.r && o < .7 && d + o * 4 < best) { best = d + o * 4; to = t; } }); u.aimAt = to; tilt(u); };
+  // The weapon's path is cut into small slices, so a fast blow cannot skip past anyone.
+  const sweep = (B, u, slices, thick, hit) => { let was = null; for (const o of slices) { const now = line(u, o), mid = was && [[(was[0][0] + now[0][0]) / 2, (was[0][1] + now[0][1]) / 2, (was[0][2] + now[0][2]) / 2], [(was[1][0] + now[1][0]) / 2, (was[1][1] + now[1][1]) / 2, (was[1][2] + now[1][2]) / 2]]; for (const L of mid ? [mid, now] : [now]) foes(B, u, t => { if (hyp(t.x - u.x, t.z - u.z) > 9) return; const b = body(t), [d, k] = near(L[0], L[1], b[0], b[1]); if (d > girth(t) + thick + (u.me ? .1 : t.me ? -.05 : 0)) return; const x = lerp(L[0][0], L[1][0], k), y = lerp(L[0][1], L[1][1], k), z = lerp(L[0][2], L[1][2], k); if (!openAir(B, u, t.x, Math.max(y, t.y + .8), t.z)) return; hit(t, [lerp(x, t.x, .35), y, lerp(z, t.z, .35)]); }); was = now; } return was; };
+  const zone = (t, y) => (y - t.y) / t.size > 1.5 ? 1.25 : (y - t.y) / t.size < .7 ? .85 : 1;
   const strike = (B, u) => {
-    const a = u.atk, f = clamp(u.t / a.h, 0, 1); foes(B, u, t => { if (u.hits.has(t.id)) return; const d = hyp(t.x - u.x, t.z - u.z); if (d > a.reach + t.r || Math.abs(t.y - u.y) > 2.6) return; const off = wrap(Math.atan2(t.x - u.x, t.z - u.z) - u.yaw), wide = a.arc + Math.atan(t.r / Math.max(.5, d)); if (Math.abs(off) > wide) return; if (a.kind === 'side' && (u.flip * off / wide + 1) / 2 > f + .25) return; u.hits.add(t.id);
-      if (a.kind === 'kick') { if (t.guard && !t.boss) { t.stam *= .5; stun(B, t, 1.15); B.ev.push({ k: 'break', u: t, by: u, x: t.x, y: t.y + 1.2, z: t.z }); } hurt(B, t, u, a.dmg, { melee: true, through: true, push: 9 }); return; }
-      const res = hurt(B, t, u, a.dmg * (u.move === 'light' && u.combo === 2 ? 1.25 : 1), { melee: true, heavy: u.move === 'heavy', crush: a.crush, stun: a.stun }); if (res === 'block' && u.move === 'light' && !u.hero && !u.boss) u.slowed = .18; });
-    const g = B.gate; if (g && !g.open && u.team === B.P.attack && !u.hits.has('g') && Math.abs(u.z) < 4.4 && g.x - u.x > 0 && g.x - u.x < a.reach + .6 && Math.abs(wrap(Math.PI / 2 - u.yaw)) < 1.1) { u.hits.add('g'); smash(B, u, a.dmg); }
+    const a = u.atk, k = u.kind, f = clamp(u.t / a.h, 0, 1), f0 = clamp((u.t - S.DT) / a.h, 0, 1), cuts = []; for (let i = 0; i <= 3; i++) cuts.push(S.blade(u, lerp(f0, f, i / 3), {}));
+    const last = sweep(B, u, cuts, (k === 'kick' ? .2 : k === 'bash' ? .3 : a.crush ? .3 : .12) * u.size ** .7, (t, c) => {
+      if (u.hits.has(t.id) || u.state !== 'strike') return; u.hits.add(t.id);
+      if (k === 'kick') { if (t.guard && !t.boss) { t.stam *= .5; stun(B, t, 1.15); B.ev.push({ k: 'break', u: t, by: u, x: c[0], y: c[1], z: c[2] }); } hurt(B, t, u, a.dmg, { melee: true, through: true, push: 9, at: c }); return; }
+      const q = zone(t, c[1]), res = hurt(B, t, u, a.dmg * q * (u.move === 'light' && u.combo === 2 ? 1.25 : 1), { melee: true, heavy: u.move === 'heavy', crush: a.crush, stun: a.stun, at: c, head: q > 1 }); if (res === 'block' && u.move === 'light' && !u.hero && !u.boss) u.slowed = .18; });
+    const g = B.gate, tip = last[1]; if (g && !g.open && u.team === B.P.attack && !u.hits.has('g') && u.x < g.x && Math.abs(tip[2]) < 3.8 && (tip[0] > g.x - .75 || last[0][0] > g.x - .75)) { u.hits.add('g'); smash(B, u, a.dmg); }
+    else if (u.me && !u.clang && !u.hits.size && f > .25 && k !== 'kick' && S.blocked(B.M, tip[0], tip[1], tip[2], 0, !g || g.open)) { u.clang = true; B.ev.push({ k: 'clang', u, x: tip[0], y: tip[1], z: tip[2] }); }
   };
   const shoot = (B, u, k) => {
     const x = u.x + Math.sin(u.yaw) * .6, z = u.z + Math.cos(u.yaw) * .6, y = u.y + 1.45, v = k.v, dx = u.inp.ax - x, dz = u.inp.az - z, dy = u.inp.ay - y, d = Math.max(.5, hyp(dx, dz)), g = k.jar ? G : 9, q = v ** 4 - g * (g * d * d + 2 * dy * v * v), a = q > 0 ? Math.atan((v * v - Math.sqrt(q)) / (g * d)) : .7, h = Math.cos(a) * v; B.shots.push({ x, y, z, vx: dx / d * h, vy: Math.sin(a) * v, vz: dz / d * h, g, u, dmg: k.dmg, jar: k.jar, t: 0, id: ++B.swing }); B.ev.push({ k: k.jar ? 'throw' : 'shoot', u, x, y, z, pow: k.pow });
   };
   const useSkill = (B, u) => { const id = stats(u).skill; u.skill = id; u.sk = S.SKILLS[id][2] * (u.hero ? 1 : u.coolMul); u.state = 'skill'; u.t = 0; u.tick = 0; u.hits = new Set(); u.guard = false; u.draw = 0; u.did = false; u.dir = u.inp.yaw; B.ev.push({ k: 'skill', u, id }); };
+  // the spinning attacks: where the weapon is at time t, or nothing before it starts
+  S.whirl = (u, t, o = {}) => { const big = u.skill === 'bwhirl', q = big ? t - .8 : t - .12; if (q < 0 || (big && t > 2.7)) return null; const a = -q * (big ? 9 : 15.5); o.az = a; o.x = Math.sin(a) * .5; o.z = Math.cos(a) * .5; o.y = big ? .86 : 1.12; o.dy = big ? -.2 : -.04; o.dx = Math.sin(a); o.dz = Math.cos(a); o.len = S.stats(u).len; return o; };
+  const spinCut = (B, u, gap, dmg, opt) => { if (!u.tick || !u.seen) { u.seen = new Map(); u.tick = 1; } const cuts = []; for (let i = 0; i <= 3; i++) { const o = S.whirl(u, u.t - S.DT * (1 - i / 3)); if (o) cuts.push(o); } if (cuts.length) sweep(B, u, cuts, .14 * u.size, (t, c) => { if (B.t - (u.seen.get(t.id) ?? -9) < gap) return; u.seen.set(t.id, B.t); hurt(B, t, u, dmg, { ...opt, at: c }); }); };
   const SK = {
-    whirl: [1.15, (B, u) => { u.tick -= S.DT; if (u.tick <= 0) { u.tick = .3; burst(B, u, u.x, u.z, 2.7, 19, { melee: false, push: 2 }); } }],
+    whirl: [1.15, (B, u) => spinCut(B, u, .3, 20, { push: 2 })],
     rush: [.75, (B, u) => { u.vx = Math.sin(u.dir) * 13; u.vz = Math.cos(u.dir) * 13; foes(B, u, t => { if (!u.hits.has(t.id) && hyp(t.x - u.x, t.z - u.z) < 1.5 + t.r) { u.hits.add(t.id); hurt(B, t, u, 24, { through: true, push: 12, stun: t.boss ? 0 : 1.1, heavy: true }); } }); }],
     vault: [.75, (B, u) => { const f = u.t / .55; u.hop = f < 1 ? Math.sin(f * Math.PI) * 2.4 : 0; if (f < 1) { u.vx = Math.sin(u.dir) * 13; u.vz = Math.cos(u.dir) * 13; } else { u.vx = u.vz = 0; if (!u.did) { u.did = true; B.ev.push({ k: 'slam', u, x: u.x, z: u.z, r: 3 }); burst(B, u, u.x, u.z, 3, 42, { heavy: true, push: 8 }); } } }],
     pound: [.95, (B, u) => { u.vx *= .8; u.vz *= .8; if (u.t > .5 && !u.did) { u.did = true; B.ev.push({ k: 'slam', u, x: u.x, z: u.z, r: 4.6 }); burst(B, u, u.x, u.z, 4.4, 38, { through: true, stun: 1.1, push: 6, heavy: true }); } }],
     jar: [.5, (B, u) => { if (u.t > .22 && !u.did) { u.did = true; shoot(B, u, { v: 19, dmg: 46, jar: true }); } }],
     stitch: [.8, (B, u) => { u.vx *= .8; u.vz *= .8; if (u.t > .35 && !u.did) { u.did = true; B.ev.push({ k: 'mend', u, x: u.x, z: u.z, r: 7 }); for (const t of B.units) if (t.team === u.team && hyp(t.x - u.x, t.z - u.z) < 7) { if (t.state === 'down') revive(B, t, u); else if (S.up(t)) heal(B, t, 50); } } }],
-    flame: [.8, (B, u) => { u.vx *= .85; u.vz *= .85; if (u.t > .25 && u.t < .65) foes(B, u, t => { const d = hyp(t.x - u.x, t.z - u.z); if (!u.hits.has(t.id) && d < 9.5 * (u.t - .1) / .5 + t.r && Math.abs(wrap(Math.atan2(t.x - u.x, t.z - u.z) - u.yaw)) < .55) { u.hits.add(t.id); hurt(B, t, u, 58, { through: true, fire: true, heavy: true }); } }); const g = B.gate; if (g && !g.open && !u.did && u.t > .4 && u.team === B.P.attack && g.x - u.x < 8 && g.x > u.x && Math.abs(u.z) < 5) { u.did = true; smash(B, u, 90); } }],
+    flame: [.8, (B, u) => { u.vx *= .85; u.vz *= .85; if (u.t > .25 && u.t < .65) foes(B, u, t => { const d = hyp(t.x - u.x, t.z - u.z); if (!u.hits.has(t.id) && d < 9.5 * (u.t - .1) / .5 + t.r && Math.abs(wrap(Math.atan2(t.x - u.x, t.z - u.z) - u.yaw)) < .55 && openAir(B, u, t.x, t.y + 1, t.z)) { u.hits.add(t.id); hurt(B, t, u, 58, { through: true, fire: true, heavy: true }); } }); const g = B.gate; if (g && !g.open && !u.did && u.t > .4 && u.team === B.P.attack && g.x - u.x < 8 && g.x > u.x && Math.abs(u.z) < 5) { u.did = true; smash(B, u, 90); } }],
     gust: [.42, (B, u) => { u.vx = Math.sin(u.dir) * 25; u.vz = Math.cos(u.dir) * 25; foes(B, u, t => { if (!u.hits.has(t.id) && hyp(t.x - u.x, t.z - u.z) < 1.9 + t.r) { u.hits.add(t.id); hurt(B, t, u, 44, { through: true, push: 2 }); } }); }],
     roots: [.95, (B, u) => { u.vx *= .8; u.vz *= .8; if (u.t > .4 && !u.did) { u.did = true; B.ev.push({ k: 'roots', u, x: u.x, z: u.z, r: 6.5 }); burst(B, u, u.x, u.z, 6.5, 30, { through: true, stun: 1.4, push: 0 }); for (const t of B.units) if (t !== u && t.team === u.team && hyp(t.x - u.x, t.z - u.z) < 8) { if (t.state === 'down') revive(B, t, u); else heal(B, t, 40); } } }],
     bpound: [1.9, (B, u) => { u.vx = u.vz = 0; if (u.t > 1.05 && !u.did) { u.did = true; B.ev.push({ k: 'slam', u, x: u.x, z: u.z, r: 7.5 }); burst(B, u, u.x, u.z, 7, 46, { crush: true, push: 11, heavy: true }); } }],
-    bwhirl: [3, (B, u) => { const on = u.t > .8 && u.t < 2.7; const s = on ? 4.6 : 0; u.vx = Math.sin(u.inp.yaw) * s; u.vz = Math.cos(u.inp.yaw) * s; if (on) { u.tick -= S.DT; if (u.tick <= 0) { u.tick = .4; burst(B, u, u.x, u.z, 4.6, 27, { crush: true, push: 6 }); } } }],
+    bwhirl: [3, (B, u) => { const on = u.t > .8 && u.t < 2.7; const s = on ? 4.6 : 0; u.vx = Math.sin(u.inp.yaw) * s; u.vz = Math.cos(u.inp.yaw) * s; if (on) spinCut(B, u, .45, 25, { crush: true, push: 6 }); }],
   };
   S.DT = 1 / 60;
   S.canHero = u => u.meter >= 100 && !u.hero && u.state !== 'grow' && S.up(u);
@@ -227,11 +267,11 @@ const Sim = {};
       else if (i.dodge && u.stam >= 22) { u.stam -= 24; u.stWait = .6; u.state = 'dodge'; u.t = 0; u.guard = false; u.draw = 0; const l = hyp(i.mx, i.mz); u.dir = l > .2 ? u.inp.yaw + Math.atan2(-i.mx, i.mz) : u.inp.yaw + Math.PI; B.ev.push({ k: 'dodge', u }); }
       else if (i.kick) { u.combo = 0; begin(B, u, S.KICK, 'kick'); }
       else if (slinger && i.atk && !i.guard) { u.draw = Math.min(1, u.draw + D / .75); u.guard = false; }
-      else if (slinger && u.draw > 0) { if (u.draw > .15) { shoot(B, u, { v: lerp(24, 46, u.draw), dmg: lerp(11, 36, u.draw ** 1.4), pow: u.draw }); u.state = 'recover'; u.atk = { r: .28, kind: 'shoot' }; u.t = 0; } u.draw = 0; }
+      else if (slinger && u.draw > 0) { if (u.draw > .15) { shoot(B, u, { v: lerp(24, 46, u.draw), dmg: lerp(11, 36, u.draw ** 1.4), pow: u.draw }); u.state = 'recover'; u.atk = { r: .3, reach: 0 }; u.kind = 'shoot'; u.t = 0; } u.draw = 0; }
       else if (!slinger && u.buf > 0) { u.buf = 0; begin(B, u, C.L, 'light'); }
       else { const g = i.guard && u.stam > 4; if (g && !u.guard) u.guardT = u.regrip > B.t ? .3 : 0; if (!g && u.guard) u.regrip = B.t + .35; u.guard = g; if (g) u.guardT += D; }
       if (u.me && u.state !== 'free') u.q = {};
-    } else if (u.state === 'wind') { if (i.guard && u.move !== 'kick' && u.t < u.atk.w * .5 && !i.atk) { u.state = 'free'; u.atk = null; } else if (u.t >= u.atk.w) { if (u.move === 'light' && i.atk && !u.boss) { u.atk = C.H; u.move = 'heavy'; u.t = .12; } else { u.state = 'strike'; u.t = 0; if (u.atk.lunge) { const l = u.atk.lunge; u.px += Math.sin(u.yaw) * l; u.pz += Math.cos(u.yaw) * l; } B.ev.push({ k: 'swing', u, heavy: u.move === 'heavy', kind: u.atk.kind }); } } }
+    } else if (u.state === 'wind') { if (i.guard && u.move !== 'kick' && u.t < u.atk.w * .5 && !i.atk) { u.state = 'free'; u.atk = null; } else if (u.t >= u.atk.w) { if (u.move === 'light' && i.atk && !u.boss) { u.atk = C.H; u.move = 'heavy'; u.kind = C.H.kind; u.flip = 1; tilt(u); u.t = .1; } else { u.state = 'strike'; u.t = 0; if (u.atk.lunge) { const l = u.atk.lunge; u.px += Math.sin(u.yaw) * l; u.pz += Math.cos(u.yaw) * l; } B.ev.push({ k: 'swing', u, heavy: u.move === 'heavy', kind: u.kind }); } } }
     else if (u.state === 'strike') { strike(B, u); if (u.state === 'strike' && u.t >= u.atk.h) { u.state = 'recover'; u.t = -(u.slowed || 0); u.slowed = 0; } }
     else if (u.state === 'recover') { const chain = u.move === 'light' && u.buf > 0 && u.combo < 2 && !slinger; if (u.t >= u.atk.r * (chain ? .45 : 1)) { u.state = 'free'; u.t = 0; u.atk = null; if (u.move === 'light') { u.combo = (u.combo + 1) % 3; u.comboT = .5; } } }
     else if (u.state === 'stun') { if (u.t >= u.stun) { u.state = 'free'; u.t = 0; } }
@@ -241,7 +281,7 @@ const Sim = {};
     // helping a fallen friend
     if (i.use && u.state === 'free') { let f = null, bd = 2.3; for (const t of B.units) if (t.team === u.team && t.state === 'down') { const d = hyp(t.x - u.x, t.z - u.z); if (d < bd) { bd = d; f = t; } } u.fixing = f; if (f) { f.fix += D * (u.c.aura ? 1.1 : .6) + D * .3; if (f.fix >= 1) revive(B, f, u); } } else u.fixing = null;
     // turning and moving
-    let want = i.yaw, rate = 13; if (u.state === 'wind' || u.state === 'strike') { if (u.aimAt && S.up(u.aimAt)) want = Math.atan2(u.aimAt.x - u.x, u.aimAt.z - u.z); rate = u.boss ? (u.state === 'wind' ? 1.6 : 0) : u.state === 'wind' ? 8 : 2.5; } else if (u.state === 'stun' || u.state === 'grow') rate = 0; else if (u.state === 'dodge') rate = 4; else if (u.boss) rate = 2.4; else if (!u.me) rate = 8;
+    let want = i.yaw, rate = 13; if (u.state === 'wind' || u.state === 'strike') { if (u.aimAt && S.up(u.aimAt)) want = Math.atan2(u.aimAt.x - u.x, u.aimAt.z - u.z); if (u.state === 'wind' && u.aimAt) tilt(u); rate = u.boss ? (u.state === 'wind' ? 1.6 : 0) : u.state === 'wind' ? 8 : 2.5; } else if (u.state === 'stun' || u.state === 'grow') rate = 0; else if (u.state === 'dodge') rate = 4; else if (u.boss) rate = 2.4; else if (!u.me) rate = 8;
     u.yaw = wrap(u.yaw + clamp(wrap(want - u.yaw), -rate * D, rate * D));
     const scripted = u.state === 'skill' && u.skill !== 'whirl' && u.skill !== 'jar';
     if (!scripted) {
@@ -284,7 +324,7 @@ const Sim = {};
         if (a.guard > 0 && !u.boss) i.guard = true;
         if (a.hold > 0) atk = true; else if (a.cd <= 0 && d < reach * .96 && u.state === 'free' && !i.guard && tg.safe <= 0) {
           a.cd = lerp(1.55, .55, sharp) * pace * (.7 + B.R() * .7); if (u.boss) a.cd = lerp(1.5, .9, B.P.foe);
-          if (tg.guard && tg.guardT > .35 && d < 1.7 && B.R() < .25 + sharp * .4 && !u.boss) i.kick = true; else if (u.boss) { if (B.R() < .4) { begin(B, u, C.H, 'heavy'); } else atk = true; } else { atk = true; if (B.R() < (tg.guard || tg.state === 'stun' ? .5 : .2)) a.hold = .5; else if (B.R() < .3 + sharp * .4) a.more = 2; }
+          if (tg.guard && tg.guardT > .35 && d < 1.15 && B.R() < .25 + sharp * .4 && !u.boss) i.kick = true; else if (u.boss) { if (B.R() < .4) { begin(B, u, C.H, 'heavy'); } else atk = true; } else { atk = true; if (B.R() < (tg.guard || tg.state === 'stun' ? .5 : .2)) a.hold = .5; else if (B.R() < .3 + sharp * .4) a.more = 2; }
         } else if (a.more && u.state === 'recover' && d < reach) { a.more--; atk = !u.pAtk; }
         if (u.sk <= 0 && !i.guard && d < (u.boss ? 6 : { rush: 7, vault: 7.5, flame: 7, gust: 9 }[C.skill] || 2.8)) { if (C.skill === 'stitch') { let n = 0; for (const t of B.units) if (t.team === u.team && hyp(t.x - u.x, t.z - u.z) < 7 && (t.state === 'down' || (S.up(t) && t.hp < t.max * .6))) n++; i.skill = n > 1; } else i.skill = B.R() < (u.boss ? .02 : .012 + sharp * .02); }
       }
@@ -324,8 +364,8 @@ const Sim = {};
     for (const u of B.units) { if (u.ai) brain(B, u); act(B, u); }
     for (let a = 0; a < B.units.length; a++) { const u = B.units[a]; if (!S.up(u)) continue; for (let b = a + 1; b < B.units.length; b++) { const t = B.units[b]; if (!S.up(t) || u.state === 'dodge' || t.state === 'dodge' || (u.state === 'skill' && u.skill === 'gust') || (t.state === 'skill' && t.skill === 'gust')) continue; const dx = t.x - u.x, dz = t.z - u.z, d = hyp(dx, dz), r = (u.r + t.r) * .95; if (d < r && d > .001) { const k = (r - d) * .5, w = u.size / (u.size + t.size) * 2; u.x -= dx / d * k * (2 - w); u.z -= dz / d * k * (2 - w); t.x += dx / d * k * w; t.z += dz / d * k * w; } } }
     B.shots = B.shots.filter(s => {
-      s.t += D; const n = 2; for (let j = 0; j < n; j++) { s.vy -= s.g * D / n; s.x += s.vx * D / n; s.y += s.vy * D / n; s.z += s.vz * D / n; let hit = null; for (const t of B.units) if (t.team !== s.u.team && S.up(t) && hyp(t.x - s.x, t.z - s.z) < t.r + .12 && s.y > t.y && s.y < t.y + 2.05 * t.size) hit = t; const wall = S.blocked(B.M, s.x, s.y, s.z, .05, !B.gate || B.gate.open), low = s.y < B.M.ground(s.x, s.z);
-        if (hit && !s.jar) { const head = s.y > hit.y + 1.5 * hit.size; hurt(B, hit, s.u, s.dmg * (head ? 1.5 : 1), { x: s.x - s.vx, z: s.z - s.vz, y: s.y, head, push: 2 }); return false; }
+      s.t += D; const n = 2; for (let j = 0; j < n; j++) { const a = [s.x, s.y, s.z]; s.vy -= s.g * D / n; s.x += s.vx * D / n; s.y += s.vy * D / n; s.z += s.vz * D / n; let hit = null, first = 2; const b = [s.x, s.y, s.z]; for (const t of B.units) if (t.team !== s.u.team && S.up(t) && hyp(t.x - s.x, t.z - s.z) < 4) { const q = body(t), [d, k] = near(a, b, q[0], [q[1][0], q[1][1] + .1 * t.size, q[1][2]]); if (d < girth(t) + (s.jar ? .2 : .05) + (s.u.me ? .08 : 0) && k < first) { first = k; hit = t; } } if (hit) { s.x = lerp(a[0], b[0], first); s.y = lerp(a[1], b[1], first); s.z = lerp(a[2], b[2], first); } const wall = !hit && S.blocked(B.M, s.x, s.y, s.z, .05, !B.gate || B.gate.open), low = s.y < B.M.ground(s.x, s.z);
+        if (hit && !s.jar) { const head = s.y > hit.y + 1.5 * hit.size; hurt(B, hit, s.u, s.dmg * (head ? 1.5 : 1), { x: s.x - s.vx, z: s.z - s.vz, y: s.y, at: [s.x, s.y, s.z], head, push: 2 }); return false; }
         if (hit || wall || low) { if (s.jar) { B.ev.push({ k: 'burst', x: s.x, y: Math.max(s.y, B.M.ground(s.x, s.z)), z: s.z, u: s.u }); burst(B, s.u, s.x, s.z, 3.6, s.dmg, { push: 8, heavy: true, fire: false }); } else B.ev.push({ k: 'thud', x: s.x, y: s.y, z: s.z }); return false; } }
       return s.t < 5;
     });
