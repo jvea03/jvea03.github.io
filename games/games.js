@@ -172,7 +172,7 @@ const GAMES = [
     how: 'Phone, tablet, mouse and keyboard or controller',
     earn: '3 stars for each of the 10 battles: win, stay afloat and reach the goal.',
     stars() { const s = json('thunder-tugs-1').st; return Array.isArray(s) ? Math.min(30, s.reduce((n, b) => n + (b & 1) + (b >> 1 & 1) + (b >> 2 & 1), 0)) : 0; } },
-  { id: 'drivein', cat: 'action', name: 'Drive-In Doomsday', url: '/drive-in-doomsday/', art: 'drivein', unranked: true,
+  { id: 'drivein', cat: 'action', name: 'Drive-In Doomsday', url: '/drive-in-doomsday/', art: 'drivein', fresh: true,
     added: '2026-12-30', find: 'boss bosses boss rush run and gun shooter shooting monster monsters movie film retro 1950s cartoon old hard dodge popcorn alien robot 3d',
     how: 'Phone, tablet, mouse and keyboard or controller',
     earn: '6 stars for each of the 5 films: finish each reel, keep 3 hearts, beat the clock and win the Late Show.',
