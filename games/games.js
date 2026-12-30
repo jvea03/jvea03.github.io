@@ -176,4 +176,9 @@ const GAMES = [
         } catch { return 0; }
       }));
     } },
+  { id: 'marble', cat: 'sports', name: 'Marble Puttaway', url: '/marble-puttaway/', art: 'marble', unranked: true,
+    added: '2026-12-29', find: 'marbles marble mini golf minigolf putt putting pool billiards physics aim playground glass courses duel battle versus two player',
+    how: 'Phone, tablet, mouse or keyboard',
+    earn: '1 star for each of the 30 courses you finish.',
+    stars() { return Math.min(30, Object.keys(json('lga-marble-puttaway').g || {}).filter(k => /^L\d+$/.test(k)).length); } },
 ];

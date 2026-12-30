@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<meta charset="utf-8"><title>Cover art</title>
+<!-- Draws the 1200x900 arcade cover with the game's own art. Right-click the picture to save it, or call cover() for the WebP data. -->
+<style>body { margin: 0; background: #231a3d; } canvas { max-width: 100%; display: block; }</style>
+<canvas id="c" width="1200" height="900"></canvas>
+<script src="../js/physics.js"></script><script src="../js/courses.js"></script><script>MP.marbleDetail = 5;</script><script src="../js/marbles.js"></script><script src="../js/art.js"></script>
+<script>
+(() => {
+  const { art, Ball, TARGET, designById } = MP, g = document.getElementById('c').getContext('2d'), k = 1.9;
+  // A zoomed-in corner of the dirt lot
+  const c = { n: 6, env: 'dirt', outline: [[-400, 150], [560, 150], [640, 230], [640, 700], [-400, 700]], hole: { x: 548, y: 312 }, target: [-900, 0], zones: [], solids: [{ x: 60, y: 425, r: 34, mat: 'rock' }] };
+  const v = { w: 1200, h: 900, s: k, ox: -50, oy: 0, rot: false, m: [k, 0, 0, k, -50, 0], light: [.55, .83], to: (x, y) => [x * k - 50, y * k], from: (X, Y) => [(X + 50) / k, Y / k], dir: (x, y) => [x, y], undir: (x, y) => [x, y] };
+  const p = art.build(c, v); g.drawImage(p.base, 0, 0); art.flag(g, v, c, .4, 1);
+  // Chalk streaks behind the shooter, then the big knock
+  g.lineCap = 'round'; for (const [y, l, w] of [[610, 200, 16], [690, 260, 20], [770, 190, 14]]) { g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = w; g.beginPath(); g.moveTo(230 - l, y + 34); g.lineTo(215, y); g.stroke(); }
+  const put = (d, x, y, R, dx, dy) => { const b = new Ball(d); b.roll(dx, dy); b.shadow(g, x, y, R); b.draw(g, x, y, R); };
+  put(designById('bluejay'), 385, 670, 188, .2, -.5); put(TARGET, 716, 596, 150, .5, .1);
+  g.save(); g.translate(562, 632); art.star(g, 0, 0, 78, 34, .2); g.lineJoin = 'round'; g.lineWidth = 16; g.strokeStyle = '#231a3d'; g.stroke(); g.fillStyle = '#fff6e2'; g.fill(); art.star(g, 0, 0, 44, 20, .4); g.fillStyle = '#ffb21e'; g.fill(); g.restore();
+  g.save(); g.translate(890, 672); g.scale(2.35, 2.35); art.HOSTS.dirt(g); g.restore();
+  g.save(); g.translate(600, 0); g.rotate(-.025); art.word(g, 'MARBLE', 0, 48, 200, art.LOGO, 860); art.word(g, 'PUTTAWAY', 0, 262, 170, ['#f0882e', '#46b36b', '#8a63d2', '#e5484d', '#3f8ae0'], 1000); g.restore();
+  window.cover = q => document.getElementById('c').toDataURL('image/webp', q || .88);
+})();
+</script>
