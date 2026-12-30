@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&family=Titan+One&display=swap">
-<link rel="stylesheet" href="arcade.css?v=3">
+<link rel="stylesheet" href="arcade.css?v=4">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="star" viewBox="0 0 24 24"><path d="M12 1.8l3 6.5 7 .9-5.200 4.900 1.400 7L12 17.600 5.800 21.100l1.400-7L2 9.200l7-.9z" fill="#ffc72e" stroke="#14233f" stroke-width="2" stroke-linejoin="round"/></symbol></svg>
@@ -32,6 +32,7 @@
       <input id="q" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" enterkeyhint="search" maxlength="40">
     </form>
     <a class="pill" href="#board" aria-label="Your stars and the leaderboard"><svg><use href="#star"/></svg><b id="pill">0</b><span id="pillname">stars</span></a>
+    <button id="enter" type="button" hidden>Log in</button>
   </header>
 
   <main class="band">
@@ -60,11 +61,16 @@
           <div>
             <p id="who">Your stars</p>
             <p class="total"><svg><use href="#star"/></svg><span id="mine">0</span></p>
+            <p id="login"></p>
           </div>
-          <div>
-            <button id="join" class="solid" type="button" hidden>Join</button>
-            <button id="leave" class="plain" type="button" hidden>Leave</button>
-          </div>
+        </div>
+        <div id="acts" hidden>
+          <button id="signup" class="solid" type="button">Create account</button>
+          <button id="signin" type="button">Log in</button>
+          <button id="join" class="plain" type="button">Join without an account</button>
+          <button id="signout" class="plain" type="button">Log out</button>
+          <button id="leave" class="plain" type="button">Leave</button>
+          <button id="erase" class="plain" type="button">Delete account</button>
         </div>
         <select id="which" aria-label="Choose a leaderboard"></select>
         <ol id="rows"></ol>
@@ -72,7 +78,7 @@
       </aside>
     </div>
     <footer class="band">
-      <p>Stars are saved in this browser. If you join the leaderboard, we store the name you picked, your stars and a random player number. We never ask for your real name or email.<span id="counts" hidden> We count how many times each game is opened, but not who opened it.</span></p>
+      <p>Stars are saved in this browser. If you join the leaderboard, we store the name you picked, your stars and a random player number. If you make an account, we also store your username, a scrambled copy of your password and when you last logged in. You can delete your account at any time. We never ask for your real name or email.<span id="counts" hidden> We count how many times each game is opened, but not who opened it.</span></p>
       <p>© 2026 The Little Guy Games <a href="mailto:jvea03@gmail.com">Contact</a></p>
     </footer>
   </section>
@@ -87,9 +93,28 @@
       <button id="close" class="plain" type="button">Cancel</button>
     </div>
   </dialog>
+  <dialog id="acct" aria-labelledby="acct-title" aria-describedby="acct-text">
+    <form id="acct-form">
+      <h2 id="acct-title">Log in</h2>
+      <p id="acct-text"></p>
+      <label for="user">Username</label>
+      <input id="user" name="username" required minlength="3" maxlength="20" pattern="\s*[A-Za-z0-9_]{3,20}\s*" title="3 to 20 letters, numbers or _" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="user-hint">
+      <p id="user-hint" class="hint">3 to 20 letters, numbers or _. Don't use your real name.</p>
+      <label for="pass">Password</label>
+      <input id="pass" name="password" type="password" required maxlength="100" aria-describedby="pass-hint">
+      <p id="pass-hint" class="hint">At least 8 characters. Write it down: we have no email for you, so we can't reset it.</p>
+      <label class="check"><input id="peek" type="checkbox"> Show password</label>
+      <p id="acct-oops" role="alert"></p>
+      <div class="row">
+        <button id="go" class="solid" type="submit">Log in</button>
+        <button id="acct-close" class="plain" type="button">Cancel</button>
+      </div>
+      <button id="swap" class="plain" type="button"></button>
+    </form>
+  </dialog>
   <p id="toast" role="status" hidden></p>
   <script src="config.js"></script>
   <script src="games.js?v=10"></script>
-  <script src="arcade.js?v=4"></script>
+  <script src="arcade.js?v=5"></script>
 </body>
 </html>

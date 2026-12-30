@@ -9,6 +9,15 @@ Each game gives up to 30 stars. The arcade reads the games' saves, adds the star
 3. Firestore Database: create it in production mode, paste `firestore.rules` into Rules and publish.
 4. Project settings > Your apps: add a Web app and copy its `projectId` and `apiKey` into `config.js`.
 
+## Turn accounts on
+
+1. Authentication > Sign-in method: enable Email/Password (leave "Email link" off).
+2. Firestore Database > Rules: paste `firestore.rules` and publish.
+
+Players pick a username and a password. Firebase wants an email, so `arcade.js` turns the username into `username@players.little-guy-arcade.invalid`, an address that cannot exist. No real email is collected, so a forgotten password cannot be reset. You can delete an account under Authentication > Users, and its documents, named after its User UID, under Firestore's `players` and `accounts`.
+
+An account carries stars, not game progress: each game's save stays in the browser it was played in. The private `accounts` document holds the stars of every game, `unranked` ones included, and the public `players` document holds the player name and ranked stars. Until step 2 is done only the ranked stars follow the player.
+
 ## Add a game
 
 1. Host it on jvea03.github.io, so the arcade can read its save.

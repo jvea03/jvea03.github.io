@@ -1,5 +1,5 @@
 rules_version = '2';
-// Little Guy Arcade: one document per player. Names are positions in fixed word lists, so nobody can post text.
+// Little Guy Arcade: one public document per player, and a private one for players with an account. Names are positions in fixed word lists, so nobody can post text.
 service cloud.firestore {
   match /databases/{database}/documents {
     function within(v, low, high) { return v is int && v >= low && v <= high; }
@@ -17,6 +17,12 @@ service cloud.firestore {
       allow list: if request.query.limit <= 25;
       allow create, update: if request.auth != null && request.auth.uid == uid && valid(request.resource.data);
       allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+    // The stars of a player with an account, every game included. Only that player can see or change them.
+    match /accounts/{uid} {
+      allow get, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['g']) && request.resource.data.g is map && request.resource.data.g.size() <= 200;
     }
     // Play counters behind Most popular. Anyone can add one play at a time, nothing else.
     match /plays/{game} {

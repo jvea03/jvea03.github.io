@@ -57,6 +57,8 @@ main section + section, .lead + section, #popular + section { margin-top: 28px; 
 #q { width: 100%; height: 52px; border: 0; border-radius: 26px; padding: 0 18px 0 50px; background: #fff; color: var(--ink); font: inherit; font-size: 17px; box-shadow: 0 4px 0 #14233f40; }
 #q::placeholder { color: #4d5c7a; opacity: 1; }
 #find + .pill { margin-left: 0; }
+#enter { flex: none; min-height: 52px; border-radius: 26px; padding: 6px 22px; background: var(--gold); box-shadow: 0 4px 0 #14233f40; }
+#enter:hover { background: #ffd968; }
 
 .crowd { height: clamp(130px, 17vw, 230px); margin-top: 26px; background: url(art/crowd.webp) center bottom / auto 100% no-repeat; position: relative; z-index: 1; }
 .ground { background: var(--deep); color: #fff; border-top: 22px solid var(--grass); margin-top: -10px; }
@@ -75,7 +77,8 @@ aside { background: var(--ink); border-radius: 22px; padding: 24px; scroll-margi
 .total { display: flex; align-items: center; gap: 8px; font: 400 36px/1.1 var(--title); color: var(--gold); }
 .total { white-space: nowrap; font-size: 32px; }
 .total svg { width: 34px; height: 34px; flex: none; }
-.me-card > div:last-child { display: flex; flex-direction: column; align-items: center; flex: none; }
+#login { color: #cbd8f2; font-size: 14px; overflow-wrap: anywhere; }
+#acts { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 16px; }
 button, select { font: inherit; font-weight: 900; color: var(--ink); min-height: 46px; border: 0; border-radius: 14px; background: #fff; padding: 8px 18px; cursor: pointer; }
 button:disabled { opacity: .5; }
 .solid { background: var(--gold); }
@@ -98,7 +101,15 @@ dialog h2 { font-size: 27px; margin: 0; }
 #draft { font: 400 30px/1.15 var(--title); color: var(--red); margin: 18px 0; }
 #again { box-shadow: inset 0 0 0 3px var(--ink); }
 .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-#oops:not(:empty) { margin-top: 12px; color: var(--red); }
+#oops:not(:empty), #acct-oops:not(:empty) { margin-top: 12px; color: var(--red); }
+#acct-text { margin: 10px 0 4px; }
+#acct label { display: block; margin-top: 14px; font-weight: 900; }
+#acct input:not([type=checkbox]) { width: 100%; height: 48px; margin-top: 4px; padding: 0 14px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; color: var(--ink); font: inherit; }
+#acct input:read-only { background: #e9e3d0; }
+#acct .hint { margin-top: 4px; font-size: 14px; }
+#acct .check { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.check input { width: 22px; height: 22px; accent-color: var(--ink); }
+#swap { margin-top: 6px; }
 #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); background: var(--red); color: #fff; padding: 14px 22px; border-radius: 16px; z-index: 5; }
 
 @media (max-width: 980px) { .floor { grid-template-columns: minmax(0, 1fr); } aside { order: -1; } }
@@ -120,6 +131,7 @@ dialog h2 { font-size: 27px; margin: 0; }
   .top h1 { -webkit-text-stroke-width: 6px; }
   .top p, .pill span { display: none; }
   .pill { padding-right: 14px; }
+  #enter { padding: 6px 14px; }
 }
 @media (max-width: 620px) { #earn { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .tile, .tile img, .dice svg { transition: none; } .tile:hover, .tile:hover img, .dice:hover svg { transform: none; } }
