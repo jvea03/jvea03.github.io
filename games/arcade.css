@@ -28,6 +28,7 @@ svg { display: block; }
 .tile h3 { position: absolute; z-index: 1; left: 14px; right: 14px; bottom: 11px; margin: 0; font-size: clamp(17px, 1.75vw, 22px); -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; }
 .tile .got { position: absolute; z-index: 1; top: 10px; right: 10px; display: flex; align-items: center; gap: 4px; padding: 3px 10px 3px 5px; border-radius: 16px; background: #fff; color: var(--ink); font-weight: 900; font-size: 14px; }
 .got svg { width: 20px; height: 20px; }
+.scary { position: absolute; z-index: 1; top: 44px; right: 10px; padding: 3px 11px; border-radius: 16px; background: #b3202c; color: #fff; font-weight: 900; font-size: 14px; }
 .tile:hover, .tile:focus-visible { transform: translateY(-5px); box-shadow: 0 11px 0 #14233f33; }
 .tile:hover img { transform: scale(1.05); }
 .big { flex: 1; aspect-ratio: auto; }
@@ -111,6 +112,7 @@ dialog h2 { font-size: 27px; margin: 0; }
   .big h3 { font-size: 32px; left: 16px; bottom: 14px; -webkit-text-stroke-width: 7px; }
   .tile .got { top: 6px; right: 6px; font-size: 12px; padding: 1px 7px 1px 3px; }
   .got svg { width: 16px; height: 16px; }
+  .scary { top: 32px; right: 6px; font-size: 12px; padding: 1px 8px; }
   .top { gap: 10px; }
   #jump { gap: 8px; }
   #jump a, #jump button { padding: 6px 14px; font-size: 15px; }
