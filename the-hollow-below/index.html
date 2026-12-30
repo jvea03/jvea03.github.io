@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="description" content="The Hollow Below: first-person survival horror in a sealed underground installation. Three chapters, three endings. Germany, October 1947.">
+<meta name="theme-color" content="#030303">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>The Hollow Below</title>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+<style>
+  html, body { margin: 0; height: 100%; background: #030303; color: #c9c3b2; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
+  body { font-family: "Courier New", Courier, monospace; }
+  #canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; outline: none; }
+  #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4rem; padding: 1.5rem; background: #030303; transition: opacity .6s; text-align: center; }
+  #boot h1 { font-weight: 400; font-size: clamp(1.7rem, 6vw, 3.4rem); margin: 0; }
+  #boot p { margin: 0; color: #858070; max-width: 34rem; line-height: 1.5; font-size: .95rem; }
+  #bar { width: min(26rem, 76vw); height: 4px; background: #24231f; }
+  #fill { width: 0; height: 100%; background: #d8b56a; transition: width .2s; }
+  #err { color: #e39a7c; }
+  #gpu { display: none; position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 5; width: min(46rem, 92vw); padding: 8px 14px; font: 13px/1.4 sans-serif; background: #3a1d12; color: #f3dcc8; border: 1px solid #a5613f; cursor: pointer; }
+  #turn { display: none; position: fixed; inset: 0; align-items: center; justify-content: center; background: #030303; text-align: center; padding: 2rem; }
+  @media (orientation: portrait) and (pointer: coarse) { #turn { display: flex; } }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0">This browser cannot show the game.</canvas>
+<div id="boot">
+  <h1>The Hollow Below</h1>
+  <div id="bar" role="progressbar" aria-label="Loading"><div id="fill"></div></div>
+  <p id="msg">Loading</p>
+  <p id="err" role="alert"></p>
+</div>
+<div id="turn"><p>Turn your device sideways to play.</p></div>
+<button id="gpu" onclick="this.remove();document.getElementById('canvas').focus()">This browser is not using your graphics card, so the game will be choppy. Turn on hardware acceleration in the browser settings and restart it. (Click to hide)</button>
+<noscript>JavaScript is needed to run this game.</noscript>
+<script>
+// Small adjustments made before the engine starts.
+const PHONE = matchMedia('(pointer: coarse)').matches;
+{
+  // 1. Once a frame the engine asks WebGL whether scissoring is on, which stalls the processor until the
+  //    graphics chip catches up. Remember the answer instead.
+  const gl = window.WebGL2RenderingContext && WebGL2RenderingContext.prototype;
+  if (gl) {
+    // Computers with two graphics chips: ask for the fast one.
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (t, o) {
+      return get.call(this, t, /^webgl/.test(t) ? Object.assign({}, o, { powerPreference: 'high-performance' }) : o);
+    };
+    const SCISSOR = 0x0C11, on = new WeakMap();
+    const { enable, disable, getParameter } = gl;
+    gl.enable = function (c) { if (c === SCISSOR) on.set(this, true); enable.call(this, c); };
+    gl.disable = function (c) { if (c === SCISSOR) on.set(this, false); disable.call(this, c); };
+    gl.getParameter = function (p) { return p === SCISSOR ? on.get(this) === true : getParameter.call(this, p); };
+  }
+  // The engine limits its frame rate by blocking the page, which makes it stutter. Skip screen refreshes instead;
+  // the game sets FRAME_MS (0 = every refresh).
+  const raf = window.requestAnimationFrame.bind(window);
+  let last = 0;
+  window.FRAME_MS = 0;
+  window.requestAnimationFrame = (cb) => {
+    const tick = (t) => {
+      if (window.FRAME_MS && t - last < window.FRAME_MS - 5) return raf(tick);
+      last = t;
+      cb(t);
+    };
+    return raf(tick);
+  };
+  // 2. Phone screens report 3 pixels per point. Half that is plenty in the dark and far cheaper to fill.
+  const real = window.devicePixelRatio || 1;
+  Object.defineProperty(window, 'devicePixelRatio', { get: () => Math.min(real, PHONE ? 1.5 : 1), configurable: true });
+  // 3. Let the game be heard on iPhones with the ring switch set to silent.
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  // 4. Android: use the whole screen, sideways, from the first tap. iPhones do not offer this to pages.
+  if (PHONE) addEventListener('touchend', () => {
+    const el = document.documentElement;
+    if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' })
+      .then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {});
+  }, { once: true });
+}
+</script>
+<script src="index.js"></script>
+<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":31975036,"index.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+const $ = (id) => document.getElementById(id);
+const fail = (t) => { $('err').textContent = t; $('msg').textContent = ''; $('bar').style.display = 'none'; };
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+(function () {
+  const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+  if (missing.length) {
+    fail('This browser is missing features the game needs: ' + missing.join('; ') + '. Please update it, or try a recent Chrome, Edge, Firefox or Safari.');
+    return;
+  }
+  try {  // a browser drawing without the graphics card is the usual reason for a choppy game
+    const g = document.createElement('canvas').getContext('webgl2');
+    const x = g && g.getExtension('WEBGL_debug_renderer_info');
+    const n = String(x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : '');
+    if (/swiftshader|llvmpipe|software|basic render/i.test(n)) $('gpu').style.display = 'block';
+    g && g.getExtension('WEBGL_lose_context').loseContext();
+  } catch (e) {}
+  engine.startGame({
+    onProgress(now, total) {
+      const mb = (n) => (n / 1048576).toFixed(0);
+      if (total > 0) {
+        $('fill').style.width = Math.min(100, (now / total) * 100) + '%';
+        $('msg').textContent = now < total ? 'Loading ' + mb(now) + ' of ' + mb(total) + ' MB' : 'Starting';
+      } else {
+        $('msg').textContent = 'Loading ' + mb(now) + ' MB';
+      }
+    },
+  }).then(() => {
+    $('boot').style.opacity = 0;
+    setTimeout(() => $('boot').remove(), 700);
+    $('canvas').focus();
+  }, (e) => fail('The game could not start: ' + (e && e.message ? e.message : e)));
+})();
+</script>
+</body>
+</html>
+
