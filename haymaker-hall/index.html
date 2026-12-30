@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Haymaker Hall</title>
+<meta name="description" content="Read the wind-up, dodge the punch, hit back. Ten oddball boxers stand between you and the belt. Free in your browser.">
+<meta name="theme-color" content="#d92f36">
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;800&family=Bowlby+One&display=swap">
+<style>
+:root{--ink:#1d1030;--red:#d92f36;--yel:#ffd21e;--blue:#2f4fd0;--head:"Bowlby One",Impact,sans-serif}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;background:var(--ink);color:#fff;font:600 18px/1.35 "Barlow Semi Condensed",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid #fff;outline-offset:3px}
+h1,h2{font-family:var(--head);font-weight:400;line-height:1.05}
+.cta,.plain{display:block;width:100%;min-height:48px;padding:12px 18px;border-radius:10px;border:4px solid var(--ink);background:var(--yel);color:var(--ink);font:400 22px/1.1 var(--head);box-shadow:0 5px 0 var(--ink)}
+.cta:hover{background:#ffe063}.cta:active,.plain:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.plain{background:#fff;font:800 18px/1.1 "Barlow Semi Condensed",system-ui,sans-serif}
+#menu{position:fixed;inset:0 auto 0 0;width:min(430px,100%);overflow:auto;display:flex;flex-direction:column;justify-content:safe center;gap:14px;padding:22px 30px 26px max(30px,env(safe-area-inset-left));background:var(--red);border-right:6px solid var(--ink)}
+.back{color:#fff;display:flex;align-items:center;min-height:44px;width:fit-content}
+#menu h1{font-size:clamp(40px,4.4vw,54px);text-shadow:0 5px 0 var(--ink);-webkit-text-stroke:0}
+#menu p{font-size:19px;max-width:32ch}#menu .how{font-size:16px}.how b{color:var(--yel);font-weight:800}
+#hud{position:fixed;inset:0;pointer-events:none;--t:max(8px,env(safe-area-inset-top))}
+#hud button{pointer-events:auto}
+.bar{position:absolute;top:var(--t);width:min(36vw,380px)}
+#me{left:max(66px,calc(env(safe-area-inset-left) + 58px))}#them{right:max(12px,env(safe-area-inset-right));text-align:right}
+.bar b{display:block;font:400 clamp(13px,2vw,18px)/1.2 var(--head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 3px var(--ink),0 0 3px var(--ink),0 2px 0 var(--ink)}
+.life{height:20px;border:4px solid var(--ink);border-radius:7px;background:#5b1626;overflow:hidden;position:relative}
+.life i{position:absolute;inset:0;transform-origin:0 0}#them .life i{transform-origin:100% 0}.life .slow{background:#fff;transition:transform .5s .15s}.life .now{background:#4fdc7a}.life .now.low{background:#ff8a3c}
+.downs{display:flex;gap:4px;margin-top:4px}#them .downs{justify-content:flex-end}.downs i{width:13px;height:13px;border-radius:50%;border:3px solid var(--ink);background:#fff}.downs i.x{background:var(--red)}
+#power{height:16px;margin-top:4px;width:74%;border:4px solid var(--ink);border-radius:7px;background:#2a2050;overflow:hidden}#power i{display:block;height:100%;background:var(--yel);transform-origin:0 0}#power.full i{animation:pulse .3s infinite alternate}@keyframes pulse{to{background:#fff}}
+#clock{position:absolute;top:var(--t);left:50%;transform:translateX(-50%);padding:2px 12px;border:4px solid var(--ink);border-radius:9px;background:#fff;color:var(--ink);font:400 20px/1.3 var(--head);font-variant-numeric:tabular-nums}
+#tPause{position:absolute;top:var(--t);left:max(10px,env(safe-area-inset-left));width:46px;height:46px;border-radius:10px;background:#fff;border:4px solid var(--ink)}#tPause i{display:block;width:14px;height:16px;margin:auto;border:solid var(--ink);border-width:0 5px}
+#count{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;font:400 clamp(90px,24vmin,190px)/.9 var(--head);color:var(--yel);-webkit-text-stroke:12px var(--ink);paint-order:stroke fill}
+#mash{position:absolute;left:50%;top:60%;transform:translateX(-50%);width:min(360px,84vw);text-align:center;font:400 20px/1.2 var(--head);text-shadow:0 0 4px var(--ink),0 0 4px var(--ink),0 3px 0 var(--ink)}#mash div{height:26px;margin-top:8px;border:4px solid var(--ink);border-radius:9px;background:#2a2050;overflow:hidden}#mash i{display:block;height:100%;background:var(--yel);transform-origin:0 0;transform:scaleX(0)}
+#card{position:absolute;left:0;right:0;bottom:16%;padding:14px 20px 16px;background:var(--red);border:solid var(--ink);border-width:6px 0;text-align:center;animation:slide .25s}#card h2{font-size:clamp(28px,6vmin,46px)}#card p{font-size:20px}#card q{display:block;margin-top:4px;font-size:22px;font-weight:800;color:var(--yel)}@keyframes slide{from{transform:translateX(-100%)}}
+#coach{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(520px,92vw);padding:9px 18px;border-radius:10px;border:4px solid var(--ink);background:#fff;color:var(--ink);font-weight:800;text-align:center;text-wrap:balance}
+body.touch #coach{font-size:16px;padding:5px 14px;max-width:44vw}
+#touch{position:fixed;inset:0;pointer-events:none;--u:calc(clamp(54px,16vmin,92px)*var(--big,1));--b:max(12px,env(safe-area-inset-bottom))}
+.key{position:absolute;width:var(--u);height:var(--u);border-radius:18px;border:4px solid var(--ink);background:rgba(255,255,255,.8);color:var(--ink);display:grid;place-items:center;font:400 13px/1 var(--head)}.key svg{width:46%;fill:var(--ink)}.key.held{background:var(--yel)}
+#kU{left:calc(14px + var(--l) + var(--u));bottom:calc(var(--b) + var(--u)*2)}#kL{left:calc(12px + var(--l));bottom:calc(var(--b) + var(--u))}#kR{left:calc(16px + var(--l) + var(--u)*2);bottom:calc(var(--b) + var(--u))}#kD{left:calc(14px + var(--l) + var(--u));bottom:var(--b)}
+#touch{--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+#kA,#kB,#kK{width:calc(var(--u)*1.2);height:calc(var(--u)*1.2);border-radius:50%;background:rgba(255,210,30,.88)}#kA{right:calc(20px + var(--r) + var(--u)*1.25);bottom:calc(var(--b) + var(--u)*.15)}#kB{right:calc(12px + var(--r));bottom:calc(var(--b) + var(--u)*.5)}#kK{right:calc(16px + var(--r) + var(--u)*.75);bottom:calc(var(--b) + var(--u)*1.55);background:rgba(217,47,54,.45);color:#fff}#kK.full{background:var(--red)}#touch .key.held{background:#fff}
+body.touch .mouse{display:none}body:not(.touch) .fingers{display:none!important}
+.sheet{position:fixed;inset:0;overflow:auto;display:grid;place-items:center;padding:16px;background:rgba(29,16,48,.72)}
+.sheet>div{width:min(470px,100%);padding:22px 24px 26px;border-radius:16px;border:6px solid var(--ink);background:var(--blue)}.sheet h2{font-size:34px;margin-bottom:12px}
+.sheet label{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;margin-bottom:4px}input[type=range]{width:50%;accent-color:var(--yel);height:30px}input[type=checkbox]{width:28px;height:28px;accent-color:var(--yel)}
+.row{display:flex;gap:12px;margin-top:14px}.sheet .cta{margin-top:14px}
+#over{align-items:end}#over.won>div{background:#12857d}#over.lost>div{background:#5a2a86}#over p{margin-bottom:8px}
+#stars{list-style:none;padding:0;display:grid;gap:6px;margin:10px 0}#stars li{display:flex;align-items:center;gap:10px}#stars svg,.mini svg{width:30px;height:30px;fill:rgba(0,0,0,.35);stroke:var(--ink);stroke-width:2;stroke-linejoin:round}#stars .on svg,.mini .on{fill:var(--yel)}
+#list>div{width:min(940px,100%);background:var(--red)}#list header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}#list header h2{margin:0}#list header .plain{width:auto}
+#list h3{font:400 18px/1 var(--head);color:var(--yel);margin:16px 0 8px}.league{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.league button{display:flex;flex-direction:column;align-items:center;padding:0 6px 10px;border:4px solid var(--ink);border-radius:12px;background:#ffb03a;color:var(--ink);font-weight:800;line-height:1.1;overflow:hidden}.league button:hover:enabled{background:#ffc55e}.league button:disabled{background:#93303f;color:#ffd5d5;cursor:default}.league canvas{width:104px;height:104px}.mini{display:flex;justify-content:center;margin-top:5px}.mini svg{width:22px;height:22px}
+@media(orientation:portrait) and (max-width:900px){#menu{width:100%;inset:auto 0 0;max-height:64%;border:0;border-top:6px solid var(--ink);justify-content:flex-start;padding:18px 24px 22px}#menu h1{font-size:clamp(38px,11vw,64px)}#menu h1 br{display:none}#card{bottom:34%}.bar{width:calc(50vw - 74px)}#clock{top:calc(var(--t) + 2px);font-size:16px;padding:2px 7px}#me{left:62px;width:calc(50vw - 100px)}#them{width:calc(50vw - 50px)}#touch{--u:calc(clamp(50px,15vw,92px)*var(--big,1));--b:max(20px,env(safe-area-inset-bottom))}body.touch #coach{bottom:auto;top:calc(var(--t) + 84px);max-width:92vw}#touch{--u:calc(clamp(50px,15vw,92px)*var(--big,1))}#kU{bottom:calc(var(--b) + var(--u) + 4px)}#kL,#kR{bottom:var(--b)}#kA{right:calc(18px + var(--r) + var(--u)*1.2);bottom:var(--b)}#kB{bottom:var(--b)}#kK{right:calc(15px + var(--r) + var(--u)*.6);bottom:calc(var(--b) + var(--u)*1.2)}#count{top:25%}#mash{top:42%;font-size:17px}#over{align-items:center}}
+@media(max-height:480px){#menu{justify-content:flex-start;gap:8px;padding-top:8px}#menu h1{font-size:36px}#menu h1 br{display:none}#menu p{font-size:16px}.sheet h2{font-size:26px;margin-bottom:6px}.sheet>div{padding:12px 20px 16px}#stars{margin:4px 0;gap:2px}#card{bottom:8%;padding:8px}#card p{font-size:17px}#card q{font-size:19px}}
+@media(prefers-reduced-motion:reduce){#card,#power.full i{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Haymaker Hall boxing ring"></canvas>
+<div id="hud" hidden>
+  <button id="tPause" aria-label="Pause"><i></i></button>
+  <div class="bar" id="me"><b>You</b><div class="life"><i class="slow"></i><i class="now"></i></div><div id="power"><i></i></div><div class="downs"><i></i><i></i><i></i></div></div>
+  <div id="clock">3:00</div>
+  <div class="bar" id="them"><b id="who"></b><div class="life"><i class="slow"></i><i class="now"></i></div><div class="downs"><i></i><i></i><i></i></div></div>
+  <div id="card" hidden><h2 id="cName"></h2><p id="cJob"></p><q id="cLine"></q></div>
+  <div id="count" role="status"></div>
+  <div id="mash" hidden><span class="mouse">Mash any key to get up!</span><span class="fingers">Mash the buttons to get up!</span><div><i></i></div></div>
+  <div id="coach" role="status" hidden></div>
+</div>
+<div id="touch" hidden>
+  <div class="key" id="kU" data-k="u"><svg viewBox="0 0 20 20"><path d="M10 2l9 15H1z"/></svg></div><div class="key" id="kL" data-k="l"><svg viewBox="0 0 20 20"><path d="M2 10l15-9v18z"/></svg></div><div class="key" id="kR" data-k="r"><svg viewBox="0 0 20 20"><path d="M18 10L3 1v18z"/></svg></div><div class="key" id="kD" data-k="d"><svg viewBox="0 0 20 20"><path d="M10 18L1 3h18z"/></svg></div>
+  <div class="key" id="kA" data-k="a">Left</div><div class="key" id="kB" data-k="b">Right</div><div class="key" id="kK" data-k="k">Power</div>
+</div>
+<main id="menu">
+  <a class="back" href="/games/">Back to the arcade</a>
+  <h1>Haymaker<br> Hall</h1>
+  <p>Ten strange boxers. Every one of them gives the game away before they swing. Watch, dodge, hit back.</p>
+  <button class="cta" id="go"></button>
+  <button class="plain" id="pick" hidden>Pick a fight</button>
+  <p class="how mouse"><b>← →</b> dodge, <b>↓</b> duck, <b>Z</b> and <b>X</b> punch. Hold <b>↑</b> to guard your face and punch theirs. <b>C</b> or <b>Space</b> throws a power punch when the yellow bar is full. <b>Esc</b> pauses.</p>
+  <p class="how fingers"><b>Arrows</b> dodge and duck. <b>Left</b> and <b>Right</b> punch. Hold <b>up</b> to guard your face and punch theirs. <b>Power</b> works when the yellow bar is full.</p>
+</main>
+<div class="sheet" id="list" hidden><div><header><h2>Pick a fight</h2><button class="plain" id="close">Close</button></header><div id="cards"></div></div></div>
+<div class="sheet" id="pause" hidden><div>
+  <h2>Paused</h2><p id="pTip"></p>
+  <label>Sound<input id="vol" type="range" min="0" max="1" step=".05"></label>
+  <label>Music<input id="mus" type="range" min="0" max="1" step=".05"></label>
+  <label class="fingers">Button size<input id="big" type="range" min=".8" max="1.3" step=".05"></label>
+  <label>Show which way to dodge<input id="cue" type="checkbox"></label>
+  <label>Slower fights<input id="slow" type="checkbox"></label>
+  <label>No screen shake<input id="calm" type="checkbox"></label>
+  <button class="cta" id="resume">Keep fighting</button>
+  <div class="row"><button class="plain" id="redo">Start over</button><button class="plain" id="quit">Title screen</button></div>
+</div></div>
+<div class="sheet" id="over" hidden><div>
+  <h2 id="oHead"></h2><p id="oText"></p><ul id="stars"></ul>
+  <button class="cta" id="next"></button><button class="plain" id="help" style="margin-top:14px" hidden>Try again with dodge arrows</button>
+  <div class="row"><button class="plain" id="again">Rematch</button><button class="plain" id="home">Title screen</button></div>
+</div></div>
+<script src="sim.js?v=1"></script>
+<script src="art.js?v=1"></script>
+<script src="view.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>

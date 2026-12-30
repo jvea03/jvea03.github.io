@@ -7,10 +7,10 @@ service cloud.firestore {
       let g = d.g;
       return d.keys().hasOnly(['a', 'b', 'n', 'stars', 'g']) && d.keys().hasAll(['a', 'b', 'n', 'stars', 'g'])
         && within(d.a, 0, 19) && within(d.b, 0, 19) && within(d.n, 10, 99)
-        && g is map && g.keys().hasOnly(['boot', 'sprout', 'front', 'clob', 'team', 'cheese', 'derby', 'windup', 'lantern', 'ember', 'grudge', 'fallen', 'holdout', 'hotel', 'launch', 'tugs', 'crow', 'drivein', 'capes'])
+        && g is map && g.keys().hasOnly(['boot', 'sprout', 'front', 'clob', 'team', 'cheese', 'derby', 'windup', 'lantern', 'ember', 'grudge', 'fallen', 'holdout', 'hotel', 'launch', 'tugs', 'crow', 'drivein', 'capes', 'haymaker'])
         && within(g.get('boot', 0), 0, 30) && within(g.get('sprout', 0), 0, 30) && within(g.get('front', 0), 0, 30)
-        && within(g.get('clob', 0), 0, 30) && within(g.get('team', 0), 0, 30) && within(g.get('cheese', 0), 0, 30) && within(g.get('derby', 0), 0, 30) && within(g.get('windup', 0), 0, 30) && within(g.get('lantern', 0), 0, 30) && within(g.get('ember', 0), 0, 30) && within(g.get('grudge', 0), 0, 30) && within(g.get('fallen', 0), 0, 30) && within(g.get('holdout', 0), 0, 30) && within(g.get('hotel', 0), 0, 30) && within(g.get('launch', 0), 0, 30) && within(g.get('tugs', 0), 0, 30) && within(g.get('crow', 0), 0, 30) && within(g.get('drivein', 0), 0, 30) && within(g.get('capes', 0), 0, 30)
-        && d.stars == g.get('boot', 0) + g.get('sprout', 0) + g.get('front', 0) + g.get('clob', 0) + g.get('team', 0) + g.get('cheese', 0) + g.get('derby', 0) + g.get('windup', 0) + g.get('lantern', 0) + g.get('ember', 0) + g.get('grudge', 0) + g.get('fallen', 0) + g.get('holdout', 0) + g.get('hotel', 0) + g.get('launch', 0) + g.get('tugs', 0) + g.get('crow', 0) + g.get('drivein', 0) + g.get('capes', 0);
+        && within(g.get('clob', 0), 0, 30) && within(g.get('team', 0), 0, 30) && within(g.get('cheese', 0), 0, 30) && within(g.get('derby', 0), 0, 30) && within(g.get('windup', 0), 0, 30) && within(g.get('lantern', 0), 0, 30) && within(g.get('ember', 0), 0, 30) && within(g.get('grudge', 0), 0, 30) && within(g.get('fallen', 0), 0, 30) && within(g.get('holdout', 0), 0, 30) && within(g.get('hotel', 0), 0, 30) && within(g.get('launch', 0), 0, 30) && within(g.get('tugs', 0), 0, 30) && within(g.get('crow', 0), 0, 30) && within(g.get('drivein', 0), 0, 30) && within(g.get('capes', 0), 0, 30) && within(g.get('haymaker', 0), 0, 30)
+        && d.stars == g.get('boot', 0) + g.get('sprout', 0) + g.get('front', 0) + g.get('clob', 0) + g.get('team', 0) + g.get('cheese', 0) + g.get('derby', 0) + g.get('windup', 0) + g.get('lantern', 0) + g.get('ember', 0) + g.get('grudge', 0) + g.get('fallen', 0) + g.get('holdout', 0) + g.get('hotel', 0) + g.get('launch', 0) + g.get('tugs', 0) + g.get('crow', 0) + g.get('drivein', 0) + g.get('capes', 0) + g.get('haymaker', 0);
     }
     match /players/{uid} {
       allow get: if true;
@@ -21,7 +21,7 @@ service cloud.firestore {
     // Play counters behind Most popular. Anyone can add one play at a time, nothing else.
     match /plays/{game} {
       allow read: if true;
-      allow create: if game in ['boot', 'sprout', 'front', 'clob', 'team', 'cheese', 'derby', 'windup', 'lantern', 'ember', 'grudge', 'fallen', 'holdout', 'hotel', 'launch', 'tugs', 'crow', 'drivein', 'capes'] && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
+      allow create: if game in ['boot', 'sprout', 'front', 'clob', 'team', 'cheese', 'derby', 'windup', 'lantern', 'ember', 'grudge', 'fallen', 'holdout', 'hotel', 'launch', 'tugs', 'crow', 'drivein', 'capes', 'haymaker'] && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
       allow update: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
     }
   }
