@@ -65,6 +65,7 @@
           <button id="signin" type="button">Log in</button>
           <button id="join" class="plain" type="button">Join without an account</button>
           <button id="settle" class="solid" type="button">Choose saved games</button>
+          <button id="addmail" class="plain" type="button">Add an email</button>
           <button id="signout" class="plain" type="button">Log out</button>
           <button id="leave" class="plain" type="button">Leave</button>
           <button id="erase" class="plain" type="button">Delete account</button>
@@ -105,7 +106,7 @@
       <button id="forgot" class="plain" type="button">Forgot password?</button>
       </div>
       <div id="mail-part">
-        <label for="mail">Email (optional)</label>
+        <label for="mail" id="mail-label">Email (optional)</label>
         <input id="mail" name="email" type="email" maxlength="100" autocomplete="email" aria-describedby="mail-hint">
         <p id="mail-hint" class="hint">Only used to log in and to reset a forgotten password. If you add one, you log in with it instead of your username. Under 13? Use a parent's email, and ask them first.</p>
       </div>
@@ -142,6 +143,6 @@
   <script src="config.js"></script>
   <script src="games.js?v=15"></script>
   <script src="saves.js?v=1"></script>
-  <script src="arcade.js?v=6"></script>
+  <script src="arcade.js?v=7"></script>
 </body>
 </html>

@@ -14,7 +14,7 @@ Each game gives up to 30 stars. The arcade reads the games' saves, adds the star
 1. Authentication > Sign-in method: enable Email/Password (leave "Email link" off).
 2. Firestore Database > Rules: paste `firestore.rules` and publish.
 
-Players pick a username and a password, and may add an email. Firebase logs in with an email, so without one `arcade.js` turns the username into `username@players.little-guy-arcade.invalid`, an address that cannot exist, and a forgotten password cannot be reset. With one, the player logs in with the email, the username is kept as the account's display name, and "Forgot password?" sends Firebase's reset link. Change that message under Authentication > Templates.
+Players pick a username and a password, and may add an email. Firebase logs in with an email, so without one `arcade.js` turns the username into `username@players.little-guy-arcade.invalid`, an address that cannot exist, and a forgotten password cannot be reset. With one, the player logs in with the email, the username is kept as the account's display name, and "Forgot password?" sends Firebase's reset link. An account without one can add it later with "Add an email": Firebase sends a link to that address, and the email becomes the login once the player opens it. Change that message under Authentication > Templates.
 
  You can delete an account under Authentication > Users, and its documents, named after its User UID, under Firestore's `players`, `accounts` and `saves`.
 
