@@ -1,5 +1,6 @@
-// Scarecrow Skirmish: the save, the camp, controls, the battle display, sound and the loop.
+// Strawhelm: the save, the camp, controls, the battle display, sound and the loop.
 (() => {
+  // The game was first called Scarecrow Skirmish. Its save key keeps that name so nobody loses their stars.
   const $ = id => document.getElementById(id), S = Sim, { clamp, lerp, wrap } = S, KEY = 'scarecrow-skirmish-1', HUD = M.TEAM.map(t => t.hud);
   const save = Object.assign({ c: 0, sel: 'thresher', champ: 'bonfire', up: {}, st: [], vol: .7, mus: .5, look: 1, flip: false, taught: false }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })()), keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* private window */ } };
   const bits = n => (n & 1) + (n >> 1 & 1) + (n >> 2 & 1), wins = () => { let n = 0; for (let i = 0; i < 10; i++) if ((save.st[i] | 0) & 1) n++; return n; }, next = () => { for (let i = 0; i < 10; i++) if (!((save.st[i] | 0) & 1)) return i; return 9; }, open = c => wins() >= c.open, ups = id => save.up[id] || (save.up[id] = {}), clockT = s => `${s / 60 | 0}:${String(Math.floor(s) % 60).padStart(2, '0')}`;

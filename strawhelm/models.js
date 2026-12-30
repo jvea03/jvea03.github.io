@@ -1,4 +1,4 @@
-// Scarecrow Skirmish: every model is built here from simple shapes, painted by vertex and merged. Fighters share one skeleton.
+// Strawhelm: every model is built here from simple shapes, painted by vertex and merged. Fighters share one skeleton.
 const M = {};
 {
   const T = THREE, C = M.C = h => new T.Color(h).convertSRGBToLinear(), X = new T.Matrix4(), Qt = new T.Quaternion(), Eu = new T.Euler(), P = new T.Vector3(), Sc = new T.Vector3(), PI = Math.PI;

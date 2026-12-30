@@ -1,4 +1,4 @@
-// Scarecrow Skirmish: draws the camp and the battles with three.js.
+// Strawhelm: draws the camp and the battles with three.js.
 const View = {};
 {
   const T = THREE, { C } = M, S = Sim, { clamp, lerp, wrap } = S, PI = Math.PI, rnd = Math.random, r2 = v => (rnd() * 2 - 1) * v, coarse = matchMedia('(pointer: coarse)').matches, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, canvas = document.getElementById('view');

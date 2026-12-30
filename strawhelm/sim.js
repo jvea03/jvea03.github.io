@@ -1,4 +1,4 @@
-// Scarecrow Skirmish: the rules. Fighters, blows, bots, maps and the four kinds of battle. No drawing here, so it also runs in Node.
+// Strawhelm: the rules. Fighters, blows, bots, maps and the four kinds of battle. No drawing here, so it also runs in Node.
 const Sim = {};
 {
   const S = Sim, TAU = Math.PI * 2;
