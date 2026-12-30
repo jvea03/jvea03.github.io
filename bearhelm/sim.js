@@ -1,4 +1,4 @@
-// Strawhelm: the rules. Fighters, blows, bots, maps and the four kinds of battle. No drawing here, so it also runs in Node.
+// Bearhelm: the rules. Fighters, blows, bots, maps and the four kinds of battle. No drawing here, so it also runs in Node.
 const Sim = {};
 {
   const S = Sim, TAU = Math.PI * 2;
@@ -11,31 +11,31 @@ const Sim = {};
   // --- fighters. w, h, r: seconds to wind up, strike and recover. arc: half the angle the blow covers.
   // len: hand to tip of the weapon. seq: the shape of each blow in a quick run of three.
   S.CLASSES = {
-    thresher: { name: 'Ser Pip Thresh', role: 'Longsword', about: 'Quick, wide cuts that catch two or three at once. A good place to start.', hp: 115, sp: 5.5, st: 100, block: 1, skill: 'whirl', open: 0, len: 1.5,
+    thresher: { name: 'Ser Bruno Oakpaw', role: 'Longsword', about: 'Quick, wide cuts that catch two or three at once. A good place to start.', hp: 115, sp: 5.5, st: 100, block: 1, skill: 'whirl', open: 0, len: 1.5,
       L: { w: .24, h: .19, r: .24, dmg: 26, seq: ['side', 'side', 'diag'], lunge: 4 }, H: { w: .5, h: .18, r: .42, dmg: 50, kind: 'over', lunge: 6 } },
-    barndoor: { name: 'Barnaby Latch', role: 'Tower shield and mace', about: 'A wall with legs. Blocking costs him very little.', hp: 145, sp: 4.8, st: 120, block: .42, skill: 'rush', open: 0, len: .95,
+    barndoor: { name: 'Barnaby Boulder', role: 'Tower shield and mace', about: 'A wall with legs. Blocking costs him very little.', hp: 145, sp: 4.8, st: 120, block: .42, skill: 'rush', open: 0, len: .95,
       L: { w: .28, h: .17, r: .28, dmg: 23, seq: ['diag', 'side', 'over'], lunge: 5 }, H: { w: .42, h: .18, r: .42, dmg: 30, kind: 'bash', lunge: 10, stun: .8 } },
-    forker: { name: 'Hettie Tines', role: 'Winged spear', about: 'Longest reach on the field. Keep them at the pointy end.', hp: 100, sp: 5.3, st: 100, block: 1.15, skill: 'vault', open: 0, len: 2.05,
+    forker: { name: 'Hettie Thornclaw', role: 'Winged spear', about: 'Longest reach on the field. Keep them at the pointy end.', hp: 100, sp: 5.3, st: 100, block: 1.15, skill: 'vault', open: 0, len: 2.05,
       L: { w: .27, h: .16, r: .26, dmg: 25, seq: ['thrust', 'thrust', 'side'], lunge: 4 }, H: { w: .48, h: .18, r: .44, dmg: 47, kind: 'thrust', lunge: 11 } },
-    stumper: { name: 'Old Clump', role: 'War hammer', about: 'Slow, stubborn and very heavy. His big blows go straight through a guard.', hp: 135, sp: 4.7, st: 110, block: .9, skill: 'pound', open: 1, tough: true, len: 1.5,
+    stumper: { name: 'Old Grumbold', role: 'War hammer', about: 'Slow, stubborn and very heavy. His big blows go straight through a guard.', hp: 135, sp: 4.7, st: 110, block: .9, skill: 'pound', open: 1, tough: true, len: 1.5,
       L: { w: .42, h: .22, r: .36, dmg: 38, seq: ['side', 'side', 'over'], lunge: 4 }, H: { w: .68, h: .18, r: .55, dmg: 70, kind: 'over', lunge: 6, crush: true } },
-    slinger: { name: 'Wren Pocket', role: 'Longbow', about: 'Hold to draw, let go to loose. Hits to the head hurt more.', hp: 82, sp: 5.4, st: 100, block: 1.4, skill: 'jar', open: 2, ranged: true, len: .4,
+    slinger: { name: 'Wren Honeydew', role: 'Longbow', about: 'Hold to draw, let go to loose. Hits to the head hurt more.', hp: 82, sp: 5.4, st: 100, block: 1.4, skill: 'jar', open: 2, ranged: true, len: .4,
       L: { w: .2, h: .12, r: .3, dmg: 14, kind: 'kick', lunge: 5 }, H: { w: .3, h: .12, r: .3, dmg: 14, kind: 'kick', lunge: 5 } },
-    mender: { name: 'Nan Bobbin', role: 'Dawn staff', about: 'Allies near her light slowly mend. She restuffs the fallen twice as fast.', hp: 95, sp: 5.5, st: 100, block: 1.1, skill: 'stitch', open: 3, aura: 4, len: 1.25,
+    mender: { name: 'Nan Snowmantle', role: 'Dawn staff', about: 'Allies near her light slowly mend. She rallies the fallen twice as fast.', hp: 95, sp: 5.5, st: 100, block: 1.1, skill: 'stitch', open: 3, aura: 4, len: 1.25,
       L: { w: .26, h: .17, r: .26, dmg: 19, seq: ['side', 'thrust', 'side'], lunge: 5 }, H: { w: .5, h: .2, r: .4, dmg: 36, kind: 'diag', lunge: 7 } },
   };
   S.CHAMPS = {
-    bonfire: { name: 'The Cinderwight', role: 'Burns the front line', about: 'A furnace in black iron with a burning greatsword. Breathes a wave of flame.', hp: 430, sp: 5.4, st: 200, block: .5, skill: 'flame', open: 0, size: 1.5, len: 1.85,
+    bonfire: { name: 'The Cinderclaw', role: 'Burns the front line', about: 'A black bear in burning iron with a greatsword to match. Breathes a wave of flame.', hp: 430, sp: 5.4, st: 200, block: .5, skill: 'flame', open: 0, size: 1.5, len: 1.85,
       L: { w: .28, h: .22, r: .24, dmg: 46, seq: ['side', 'side', 'diag'], lunge: 4 }, H: { w: .48, h: .2, r: .4, dmg: 82, kind: 'over', lunge: 7, crush: true } },
-    gale: { name: 'Lady Tempest', role: 'Fast and slippery', about: 'A winged duellist wrapped in a storm. Blows straight through a whole crowd.', hp: 310, sp: 7.4, st: 200, block: .8, skill: 'gust', open: 4, size: 1.3, len: 1.75,
+    gale: { name: 'Lady Tempest', role: 'Fast and slippery', about: 'A winged white bear wrapped in a storm. Blows straight through a whole crowd.', hp: 310, sp: 7.4, st: 200, block: .8, skill: 'gust', open: 4, size: 1.3, len: 1.75,
       L: { w: .18, h: .16, r: .16, dmg: 36, seq: ['side', 'side', 'thrust'], lunge: 5 }, H: { w: .34, h: .18, r: .3, dmg: 62, kind: 'thrust', lunge: 11 } },
-    orchard: { name: 'Elder Bough', role: 'Shelters the team', about: 'An ancient oak that woke up angry. Roots trip the enemy while its light mends friends.', hp: 580, sp: 4.6, st: 240, block: .35, skill: 'roots', open: 6, size: 1.65, len: 1.6,
+    orchard: { name: 'Elder Mossback', role: 'Shelters the team', about: 'A bear grown from ancient oak, woken up angry. Roots trip the enemy while its light mends friends.', hp: 580, sp: 4.6, st: 240, block: .35, skill: 'roots', open: 6, size: 1.65, len: 1.6,
       L: { w: .36, h: .24, r: .3, dmg: 40, seq: ['side', 'side', 'over'], lunge: 3 }, H: { w: .56, h: .2, r: .46, dmg: 72, kind: 'over', lunge: 4, crush: true } },
   };
   S.BOSSES = {
-    moulder: { name: 'Lord Moulder', role: 'Boss', hp: 2650, sp: 3.9, st: 400, block: .5, skill: 'bpound', size: 2.4, len: 1.9, boss: true, tough: true,
+    moulder: { name: 'Lord Hollowmaw', role: 'Boss', hp: 2650, sp: 3.9, st: 400, block: .5, skill: 'bpound', size: 2.4, len: 1.9, boss: true, tough: true,
       L: { w: .66, h: .32, r: .6, dmg: 40, seq: ['side', 'side', 'side'] }, H: { w: .95, h: .22, r: .85, dmg: 66, kind: 'over', crush: true } },
-    chaff: { name: 'King Chaff', role: 'Boss', hp: 3150, sp: 4.5, st: 400, block: .5, skill: 'bwhirl', size: 2.6, len: 1.9, boss: true, tough: true,
+    chaff: { name: 'King Grimmaw', role: 'Boss', hp: 3150, sp: 4.5, st: 400, block: .5, skill: 'bwhirl', size: 2.6, len: 1.9, boss: true, tough: true,
       L: { w: .58, h: .3, r: .5, dmg: 44, seq: ['side', 'side', 'diag'] }, H: { w: .85, h: .22, r: .75, dmg: 72, kind: 'over', crush: true } },
   };
   S.KICK = { w: .2, h: .14, r: .34, dmg: 8, kind: 'kick', lunge: 7, reach: 1.2 };
@@ -60,7 +60,7 @@ const Sim = {};
     whirl: ['Whirlwind', 'Spin and cut everyone around you', 13], rush: ['Shield charge', 'Run behind the shield and flatten people', 13], vault: ['Skyfall', 'Leap forward and land spear first', 12], pound: ['Earthshaker', 'Knock down everyone nearby', 15], jar: ['Fire flask', 'Throw a flask that bursts', 13], stitch: ['Dawnlight', 'Mend allies nearby and stand the fallen up', 17],
     flame: ['Fire breath', 'A wave of flame ahead', 5], gust: ['Stormstep', 'Blow through the crowd', 3.6], roots: ['Deep roots', 'Trip enemies and mend allies', 7], bpound: ['', '', 8], bwhirl: ['', '', 9],
   };
-  S.UPS = { hp: ['Extra stuffing', '+8% health'], dmg: ['Sharper steel', '+6% damage'], st: ['Better straps', '+10% stamina, faster special'] };
+  S.UPS = { hp: ['Thicker fur', '+8% health'], dmg: ['Sharper steel', '+6% damage'], st: ['Better straps', '+10% stamina, faster special'] };
   S.TOP = 5; S.upCost = l => 60 + l * 50;
   S.HERO_TIME = 24; S.DOWN_TIME = 9;
 
@@ -68,16 +68,16 @@ const Sim = {};
   S.BATTLES = [
     { name: 'King’s Acre', map: 'farm', mode: 'fields', n: 6, foe: .05, need: 110, falls: 4, goal: ['kills', 4], tip: 'Stand by a banner to raise your flag on it.' },
     { name: 'The Pilgrim Road', map: 'river', mode: 'cart', n: 7, foe: .16, falls: 4, goal: ['kills', 6], tip: 'The wagon rolls for the side with more fighters beside it.' },
-    { name: 'Amberwood', map: 'orchard', mode: 'fields', n: 8, foe: .26, need: 140, falls: 5, goal: ['caps', 2], tip: 'Allies who fall can be restuffed. Stand close and hold the button.' },
+    { name: 'Amberwood', map: 'orchard', mode: 'fields', n: 8, foe: .26, need: 140, falls: 5, goal: ['caps', 2], tip: 'Allies who fall can be rallied. Stand close and hold the button.' },
     { name: 'Storm the Keep', map: 'keep', mode: 'siege', attack: 0, n: 9, foe: .34, falls: 6, goal: ['kills', 8], tip: 'Take the yard, break the gate, then take the keep.' },
-    { name: 'Lord Moulder', map: 'moor', mode: 'boss', boss: 'moulder', n: 8, foe: .36, lives: 30, falls: 6, goal: ['bossdmg', 350], tip: 'He is slow to swing. Roll through it, then hit him while he recovers.' },
+    { name: 'Lord Hollowmaw', map: 'moor', mode: 'boss', boss: 'moulder', n: 8, foe: .36, lives: 30, falls: 6, goal: ['bossdmg', 350], tip: 'He is slow to swing. Roll through it, then hit him while he recovers.' },
     { name: 'Two Bridges', map: 'river', mode: 'fields', n: 10, foe: .48, need: 180, falls: 7, goal: ['champ', 3], tip: 'Save your champion for a crowd.' },
-    { name: 'The Moonstone', map: 'moor', mode: 'cart', n: 10, foe: .56, falls: 7, goal: ['revives', 2], tip: 'A restuffed friend can push right away.' },
+    { name: 'The Moonstone', map: 'moor', mode: 'cart', n: 10, foe: .56, falls: 7, goal: ['revives', 2], tip: 'A rallied friend can push right away.' },
     { name: 'Hold the Keep', map: 'keep', mode: 'siege', attack: 1, n: 11, foe: .62, falls: 8, goal: ['kills', 12], tip: 'Every minute you hold them outside the gate counts.' },
     { name: 'The Last Stand', map: 'farm', mode: 'fields', n: 12, foe: .74, need: 210, falls: 8, goal: ['kills', 14], tip: 'They guard well now. Kick them, then strike.' },
-    { name: 'King Chaff', map: 'orchard', mode: 'boss', boss: 'chaff', n: 12, foe: .72, lives: 48, falls: 7, goal: ['bossdmg', 600], tip: 'When the greatsword spins, get out of reach.' },
+    { name: 'King Grimmaw', map: 'orchard', mode: 'boss', boss: 'chaff', n: 12, foe: .72, lives: 48, falls: 7, goal: ['bossdmg', 600], tip: 'When the greatsword spins, get out of reach.' },
   ];
-  const NAMES = ['Bramble', 'Tuft', 'Mabs', 'Haywood', 'Dill', 'Oatley', 'Burr', 'Nettie', 'Figgis', 'Scruff', 'Barley', 'Twill', 'Moss', 'Peg', 'Turnip', 'Wick', 'Sorrel', 'Patches', 'Hob', 'Fennel', 'Rags', 'Clover', 'Thistle', 'Gourdon', 'Husk', 'Lint', 'Beet', 'Tansy', 'Cobb', 'Sedge'];
+  const NAMES = ['Bramble', 'Tuft', 'Mabs', 'Honeycomb', 'Dill', 'Bruin', 'Burr', 'Nettie', 'Figgis', 'Scruff', 'Barley', 'Twill', 'Moss', 'Peg', 'Turnip', 'Wick', 'Sorrel', 'Snuffle', 'Hob', 'Fennel', 'Grizzle', 'Clover', 'Thistle', 'Umber', 'Growler', 'Tumble', 'Beet', 'Tansy', 'Cubby', 'Sedge'];
 
   // --- maps. Everything solid is a circle or a turned box.
   S.map = (id, seed = 7) => {

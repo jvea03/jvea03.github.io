@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Strawhelm</title>
-<meta name="description" content="Medieval fantasy team battles between two armies of enchanted straw knights. Strike, guard and roll, restuff your friends, then become a towering champion. Free in your browser.">
+<title>Bearhelm</title>
+<meta name="description" content="Medieval fantasy team battles between two armies of armoured bear knights. Strike, guard and roll, rally your friends, then become a towering champion. Free in your browser.">
 <meta name="theme-color" content="#17120d">
 <link rel="icon" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -99,11 +99,11 @@ label{display:flex;align-items:center;gap:14px;min-height:44px}label span{width:
 </style>
 </head>
 <body>
-<canvas id="view" aria-label="Strawhelm"></canvas>
+<canvas id="view" aria-label="Bearhelm"></canvas>
 <canvas id="hud" aria-hidden="true"></canvas>
 
 <main id="camp" hidden>
-  <div id="top"><h1>Strawhelm</h1><div id="purse"><span class="coin" id="coins">0</span></div><button class="alt" id="menuB">Menu</button></div>
+  <div id="top"><h1>Bearhelm</h1><div id="purse"><span class="coin" id="coins">0</span></div><button class="alt" id="menuB">Menu</button></div>
   <section id="card" aria-live="polite"></section>
   <div id="foot"><div id="lists"><div class="list" id="champs" role="group" aria-label="Champions"></div><div class="list" id="fighters" role="group" aria-label="Fighters"></div></div><div class="b"><button class="alt" id="allB">All battles</button><button class="go" id="goB">Battle</button></div></div>
 </main>
@@ -117,17 +117,17 @@ label{display:flex;align-items:center;gap:14px;min-height:44px}label span{width:
   <div id="hint" hidden></div>
   <button id="stop" aria-label="Pause"></button>
   <div id="stick" hidden><i></i></div>
-  <div id="tools"><button class="only a" data-k="atk"><span>Strike</span></button><button class="only g" data-k="guard"><span>Guard</span></button><button class="e" id="kE" data-k="skill"><span></span><small>E</small></button><button class="q" id="kQ" data-k="hero"><span id="qT">Champion</span><small>Q</small></button><button class="f" data-k="kick"><span>Kick</span><small>F</small></button><button class="d" data-k="dodge"><span>Roll</span><small>Space</small></button><button class="only r" id="kR" data-k="use"><span>Restuff</span></button></div>
+  <div id="tools"><button class="only a" data-k="atk"><span>Strike</span></button><button class="only g" data-k="guard"><span>Guard</span></button><button class="e" id="kE" data-k="skill"><span></span><small>E</small></button><button class="q" id="kQ" data-k="hero"><span id="qT">Champion</span><small>Q</small></button><button class="f" data-k="kick"><span>Kick</span><small>F</small></button><button class="d" data-k="dodge"><span>Roll</span><small>Space</small></button><button class="only r" id="kR" data-k="use"><span>Rally</span></button></div>
   <div id="fallen" hidden><div class="h"><span id="fallT"></span><button class="alt" id="giveUp">Start fresh</button></div><div id="pick" role="group" aria-label="Come back as"></div></div>
 </div>
 
 <div class="veil" id="veil" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"></div></div>
-<noscript>Strawhelm needs JavaScript.</noscript>
+<noscript>Bearhelm needs JavaScript.</noscript>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="sim.js?v=3"></script>
-<script src="models.js?v=3"></script>
-<script src="view.js?v=3"></script>
-<script src="game.js?v=3"></script>
+<script src="sim.js?v=4"></script>
+<script src="models.js?v=4"></script>
+<script src="view.js?v=4"></script>
+<script src="game.js?v=4"></script>
 </body>
 </html>
