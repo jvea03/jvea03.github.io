@@ -14,14 +14,20 @@ Each game gives up to 30 stars. The arcade reads the games' saves, adds the star
 1. Authentication > Sign-in method: enable Email/Password (leave "Email link" off).
 2. Firestore Database > Rules: paste `firestore.rules` and publish.
 
-Players pick a username and a password. Firebase wants an email, so `arcade.js` turns the username into `username@players.little-guy-arcade.invalid`, an address that cannot exist. No real email is collected, so a forgotten password cannot be reset. You can delete an account under Authentication > Users, and its documents, named after its User UID, under Firestore's `players` and `accounts`.
+Players pick a username and a password. Firebase wants an email, so `arcade.js` turns the username into `username@players.little-guy-arcade.invalid`, an address that cannot exist. No real email is collected, so a forgotten password cannot be reset. You can delete an account under Authentication > Users, and its documents, named after its User UID, under Firestore's `players`, `accounts` and `saves`.
 
-An account carries stars, not game progress: each game's save stays in the browser it was played in. The private `accounts` document holds the stars of every game, `unranked` ones included, and the public `players` document holds the player name and ranked stars. Until step 2 is done only the ranked stars follow the player.
+An account carries stars and saved games. The public `players` document holds the player name and ranked stars. The private `accounts` document holds the stars of every game, `unranked` ones included, and the version of each saved game. `saves/<uid>/games/<id>` holds the saves. Until step 2 is done only the ranked stars follow the player.
+
+- Saves sync when the arcade page opens or the player comes back to it, not while a game is open. A game opened from a direct link uses whatever this browser has.
+- `keep` in `games.js` says where a game's save is, and `saves.js` packs it and puts it back. Sound and graphics settings kept under their own key stay on each device.
+- If a game changed on one side only, that side wins. If it changed on both, or has fewer stars here than last time, the player picks one. A missing save is never treated as a deletion.
+- Playing the same game in two open tabs or devices at once can still replace newer progress, as the game itself writes over its save.
+- A save over 700 KB stays on its device.
 
 ## Add a game
 
 1. Host it on jvea03.github.io, so the arcade can read its save.
-2. Put a 4:3 picture (1200x900, `.webp`, one big character, no text) in `games/art/`, name it in `art`, and add an entry to `games.js` with a short `id`, its category in `cat` (one of `CATS`, at the top of the list), the date it was `added` (`YYYY-MM-DD`, puts it in New), `find` (words people might search for) and a `stars()` that returns 0 to 30.
+2. Put a 4:3 picture (1200x900, `.webp`, one big character, no text) in `games/art/`, name it in `art`, and add an entry to `games.js` with a short `id`, its category in `cat` (one of `CATS`, at the top of the list), the date it was `added` (`YYYY-MM-DD`, puts it in New), `find` (words people might search for) a `stars()` that returns 0 to 30, and `keep`, which says where its save is (see `saves.js`).
 3. Add the `id` in every list in `firestore.rules` (the allowed keys, the 0 to 30 check, the sum and the `plays` list) and publish the rules before the page. If the page has to go first, give the game `unranked: true` in `games.js`: its stars count in the player's browser but are left out of the leaderboard and play counts. Remove that line once the rules are published. Or, once the `id` is in `firestore.rules`, use `fresh: true` instead: its stars count from the moment the rules are published, and until then the arcade posts the player's other stars without them.
 
 A Godot web game keeps its save in the browser's database, not localStorage. Give its entry a `load()` that uses `godotSave`, like Pickle Brawl's.

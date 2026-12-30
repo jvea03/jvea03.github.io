@@ -101,14 +101,17 @@ dialog h2 { font-size: 27px; margin: 0; }
 #draft { font: 400 30px/1.15 var(--title); color: var(--red); margin: 18px 0; }
 #again { box-shadow: inset 0 0 0 3px var(--ink); }
 .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-#oops:not(:empty), #acct-oops:not(:empty) { margin-top: 12px; color: var(--red); }
-#acct-text { margin: 10px 0 4px; }
+[role=alert]:not(:empty) { margin-top: 12px; color: var(--red); }
+#acct-text, #two h2 + p, #bye .check { margin: 10px 0 4px; }
 #acct label { display: block; margin-top: 14px; font-weight: 900; }
 #acct input:not([type=checkbox]) { width: 100%; height: 48px; margin-top: 4px; padding: 0 14px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; color: var(--ink); font: inherit; }
 #acct input:read-only { background: #e9e3d0; }
 #acct .hint { margin-top: 4px; font-size: 14px; }
-#acct .check { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
-.check input { width: 22px; height: 22px; accent-color: var(--ink); }
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.check input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--ink); }
+#two-list { max-height: 46vh; overflow-y: auto; }
+fieldset { margin: 12px 0 0; padding: 4px 14px 6px; border: 3px solid var(--ink); border-radius: 14px; }
+legend { padding: 0 6px; font-weight: 900; }
 #swap { margin-top: 6px; }
 #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); background: var(--red); color: #fff; padding: 14px 22px; border-radius: 16px; z-index: 5; }
 

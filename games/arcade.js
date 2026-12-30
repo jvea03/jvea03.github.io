@@ -98,52 +98,118 @@
   }
   function signedOut() {
     try { for (const k of ['lga-player', 'lga-sent', 'lga-cloud']) localStorage.removeItem(k); } catch {}
-    player = null; token = ''; cloud = {}; synced = { at: 0 };
+    player = null; token = ''; cloud = {}; synced = { at: 0 }; clashes = {}; picks = {};
     forget(); count();
   }
 
-  // ---------- accounts: a private username and password that carry the stars to any browser ----------
+  // ---------- accounts: a private username and password that carry stars and saved games to any browser ----------
   // Firebase signs in with emails. We never ask for one, so the username becomes an address that cannot exist.
   const identity = (what, body) => call(`https://identitytoolkit.googleapis.com/v1/accounts:${what}?key=${cfg.apiKey}`, body);
   const address = login => login + '@players.little-guy-arcade.invalid';
-  let synced = { at: 0 };
-  // The public `players` document has the name and the ranked stars, the private `accounts` one has every game's stars.
-  async function pull(uid, bearer) {
-    const get = async (path, skip) => { try { return (await call(`${docs}/${path}/${uid}`, null, bearer, 'GET')).fields || {}; } catch (e) { if (skip.includes(e.message)) return e.message; throw e; } };
+  let synced = { at: 0 }, busy = null, clashes = {}, picks = {}, asked = false;
+  const num = v => Number(v && v.integerValue) || 0;
+  const bearer = () => ({ Authorization: 'Bearer ' + token });
+  const same = who => { if (player !== who) throw new Error('player changed'); };
+  // `players` is public: the name and the ranked stars. `accounts` is private: every game's stars, `g`, and which
+  // version of each saved game the account holds, `v`. The saved games themselves are in `saves`, one document each,
+  // so a visit reads two documents and only fetches the games that changed.
+  async function pull(uid, head) {
+    const get = async (path, skip) => { try { return await call(`${docs}/${path}/${uid}`, null, head, 'GET'); } catch (e) { if (skip.includes(e.message)) return { status: e.message }; throw e; } };
     // 403 means the rules for `accounts` are not published yet. Ranked stars still follow the player.
-    const [open, own] = await Promise.all([get('players', ['404']), get('accounts', ['404', '403'])]);
-    const num = v => Number(v && v.integerValue) || 0, g = {};
-    for (const d of [open, own]) for (const [id, v] of Object.entries(d.g && d.g.mapValue.fields || {})) g[id] = Math.max(g[id] || 0, clamp(num(v)));
-    return { g, stars: num(open.stars), closed: own === '403', kept: own.g && own.g.mapValue.fields || {}, name: open.a ? { a: num(open.a), b: num(open.b), n: num(open.n) } : null };
+    const [pub, own] = await Promise.all([get('players', ['404']), get('accounts', ['404', '403'])]);
+    const map = (d, k) => d.fields && d.fields[k] && d.fields[k].mapValue.fields || {}, g = {}, open = pub.fields || {};
+    for (const d of [pub, own]) for (const [id, v] of Object.entries(map(d, 'g'))) g[id] = Math.max(g[id] || 0, clamp(num(v)));
+    return { g, stars: num(open.stars), closed: own.status === '403', kept: map(own, 'g'), saves: map(own, 'v'), at: own.updateTime, name: open.a ? { a: num(open.a), b: num(open.b), n: num(open.n) } : null };
   }
   // Takes the best of both sides, so two devices never lower each other's stars.
   function absorb(got) {
     for (const id in got.g) cloud[id] = Math.max(clamp(cloud[id]), got.g[id]);
     put('lga-cloud', cloud); count();
   }
-  async function push(got) {
-    const kept = id => Number(got.kept[id] && got.kept[id].integerValue) || 0;
-    if (!got.closed && GAMES.some(x => best[x.id] > kept(x.id))) {
-      const g = { ...got.kept };
-      for (const x of GAMES) if (best[x.id]) g[x.id] = int(best[x.id]);
-      await call(`${docs}/accounts/${player.uid}`, { fields: { g: { mapValue: { fields: g } } } }, { Authorization: 'Bearer ' + token }, 'PATCH');
-    }
-    if (!got.name || got.stars !== ranked()) await send();
-    synced = { at: Date.now(), stars: total };
+  const load = list => Promise.race([Promise.all(list.map(g => g.load && g.load())), new Promise(r => setTimeout(r, 1000))]);
+  const starsNow = g => { try { return clamp(g.stars()); } catch { return 0; } };
+  async function snapshot() {
+    await load(GAMES);
+    const here = {};
+    await Promise.all(GAMES.map(async g => { try { const text = await Saves.pack(g); if (text) here[g.id] = { text, print: Saves.print(text), stars: starsNow(g) }; } catch {} }));
+    return here;
   }
-  async function sync() {
-    if (Date.now() - synced.at < 6e4 && synced.stars === total) return;
+  // What this browser and the account last agreed on: { uid, games: { id: { v, print, stars } } }.
+  const agreed = uid => { const s = json('lga-sync'); return s.uid === uid && s.games ? s : { uid, games: {} }; };
+  const TOO_BIG = 7e5, BATCH = 5e6;   // a document holds 1 MB and one write 10 MB
+  // Settles every game that changed on one side only. A game that changed on both sides, or went backwards here, waits for the player in `clashes`.
+  async function syncSaves(who, got, here) {
+    const base = agreed(who.uid), up = [], down = [], open = {};
+    for (const g of GAMES) {
+      const id = g.id, mine = here[id], v = got.saves[id] && got.saves[id].stringValue, was = base.games[id] || {}, pick = picks[id];
+      if (!mine && !v) continue;
+      if (!v) up.push(g);
+      else if (!mine) down.push({ g, v });
+      else if (pick && pick.v === v && pick.print === mine.print) { if (pick.side === 'here') up.push(g); else down.push({ g, v }); }
+      else if (v === was.v && mine.print === was.print) continue;
+      else if (v === was.v && mine.stars >= was.stars) up.push(g);
+      else down.push({ g, v, ask: mine.print !== was.print });
+    }
+    const fetched = await Promise.all(down.map(async x => {
+      try { const f = (await call(`${docs}/saves/${who.uid}/games/${x.g.id}`, null, bearer(), 'GET')).fields; return { ...x, v: f.v.stringValue, text: f.d.stringValue, stars: num(f.n), t: num(f.t) }; }
+      catch (e) { if (e.message !== '404') throw e; return x; }
+    }));
+    same(who);
+    const got2 = [];
+    for (const x of fetched) {
+      const mine = here[x.g.id];
+      if (!x.text) { if (mine) up.push(x.g); continue; }
+      const print = Saves.print(x.text);
+      if (x.ask && print !== mine.print) { open[x.g.id] = { g: x.g, v: x.v, print: mine.print, here: mine.stars, there: x.stars, t: x.t }; continue; }
+      if (!mine || print !== mine.print) {
+        try { await Saves.put(x.g, x.text); } catch { continue; }   // storage full or blocked: try again next time
+        got2.push(x.g);
+      }
+      base.games[x.g.id] = { v: x.v, print, stars: x.stars }; put('lga-sync', base);
+    }
+    clashes = open;
+    if (got2.length) { await load(got2); count(); }
+    // One write holds the saves and the list of their versions, and only goes through if nobody else wrote since `pull`.
+    const name = path => `projects/${cfg.projectId}/databases/(default)/documents/${path}`;
+    let queue = up.map(g => ({ g, ...here[g.id] })).filter(x => x.text.length < TOO_BIG);
+    const kept = id => num(got.kept[id]);
+    while (queue.length || GAMES.some(x => best[x.id] > kept(x.id))) {
+      let size = 0;
+      const now = queue.filter(x => (size += x.text.length) < BATCH);
+      queue = queue.slice(now.length);
+      const g = { ...got.kept }, v = { ...got.saves }, t = Date.now();
+      for (const x of GAMES) if (best[x.id]) g[x.id] = int(Math.max(best[x.id], kept(x.id)));
+      for (const x of now) { x.v = t.toString(36) + Math.random().toString(36).slice(2, 10); v[x.g.id] = { stringValue: x.v }; }
+      const r = await call(docs + ':commit', { writes: [
+        { update: { name: name('accounts/' + who.uid), fields: { g: { mapValue: { fields: g } }, v: { mapValue: { fields: v } } } }, currentDocument: got.at ? { updateTime: got.at } : { exists: false } },
+        ...now.map(x => ({ update: { name: name(`saves/${who.uid}/games/${x.g.id}`), fields: { d: { stringValue: x.text }, v: { stringValue: x.v }, n: int(x.stars), t: int(t) } } })),
+      ] }, bearer());
+      same(who);
+      got.kept = g; got.saves = v; got.at = r.writeResults[0].updateTime || r.commitTime;
+      for (const x of now) { base.games[x.g.id] = { v: x.v, print: x.print, stars: x.stars }; delete picks[x.g.id]; }
+      put('lga-sync', base);
+    }
+  }
+  function sync() { return busy || (busy = run().finally(() => { busy = null; })); }
+  async function run() {
+    const who = player, here = await snapshot();
+    same(who);
+    const mark = () => total + JSON.stringify(Object.entries(here).map(([id, x]) => id + x.print).sort());
+    if (!Object.keys(picks).length && Date.now() - synced.at < 6e4 && synced.mark === mark()) return;
     await auth();
-    const who = player, got = await pull(who.uid, { Authorization: 'Bearer ' + token });
-    if (player !== who) return;
+    const got = await pull(who.uid, bearer());
+    same(who);
     if (got.name) { Object.assign(player, got.name); put('lga-player', player); }
     absorb(got);
-    await push(got);
+    if (!got.closed) await syncSaves(who, got, here);
+    picks = {};
+    if (!got.name || got.stars !== ranked()) await send();
+    synced = { at: Date.now(), mark: mark(), saved: !got.closed };
   }
   function enter(d, login, name) {
     token = d.idToken; until = Date.now() + (d.expiresIn - 60) * 1000;
     player = { ...name, uid: d.localId, refresh: d.refreshToken, login };
-    put('lga-player', player); synced = { at: 0 };
+    put('lga-player', player); synced = { at: 0 }; asked = false;
   }
   async function create(login, password) {
     const body = { email: address(login), password, returnSecureToken: true };
@@ -162,21 +228,33 @@
     cloud = {};
     enter(d, name, got.name || newName());
     absorb(got);
-    try { await push(got); } catch {}
+    try { await sync(); } catch {}
     forget();
   }
-  async function logout() {
+  async function logout(clear) {
+    try { await busy; } catch {}
     synced = { at: 0 };
-    try { await sync(); } catch {}
+    try { await sync(); } catch (e) { if (clear) throw e; }
+    if (clear) {
+      // Take the games off this browser only when the account surely holds every one of them.
+      const here = await snapshot(), base = agreed(player.uid);
+      if (!synced.saved || Object.keys(here).some(id => !base.games[id] || base.games[id].print !== here[id].print)) throw new Error('not saved');
+      for (const g of GAMES) if (here[g.id]) await Saves.clear(g);
+      try { localStorage.removeItem('lga-best'); localStorage.removeItem('lga-sync'); } catch {}
+      await load(GAMES);
+    }
     signedOut();
   }
   async function erase(password) {
     // Firebase only deletes an account right after a login, so this asks for the password again.
     const who = player, d = await identity('signInWithPassword', { email: address(who.login), password, returnSecureToken: true });
-    const bearer = { Authorization: 'Bearer ' + d.idToken };
-    try { await call(`${docs}/accounts/${who.uid}`, null, bearer, 'DELETE'); } catch (e) { if (e.message !== '403') throw e; }
-    await call(`${docs}/players/${who.uid}`, null, bearer, 'DELETE');
+    try { await busy; } catch {}
+    const head = { Authorization: 'Bearer ' + d.idToken }, got = await pull(who.uid, head);
+    const paths = ['players/' + who.uid];
+    if (!got.closed) paths.push('accounts/' + who.uid, ...Object.keys(got.saves).map(id => `saves/${who.uid}/games/${id}`));
+    await call(docs + ':commit', { writes: paths.map(p => ({ delete: `projects/${cfg.projectId}/databases/(default)/documents/${p}` })) }, head);
     await identity('delete', { idToken: d.idToken });
+    try { localStorage.removeItem('lga-sync'); } catch {}
     signedOut();
   }
 
@@ -240,8 +318,16 @@
   }
   document.addEventListener('click', e => {
     const a = e.target.closest('a[data-game]'), g = a && GAMES.find(x => x.id === a.dataset.game);
-    if (g) played(g);
+    if (!g) return;
+    played(g);
+    // A game opened before its save has arrived would start a new one, so wait a moment for it.
+    if (settling && player && player.login && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); go(g.url); }
   });
+  let settling = null;
+  async function go(url) {
+    if (settling && player && player.login) { toast('Getting your saved games'); await Promise.race([settling, new Promise(r => setTimeout(r, 5000))]); }
+    location.href = url;
+  }
 
   // ---------- page ----------
   const star = () => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#star'); s.setAttribute('aria-hidden', 'true'); s.append(u); return s; };
@@ -278,7 +364,7 @@
   $('find').onsubmit = e => {
     e.preventDefault();
     const hits = search();
-    if (hits.length === 1) { played(hits[0]); location.href = hits[0].url; } else $('q').blur();
+    if (hits.length === 1) { played(hits[0]); go(hits[0].url); } else $('q').blur();
   };
 
   function draw() {
@@ -292,11 +378,12 @@
     $('acts').hidden = !online; $('leave').hidden = !player || account;
     $('signup').hidden = $('signin').hidden = account; $('enter').hidden = account || !online;
     $('signout').hidden = $('erase').hidden = !account;
+    $('settle').hidden = !account || !Object.keys(clashes).length;
     const cats = Object.entries({ ...CATS, more: 'More games' }).map(([id, name]) => ({ id, name, games: GAMES.filter(g => (CATS[g.cat] ? g.cat : 'more') === id) })).filter(c => c.games.length);
     const dice = el('button', 'dice');
     dice.type = 'button';
     dice.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-10 50 50)"><rect x="14" y="14" width="72" height="72" rx="16" fill="#fff" stroke="#14233f" stroke-width="6"/><path d="M20 72q30 12 60-4v6q0 9-9 9H29q-9 0-9-9z" fill="#dfe6f3"/><g fill="#e23744"><circle cx="34" cy="34" r="7"/><circle cx="66" cy="34" r="7"/><circle cx="50" cy="50" r="7"/><circle cx="34" cy="66" r="7"/><circle cx="66" cy="66" r="7"/></g></g></svg>Surprise me';
-    dice.onclick = () => { const safe = GAMES.filter(g => !g.scary), g = safe[pick(safe.length)]; played(g); location.href = g.url; };
+    dice.onclick = () => { const safe = GAMES.filter(g => !g.scary), g = safe[pick(safe.length)]; played(g); go(g.url); };
     $('jump').replaceChildren(...cats.map(c => { const a = el('a', '', c.name); a.href = '#cat-' + c.id; return a; }), dice);
     $('cats').replaceChildren(...cats.map(c => {
       const s = el('section'), h = el('h2', '', c.name), grid = el('div', 'grid');
@@ -338,9 +425,9 @@
 
   // One form for all three: make an account, log in, delete the account.
   const FORMS = {
-    create: { title: 'Create an account', text: 'Keep your stars on any computer, phone or tablet. Your username is private: other players see a name like Brave Otter 12.', go: 'Create account', swap: 'I already have an account', other: 'login', run: create, done: () => `Welcome! Other players will see you as ${nameOf(player)}.` },
-    login: { title: 'Log in', text: 'Stars from this browser are added to your account.', go: 'Log in', swap: 'I need an account', other: 'create', run: login, done: () => `Welcome back, ${nameOf(player)}!` },
-    erase: { title: 'Delete your account?', text: 'This removes your username, player name and saved stars for good. Stars earned in this browser stay here. Type your password to go ahead.', go: 'Delete account', run: (_, password) => erase(password), done: () => 'Your account is deleted.' },
+    create: { title: 'Create an account', text: 'Keep your stars and saved games on any computer, phone or tablet. What you played in this browser goes into your account. Your username is private: other players see a name like Brave Otter 12.', go: 'Create account', swap: 'I already have an account', other: 'login', run: create, done: () => `Welcome! Other players will see you as ${nameOf(player)}.` },
+    login: { title: 'Log in', text: 'Your stars and saved games come with you. What you played in this browser goes into your account.', go: 'Log in', swap: 'I need an account', other: 'create', run: login, done: () => `Welcome back, ${nameOf(player)}!` },
+    erase: { title: 'Delete your account?', text: 'This removes your username, player name, stars and saved games from our database for good. Games saved in this browser stay here. Type your password to go ahead.', go: 'Delete account', run: (_, password) => erase(password), done: () => 'Your account is deleted.' },
   };
   const TROUBLE = {
     EMAIL_EXISTS: 'That username is taken. Try another one.',
@@ -377,27 +464,59 @@
     if ($('go').disabled) return;
     const f = FORMS[mode], name = $('user').value.trim().toLowerCase(), password = $('pass').value;
     $('acct-oops').textContent = ''; $('go').disabled = $('swap').disabled = true;
-    try { await f.run(name, password); $('user').value = ''; $('acct').close(); draw(); board(); toast(f.done()); }
+    try { await f.run(name, password); $('user').value = ''; $('acct').close(); draw(); board(); toast(f.done()); settle(); }
     catch (err) { $('acct-oops').textContent = TROUBLE[err.code] || "That didn't go through. Check your connection and try again."; }
     $('go').disabled = $('swap').disabled = false;
   };
-  $('signout').onclick = async () => {
-    $('signout').disabled = true;
-    await logout(); draw(); board(); toast('You are logged out.');
-    $('signout').disabled = false;
+  $('signout').onclick = () => { $('bye-clear').checked = false; $('bye-oops').textContent = ''; $('bye').showModal(); };
+  $('bye-close').onclick = () => $('bye').close();
+  $('bye-go').onclick = async () => {
+    $('bye-go').disabled = true; $('bye-oops').textContent = '';
+    try { await logout($('bye-clear').checked); $('bye').close(); draw(); board(); toast('You are logged out.'); }
+    catch { $('bye-oops').textContent = "Some games aren't in your account yet, so nothing was removed. Try again in a moment, or log out without removing them."; draw(); }
+    $('bye-go').disabled = false;
+  };
+
+  // ---------- two saves of the same game: the player picks one ----------
+  function settle(again) {
+    const list = Object.values(clashes);
+    if (!list.length || asked && !again || document.querySelector('dialog[open]')) return;
+    asked = true;
+    $('two-oops').textContent = '';
+    $('two-list').replaceChildren(...list.map(c => {
+      const box = el('fieldset');
+      const way = (side, name, more, on) => { const l = el('label', 'check'), i = el('input'); i.type = 'radio'; i.name = c.g.id; i.value = side; i.required = true; i.checked = on; l.append(i, el('span', '', `${name}: ${more}`)); return l; };
+      const day = c.t ? ', saved ' + new Date(c.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
+      box.append(el('legend', '', c.g.name), way('here', 'This device', plural(c.here), c.here > c.there), way('there', 'Your account', plural(c.there) + day, c.there > c.here));
+      return box;
+    }));
+    $('two').showModal();
+  }
+  $('settle').onclick = () => settle(true);
+  $('two-close').onclick = () => $('two').close();
+  $('two-form').onsubmit = async e => {
+    e.preventDefault();
+    if ($('two-go').disabled) return;
+    $('two-go').disabled = true; $('two-oops').textContent = '';
+    const chosen = {};
+    for (const [id, side] of new FormData(e.target)) if (clashes[id]) chosen[id] = { v: clashes[id].v, print: clashes[id].print, side };
+    try { try { await busy; } catch {} picks = chosen; await sync(); $('two').close(); draw(); board(); toast('Your saved games are up to date.'); }
+    catch { $('two-oops').textContent = "That didn't go through. Check your connection and try again."; }
+    $('two-go').disabled = false;
   };
 
   // Runs at load, and again whenever the player comes back from a game.
-  async function refresh() {
+  function refresh() { const p = visit().finally(() => { if (settling === p) settling = null; }); settling = p; }
+  async function visit() {
     // Some saves take a moment to read. Never hold the page up for more than a second.
-    await Promise.race([Promise.all(GAMES.map(g => g.load && g.load())), new Promise(r => setTimeout(r, 1000))]);
+    await load(GAMES);
     // Another tab may have logged in or out since.
     const now = json('lga-player');
-    if ((now.uid || '') !== (player ? player.uid : '')) { player = now.uid ? now : null; token = ''; cloud = json('lga-cloud'); synced = { at: 0 }; }
+    if ((now.uid || '') !== (player ? player.uid : '')) { player = now.uid ? now : null; token = ''; cloud = json('lga-cloud'); synced = { at: 0 }; clashes = {}; picks = {}; }
     else if (player && now.login && !player.login) player = now;
     count(); draw();
     loadPlays().then(popular);
-    if (online && player && player.login) { try { await sync(); } catch {} draw(); }
+    if (online && player && player.login) { try { await sync(); } catch {} draw(); settle(); }
     else if (online && player && Number(read('lga-sent')) !== ranked()) { try { await send(); } catch {} }
     board();
   }
