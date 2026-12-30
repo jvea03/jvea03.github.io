@@ -86,9 +86,9 @@ Its source is the `kettle-corps` folder of the private `browser-games` repositor
 
 Its source is the `thunder-tugs` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `models.js`, `view.js` and `game.js` over `thunder-tugs/`, and raise the `?v=` numbers in `index.html`. `games.js` reads the battle stars, `st`, in its save key `thunder-tugs-1`.
 
-## Update Scarecrow Skirmish
+## Update Bearhelm
 
-Its source is the `scarecrow-skirmish` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `models.js`, `view.js` and `game.js` over `scarecrow-skirmish/`, and raise the `?v=` numbers in `index.html`. `games.js` reads the battle stars, `st`, in its save key `scarecrow-skirmish-1`.
+Its source is the `bearhelm` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `models.js`, `view.js` and `game.js` over `bearhelm/`, and raise the `?v=` numbers in `index.html`. `games.js` reads the battle stars, `st`, in its save key `scarecrow-skirmish-1`, which keeps the game's first name so nobody loses their stars. The `scarecrow-skirmish` folder only sends old links to `/bearhelm/`.
 
 ## Update Gnarly Gnomes
 
