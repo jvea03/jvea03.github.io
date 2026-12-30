@@ -154,6 +154,7 @@
     a.href = g.url; a.dataset.game = g.id;
     got.append(star(), `${best[g.id]}/${MAX}`);
     a.append(pic(g.art), el('h3', '', g.name), got);
+    if (g.scary) a.append(el('span', 'scary', 'Scary'));
     return a;
   }
   const ROW = 4;
@@ -194,7 +195,7 @@
     const dice = el('button', 'dice');
     dice.type = 'button';
     dice.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-10 50 50)"><rect x="14" y="14" width="72" height="72" rx="16" fill="#fff" stroke="#14233f" stroke-width="6"/><path d="M20 72q30 12 60-4v6q0 9-9 9H29q-9 0-9-9z" fill="#dfe6f3"/><g fill="#e23744"><circle cx="34" cy="34" r="7"/><circle cx="66" cy="34" r="7"/><circle cx="50" cy="50" r="7"/><circle cx="34" cy="66" r="7"/><circle cx="66" cy="66" r="7"/></g></g></svg>Surprise me';
-    dice.onclick = () => { const g = GAMES[pick(GAMES.length)]; played(g); location.href = g.url; };
+    dice.onclick = () => { const safe = GAMES.filter(g => !g.scary), g = safe[pick(safe.length)]; played(g); location.href = g.url; };
     $('jump').replaceChildren(...cats.map(c => { const a = el('a', '', c.name); a.href = '#cat-' + c.id; return a; }), dice);
     $('cats').replaceChildren(...cats.map(c => {
       const s = el('section'), h = el('h2', '', c.name), grid = el('div', 'grid');

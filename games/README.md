@@ -51,6 +51,10 @@ Made by SQuintero760 with Godot (pull request 22). The browser version's source 
 
 Made by SQuintero760 with Godot (pull request 31). `after-hours/` holds the built game, not the source. `games.js` reads the quests (`midnight` is the story) from its four save files, `After Hours/save_auto.json` and `save_1.json` to `save_3.json`, in the browser's database, and uses the best one.
 
+## Update The Hollow Below
+
+Made by SQuintero760 with Godot (pull request 43). `the-hollow-below/` holds the built game, not the source. `games.js` reads the story `flags` and the papers found, `journal`, from its save files, `The Hollow Below/save_0.json` and up, in the browser's database, and uses the best one. `scary: true` in `games.js` gives a game a Scary badge and keeps the random game button from picking it.
+
 ## Update Hotel Nope
 
 Its source is the `hotel-nope` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `view.js` and `game.js` over `hotel-nope/`. `games.js` reads `s` (rooms finished) in its save key `hotel-nope-1`.

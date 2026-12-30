@@ -209,6 +209,20 @@ const GAMES = [
         } catch { return 0; }
       }));
     } },
+  { id: 'below', cat: 'adventure', name: 'The Hollow Below', url: '/the-hollow-below/', art: 'hollow-below', unranked: true, scary: true,
+    added: '2026-12-30', find: 'horror scary survival dark creepy monster bunker underground flashlight stealth hide first person fps story germany',
+    how: 'Computer, controller, or a phone or tablet held sideways. A horror game with sudden sounds, flashing lights and medical horror: not for young children.',
+    earn: '1 star for each of 21 story steps, and 1 for every 3 papers you find, up to 9. Counted from your best save.',
+    saves: [],
+    async load() { this.saves = await Promise.all([0, 1, 2, 3, 4, 5].map(n => godotSave(`The Hollow Below/save_${n}.json`))); },
+    // Left out: has_flashlight and escaped, which starting from a later chapter gives for free, and left (the ending), which is never saved.
+    steps: ['saw_lift', 'saw_generator', 'has_dispensary_key', 'fuse_fitted', 'generator_fuelled', 'generator_started', 'lab_clear', 'has_lift_key', 'lift_called', 'lift_arrived',
+      'saw_stair', 'saw_wireless', 'valve_fitted', 'radio_done', 'has_key_command', 'has_key_armoury', 'has_interlock', 'lift_primed', 'went_down', 'saw_gate', 'sluice_done'],
+    stars() {
+      return Math.max(0, ...this.saves.map(t => {
+        try { const s = JSON.parse(t); return this.steps.filter(k => s.flags[k]).length + Math.min(9, Math.floor(s.journal.length / 3)); } catch { return 0; }
+      }));
+    } },
   { id: 'marble', cat: 'sports', name: 'Marble Puttaway', url: '/marble-puttaway/', art: 'marble', unranked: true,
     added: '2026-12-29', find: 'marbles marble mini golf minigolf putt putting pool billiards physics aim playground glass courses duel battle versus two player',
     how: 'Phone, tablet, mouse or keyboard',
