@@ -50,7 +50,7 @@ const GAMES = [
     keep: ['hotel-nope-1'],
     added: '2026-12-28', find: 'trap traps troll rage funny comedy platformer jump doors rooms puzzle hard 2d',
     how: 'Phone, tablet, keyboard or controller',
-    earn: '1 star for each room you finish without skipping, up to 30. There are 40 rooms.',
+    earn: '1 star for each room you finish without skipping, up to 30. There are 100 rooms.',
     stars() { const s = json('hotel-nope-1').s; return Array.isArray(s) ? Math.min(30, s.filter(Boolean).length) : 0; } },
   { id: 'holdout', cat: 'action', name: 'Holdout Highway', url: '/holdout-highway/', art: 'holdout', unranked: true,
     keep: ['holdout-highway-1'],
