@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&family=Titan+One&display=swap">
-<link rel="stylesheet" href="arcade.css?v=4">
+<link rel="stylesheet" href="arcade.css?v=5">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="star" viewBox="0 0 24 24"><path d="M12 1.8l3 6.5 7 .9-5.200 4.900 1.400 7L12 17.600 5.800 21.100l1.400-7L2 9.200l7-.9z" fill="#ffc72e" stroke="#14233f" stroke-width="2" stroke-linejoin="round"/></symbol></svg>
@@ -51,10 +51,6 @@
 
   <section class="ground">
     <div class="band floor">
-      <div>
-        <h2>Earn stars</h2>
-        <ul id="earn"></ul>
-      </div>
       <aside id="board">
         <h2>Leaderboard</h2>
         <div class="me-card">
@@ -79,7 +75,7 @@
       </aside>
     </div>
     <footer class="band">
-      <p>Stars are saved in this browser. If you join the leaderboard, we store the name you picked, your stars and a random player number. If you make an account, we also store your username, your saved games, a scrambled copy of your password and when you last logged in. You can delete your account at any time. We never ask for your real name or email.<span id="counts" hidden> We count how many times each game is opened, but not who opened it.</span></p>
+      <p>Stars are saved in this browser. If you join the leaderboard, we store the name you picked, your stars and a random player number. If you make an account, we also store your username, your email if you add one, your saved games, a scrambled copy of your password and when you last logged in. You can delete your account at any time. Other players never see your username or email, and we never ask for your real name.<span id="counts" hidden> We count how many times each game is opened, but not who opened it.</span></p>
       <p>© 2026 The Little Guy Games <a href="mailto:jvea03@gmail.com">Contact</a></p>
     </footer>
   </section>
@@ -98,13 +94,21 @@
     <form id="acct-form">
       <h2 id="acct-title">Log in</h2>
       <p id="acct-text"></p>
-      <label for="user">Username</label>
-      <input id="user" name="username" required minlength="3" maxlength="20" pattern="\s*[A-Za-z0-9_]{3,20}\s*" title="3 to 20 letters, numbers or _" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="user-hint">
+      <label for="user" id="user-label">Username</label>
+      <input id="user" name="username" required minlength="3" maxlength="100" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="user-hint">
       <p id="user-hint" class="hint">3 to 20 letters, numbers or _. Don't use your real name.</p>
+      <div id="pass-part">
       <label for="pass">Password</label>
       <input id="pass" name="password" type="password" required maxlength="100" aria-describedby="pass-hint">
-      <p id="pass-hint" class="hint">At least 8 characters. Write it down: we have no email for you, so we can't reset it.</p>
+      <p id="pass-hint" class="hint">At least 8 characters. Write it down.</p>
       <label class="check"><input id="peek" type="checkbox"> Show password</label>
+      <button id="forgot" class="plain" type="button">Forgot password?</button>
+      </div>
+      <div id="mail-part">
+        <label for="mail">Email (optional)</label>
+        <input id="mail" name="email" type="email" maxlength="100" autocomplete="email" aria-describedby="mail-hint">
+        <p id="mail-hint" class="hint">Only used to log in and to reset a forgotten password. If you add one, you log in with it instead of your username. Under 13? Use a parent's email, and ask them first.</p>
+      </div>
       <p id="acct-oops" role="alert"></p>
       <div class="row">
         <button id="go" class="solid" type="submit">Log in</button>
@@ -138,6 +142,6 @@
   <script src="config.js"></script>
   <script src="games.js?v=15"></script>
   <script src="saves.js?v=1"></script>
-  <script src="arcade.js?v=5"></script>
+  <script src="arcade.js?v=6"></script>
 </body>
 </html>

@@ -14,7 +14,9 @@ Each game gives up to 30 stars. The arcade reads the games' saves, adds the star
 1. Authentication > Sign-in method: enable Email/Password (leave "Email link" off).
 2. Firestore Database > Rules: paste `firestore.rules` and publish.
 
-Players pick a username and a password. Firebase wants an email, so `arcade.js` turns the username into `username@players.little-guy-arcade.invalid`, an address that cannot exist. No real email is collected, so a forgotten password cannot be reset. You can delete an account under Authentication > Users, and its documents, named after its User UID, under Firestore's `players`, `accounts` and `saves`.
+Players pick a username and a password, and may add an email. Firebase logs in with an email, so without one `arcade.js` turns the username into `username@players.little-guy-arcade.invalid`, an address that cannot exist, and a forgotten password cannot be reset. With one, the player logs in with the email, the username is kept as the account's display name, and "Forgot password?" sends Firebase's reset link. Change that message under Authentication > Templates.
+
+ You can delete an account under Authentication > Users, and its documents, named after its User UID, under Firestore's `players`, `accounts` and `saves`.
 
 An account carries stars and saved games. The public `players` document holds the player name and ranked stars. The private `accounts` document holds the stars of every game, `unranked` ones included, and the version of each saved game. `saves/<uid>/games/<id>` holds the saves. Until step 2 is done only the ranked stars follow the player.
 
@@ -31,6 +33,15 @@ An account carries stars and saved games. The public `players` document holds th
 3. Add the `id` in every list in `firestore.rules` (the allowed keys, the 0 to 30 check, the sum and the `plays` list) and publish the rules before the page. If the page has to go first, give the game `unranked: true` in `games.js`: its stars count in the player's browser but are left out of the leaderboard and play counts. Remove that line once the rules are published. Or, once the `id` is in `firestore.rules`, use `fresh: true` instead: its stars count from the moment the rules are published, and until then the arcade posts the player's other stars without them.
 
 A Godot web game keeps its save in the browser's database, not localStorage. Give its entry a `load()` that uses `godotSave`, like Pickle Brawl's.
+
+## How to earn stars, inside each game
+
+The arcade page doesn't explain the stars. Every game does, with a "How to earn stars" button in its settings or pause menu:
+
+1. Put `<script src="/games/info.js" defer></script>` in the `<head>` of the game's page. Do it in the game's source too, or the next update removes it.
+2. Add the game's folder to `WHERE` at the top of `info.js`, with the menu the button goes in.
+
+The words come from `earn` and `how` in `games.js`. Boot Brawl, Clobberball, Launch Legends, Pickle Brawl, After Hours, The Hollow Below and Legends of the Fallen Kingdom draw their own menus on a canvas, so they get a small round button in a corner instead.
 
 ## Front page sections
 

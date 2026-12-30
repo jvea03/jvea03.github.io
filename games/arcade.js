@@ -40,7 +40,7 @@
   // ---------- online: Firebase over plain fetch, only after a player joins or logs in ----------
   const cfg = window.ARCADE || {}, online = !!(cfg.projectId && cfg.apiKey);
   const docs = `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents`;
-  let player = json('lga-player');   // { a, b, n, uid, refresh }, and `login` (the username) with an account
+  let player = json('lga-player');   // { a, b, n, uid, refresh }, and with an account `login` (what they log in with) and `user` (their username)
   if (!player.uid) player = null;
   let token = '', until = 0;
   async function call(url, body, headers = {}, method = 'POST') {
@@ -103,9 +103,10 @@
   }
 
   // ---------- accounts: a private username and password that carry stars and saved games to any browser ----------
-  // Firebase signs in with emails. We never ask for one, so the username becomes an address that cannot exist.
+  // Firebase signs in with emails. An email is optional here, so without one the username becomes an address that cannot exist.
+  // With one, the player logs in with the email: finding it from the username would mean letting anybody look emails up.
   const identity = (what, body) => call(`https://identitytoolkit.googleapis.com/v1/accounts:${what}?key=${cfg.apiKey}`, body);
-  const address = login => login + '@players.little-guy-arcade.invalid';
+  const address = login => login.includes('@') ? login : login + '@players.little-guy-arcade.invalid';
   let synced = { at: 0 }, busy = null, clashes = {}, picks = {}, asked = false;
   const num = v => Number(v && v.integerValue) || 0;
   const bearer = () => ({ Authorization: 'Bearer ' + token });
@@ -208,20 +209,23 @@
   }
   function enter(d, login, name) {
     token = d.idToken; until = Date.now() + (d.expiresIn - 60) * 1000;
-    player = { ...name, uid: d.localId, refresh: d.refreshToken, login };
+    player = { ...name, uid: d.localId, refresh: d.refreshToken, login, user: d.displayName || login };
     put('lga-player', player); synced = { at: 0 }; asked = false;
   }
-  async function create(login, password) {
-    const body = { email: address(login), password, returnSecureToken: true };
+  async function create(user, password, email) {
+    const login = email || user, body = { email: address(login), password, returnSecureToken: true };
     // A player who joined without an account keeps the same name and place on the leaderboard.
     if (player) { try { await auth(); body.idToken = token; } catch (e) { if (player) throw e; } }
     const d = await identity('signUp', body);
     if (player) d.localId = player.uid;
+    d.displayName = user;
+    if (email) { try { await identity('update', { idToken: d.idToken, displayName: user }); } catch {} }   // so other devices show it too
     enter(d, login, player ? { a: player.a, b: player.b, n: player.n } : newName());
     try { await sync(); } catch {}   // the account exists now, and the next visit tries again
   }
   async function login(name, password) {
     const d = await identity('signInWithPassword', { email: address(name), password, returnSecureToken: true });
+    if (name.includes('@') && !d.displayName) { try { d.displayName = (await identity('lookup', { idToken: d.idToken })).users[0].displayName; } catch {} }
     const got = await pull(d.localId, { Authorization: 'Bearer ' + d.idToken });
     // Playing without an account until now: that entry's stars move into the account, so take it off the board.
     if (player) { try { await leave(); } catch {} }
@@ -373,7 +377,7 @@
     $('pillname').textContent = player ? nameOf(player) : total === 1 ? 'star' : 'stars';
     $('who').textContent = player ? nameOf(player) : 'Your stars';
     const account = !!(player && player.login);
-    $('login').textContent = account ? `Logged in as ${player.login}` : '';
+    $('login').textContent = account ? `Logged in as ${player.user || player.login}` : '';
     $('join').textContent = player ? 'Change name' : 'Join without an account';
     $('acts').hidden = !online; $('leave').hidden = !player || account;
     $('signup').hidden = $('signin').hidden = account; $('enter').hidden = account || !online;
@@ -397,13 +401,6 @@
     $('new').replaceChildren(...GAMES.filter(g => g !== star1).sort((a, b) => b.added.localeCompare(a.added)).slice(0, ROW).map(g => tile(g)));
     $('counts').hidden = !online;
     search();
-    $('earn').replaceChildren(...GAMES.map(g => {
-      const li = el('li'), a = el('a'), meter = el('div', 'meter'), bar = el('i');
-      a.href = g.url; a.dataset.game = g.id; bar.style.width = best[g.id] / MAX * 100 + '%'; meter.append(bar);
-      a.append(pic(g.art), el('h3', '', g.name), meter, el('p', '', g.earn), el('p', '', g.how));
-      li.append(a);
-      return li;
-    }));
   }
   $('which').append(new Option('All games', 'all'), ...RANKED.map(g => new Option(g.name, g.id)));
   $('which').onchange = e => { boardId = e.target.value; $('rows').replaceChildren(); board(); };
@@ -423,15 +420,17 @@
     try { await leave(); draw(); board(); } catch { toast("That didn't go through. Try again in a moment."); }
   };
 
-  // One form for all three: make an account, log in, delete the account.
+  // One form for all four: make an account, log in, reset the password, delete the account.
   const FORMS = {
     create: { title: 'Create an account', text: 'Keep your stars and saved games on any computer, phone or tablet. What you played in this browser goes into your account. Your username is private: other players see a name like Brave Otter 12.', go: 'Create account', swap: 'I already have an account', other: 'login', run: create, done: () => `Welcome! Other players will see you as ${nameOf(player)}.` },
     login: { title: 'Log in', text: 'Your stars and saved games come with you. What you played in this browser goes into your account.', go: 'Log in', swap: 'I need an account', other: 'create', run: login, done: () => `Welcome back, ${nameOf(player)}!` },
+    forgot: { title: 'Reset your password', text: "Type the email you added to your account and we'll send you a link. An account without an email can't be reset.", go: 'Send link', swap: 'Back to log in', other: 'login', run: email => identity('sendOobCode', { requestType: 'PASSWORD_RESET', email }), done: () => 'If that email has an account, a link is on its way. Check your spam folder too.' },
     erase: { title: 'Delete your account?', text: 'This removes your username, player name, stars and saved games from our database for good. Games saved in this browser stay here. Type your password to go ahead.', go: 'Delete account', run: (_, password) => erase(password), done: () => 'Your account is deleted.' },
   };
   const TROUBLE = {
     EMAIL_EXISTS: 'That username is taken. Try another one.',
-    INVALID_LOGIN_CREDENTIALS: "That username and password don't match. Check both and try again.",
+    INVALID_LOGIN_CREDENTIALS: "That login and password don't match. If you added an email, log in with it instead of your username.",
+    INVALID_EMAIL: "That email doesn't look right. Check it and try again.",
     TOO_MANY_ATTEMPTS_TRY_LATER: 'Too many tries. Wait a few minutes and try again.',
     USER_DISABLED: 'This account is switched off.',
     OPERATION_NOT_ALLOWED: "Accounts aren't open yet. Your stars are safe in this browser.",
@@ -441,20 +440,27 @@
   let mode = 'create';
   function form(next) {
     mode = next;
-    const f = FORMS[mode], user = $('user'), pass = $('pass'), fresh = mode === 'create';
+    const f = FORMS[mode], user = $('user'), pass = $('pass'), fresh = mode === 'create', forgot = mode === 'forgot';
     $('acct-title').textContent = f.title; $('acct-text').textContent = f.text; $('go').textContent = f.go;
     $('swap').hidden = !f.swap; $('swap').textContent = f.swap || '';
-    $('user-hint').hidden = $('pass-hint').hidden = !fresh;
+    $('user-hint').hidden = $('pass-hint').hidden = $('mail-part').hidden = !fresh;
+    $('mail').disabled = !fresh; $('pass-part').hidden = pass.disabled = forgot; $('forgot').hidden = mode !== 'login';
+    $('user-label').textContent = fresh ? 'Username' : forgot ? 'Email' : mode === 'erase' ? 'Your login' : 'Username or email';
+    user.type = forgot ? 'email' : 'text'; user.maxLength = fresh ? 20 : 100;
+    if (fresh) { user.pattern = '\\s*[A-Za-z0-9_]{3,20}\\s*'; user.title = '3 to 20 letters, numbers or _'; } else { user.removeAttribute('pattern'); user.title = ''; }
+    // Carry over what was typed, unless it doesn't fit the next form.
+    if (fresh && /\W/.test(user.value.trim()) || forgot && !user.value.includes('@')) user.value = '';
     user.readOnly = mode === 'erase'; if (user.readOnly) user.value = player.login;
     // Only new passwords have to be long: an old one must always be accepted here.
     pass.minLength = fresh ? 8 : 0; pass.autocomplete = fresh ? 'new-password' : 'current-password';
     pass.value = ''; pass.type = 'password'; $('peek').checked = false; $('acct-oops').textContent = '';
     if (!$('acct').open) $('acct').showModal();
-    (user.readOnly || user.value ? pass : user).focus();
+    (!forgot && user.value ? pass : user).focus();
   }
   $('enter').onclick = $('signin').onclick = () => form('login');
   $('signup').onclick = () => form('create');
   $('erase').onclick = () => form('erase');
+  $('forgot').onclick = () => form('forgot');
   $('swap').onclick = () => form(FORMS[mode].other);
   $('peek').onchange = e => { $('pass').type = e.target.checked ? 'text' : 'password'; };
   $('acct-close').onclick = () => $('acct').close();
@@ -462,10 +468,10 @@
   $('acct-form').onsubmit = async e => {
     e.preventDefault();
     if ($('go').disabled) return;
-    const f = FORMS[mode], name = $('user').value.trim().toLowerCase(), password = $('pass').value;
+    const f = FORMS[mode], name = $('user').value.trim().toLowerCase(), password = $('pass').value, email = $('mail').value.trim().toLowerCase();
     $('acct-oops').textContent = ''; $('go').disabled = $('swap').disabled = true;
-    try { await f.run(name, password); $('user').value = ''; $('acct').close(); draw(); board(); toast(f.done()); settle(); }
-    catch (err) { $('acct-oops').textContent = TROUBLE[err.code] || "That didn't go through. Check your connection and try again."; }
+    try { await f.run(name, password, email); $('user').value = $('mail').value = ''; $('acct').close(); draw(); board(); toast(f.done()); settle(); }
+    catch (err) { $('acct-oops').textContent = (err.code === 'EMAIL_EXISTS' && email ? 'That email already has an account. Log in, or reset its password from there.' : TROUBLE[err.code]) || "That didn't go through. Check your connection and try again."; }
     $('go').disabled = $('swap').disabled = false;
   };
   $('signout').onclick = () => { $('bye-clear').checked = false; $('bye-oops').textContent = ''; $('bye').showModal(); };
