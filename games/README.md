@@ -55,6 +55,10 @@ Made by SQuintero760 with Godot (pull request 31). `after-hours/` holds the buil
 
 Made by SQuintero760 with Godot (pull request 43). `the-hollow-below/` holds the built game, not the source. `games.js` reads the story `flags` and the papers found, `journal`, from its save files, `The Hollow Below/save_0.json` and up, in the browser's database, and uses the best one. `scary: true` in `games.js` gives a game a Scary badge and keeps the random game button from picking it.
 
+## Update Haymaker Hall
+
+Its source is the `haymaker-hall` folder of the private `browser-games` repository. After changing an opponent, run `node haymaker-hall/tools/check.js` there. Copy `index.html`, `sim.js`, `art.js`, `view.js` and `game.js` over `haymaker-hall/`, and raise the `?v=` numbers in `index.html`. `games.js` reads the stars for each fight, `st`, in its save key `haymaker-hall-1`.
+
 ## Update Hotel Nope
 
 Its source is the `hotel-nope` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `view.js` and `game.js` over `hotel-nope/`. `games.js` reads `s` (rooms finished) in its save key `hotel-nope-1`.
