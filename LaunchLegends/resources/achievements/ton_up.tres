@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AchievementDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/achievement_def.gd" id="1_7b312"]
+
+[resource]
+script = ExtResource("1_7b312")
+id = &"ton_up"
+title = "Ton up"
+description = "Reach 100 mph"
+sort_order = 8
+stat = &"best_speed_mph"
+target = 100.0
+reward_coins = 400
+reward_parts = 2

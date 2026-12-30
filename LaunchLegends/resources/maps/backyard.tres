@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MapDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/map_def.gd" id="1_o2t1h"]
+
+[resource]
+script = ExtResource("1_o2t1h")
+id = &"backyard"
+display_name = "Giant Backyard"
+description = "Toys, flower pots and plank ramps in grass taller than your car."
+scene_path = "res://scenes/maps/backyard.tscn"
+thumbnail = "res://assets/textures/maps/backyard.jpg"
+par_speed = 38.0

@@ -9,6 +9,8 @@ const THEMES = [
   { name: 'The pool', wall: '#3f7fd0', pat: '#5592de', dado: '#e8efe9', dado2: '#cfe0e4', carpet: '#f2c85b', carpet2: '#ffffff', under: '#235a8f', kind: 3 },
   { name: 'The mirror wing', wall: '#6b3f8f', pat: '#7b4ca2', dado: '#2c2147', dado2: '#3a2d5c', carpet: '#d65a9a', carpet2: '#ffd9ec', under: '#2a1c40', kind: 4 },
   { name: 'The penthouse', wall: '#8f1f33', pat: '#a32a40', dado: '#23202c', dado2: '#343040', carpet: '#2b2a35', carpet2: '#e8b04a', under: '#17141c', kind: 5 },
+  { name: 'The attic', wall: '#6a4a35', pat: '#7a583f', dado: '#4a3226', dado2: '#5c4031', carpet: '#a9794a', carpet2: '#d9b27a', under: '#2f2019', kind: 6 },
+  { name: 'The roof', wall: '#1d2a55', pat: '#f6e7a8', dado: '#3a3350', dado2: '#4a4266', carpet: '#59607a', carpet2: '#8d95b3', under: '#262238', kind: 7 },
 ];
 let c, T = THEMES[0], time = 0;
 
@@ -26,6 +28,8 @@ function wallpaper() {
   if (T.kind === 2) for (let y = 40; y < 360; y += 34) for (let x = (y / 34 | 0) % 2 * -34; x < W; x += 68) { c.beginPath(); c.roundRect(x + 2, y + 2, 64, 30, 4); c.fill(); }
   if (T.kind === 3) for (let y = 40; y < 360; y += 24) for (let x = 0; x < W; x += 24) { c.globalAlpha = .35 + rnd(x * 3 + y) * .65; c.fillRect(x + 1, y + 1, 22, 22); } c.globalAlpha = 1;
   if (T.kind === 4) for (let x = 30; x < W; x += 60) for (let y = 70; y < 360; y += 72) { c.beginPath(); c.moveTo(x, y - 32); c.lineTo(x + 24, y); c.lineTo(x, y + 32); c.lineTo(x - 24, y); c.closePath(); c.stroke(); dot(x, y, 5, T.pat); }
+  if (T.kind === 6) { for (let x = 0; x < W; x += 60) { c.fillRect(x, 0, 3, 360); c.fillRect(x + 20 + rnd(x) * 20, 80 + rnd(x + 1) * 220, 8, 8); } for (const x of [120, 480, 840]) { box(x - 13, 0, 26, 400, 0, T.dado, 3); poly([[x - 13, 190], [x - 90, 60], [x - 62, 60], [x - 13, 145]], T.dado); poly([[x + 13, 190], [x + 90, 60], [x + 62, 60], [x + 13, 145]], T.dado); } }
+  if (T.kind === 7) { for (let i = 0; i < 70; i++) dot(rnd(i) * W, rnd(i + 200) * 330, 1 + rnd(i + 90) * 1.6, T.pat); dot(800, 130, 42, '#fff3c9'); dot(784, 120, 38, T.wall); for (let i = 0; i < 16; i++) { const h = 50 + rnd(i + 7) * 130; c.fillStyle = '#151d3f'; c.fillRect(i * 62, 360 - h, 56, h + 10); for (let y = 372 - h; y < 340; y += 20) for (const k of [10, 32]) if (rnd(i * 31 + y + k) > .5) { c.fillStyle = '#e8b04a'; c.fillRect(i * 62 + k, y, 9, 10); } } }
   if (T.kind === 5) for (let y = 60; y < 400; y += 40) for (let x = (y / 40 | 0) % 2 * 40; x < W + 80; x += 80) for (let r = 38; r > 6; r -= 11) { c.beginPath(); c.arc(x, y, r, Math.PI, TAU); c.stroke(); }
 }
 function frameArt(x, y, w, h, i) {
@@ -44,9 +48,9 @@ function backdrop(ctx, n, sims) {
   const top = base - 96; c.fillStyle = T.dado; c.fillRect(0, top, W, H); c.fillStyle = T.dado2; for (let x = 12; x < W; x += 62) { c.beginPath(); c.roundRect(x, top + 20, 46, 62, 3); c.fill(); }
   c.fillStyle = BRASS; c.fillRect(0, top, W, 5); c.fillStyle = INK; c.fillRect(0, top + 5, W, 2);
   const busy = (x, w) => L.e.some(e => (e.k === 'sign' ? Math.abs(e.x - x) < w / 2 + 130 : (e.sk === 'ledge' || e.sk === 'block' || e.k === 'fake') && e.x < x + w && e.x + e.w > x - w && e.y < base - 90));
-  for (let i = 0; i < 3; i++) { const x = 200 + i * 280 + (rnd(n * 9 + i) - .5) * 50, y = base - 262 + rnd(n + i) * 26; if (!busy(x, 50) && !L.dark && base === F) frameArt(x - 34, y, 68, 84, n + i * 3); }
-  for (let i = 0; i < 4; i++) sconce(60 + i * 280, base - 170);
-  if (n !== 6) ceiling(); else { c.fillStyle = '#120d18'; c.fillRect(0, 0, W, CE + 2); }
+  for (let i = 0; i < 3; i++) { const x = 200 + i * 280 + (rnd(n * 9 + i) - .5) * 50, y = base - 262 + rnd(n + i) * 26; if (T.kind < 6 && !busy(x, 50) && !L.dark && base === F) frameArt(x - 34, y, 68, 84, n + i * 3); }
+  if (T.kind !== 7) for (let i = 0; i < 4; i++) sconce(60 + i * 280, base - 170);
+  if (T.kind === 7) { box(-10, CE - 14, W + 20, 13, 0, T.dado2); for (let x = 24; x < W; x += 48) { dot(x, CE + 6, 4, ['#ffd05c', '#ff8f86', '#9fe0ff'][x / 48 % 3 | 0], 1.5); } } else if (n !== 6) ceiling(); else { c.fillStyle = '#120d18'; c.fillRect(0, 0, W, CE + 2); }
   // under the floor: a dark shaft
   const g = c.createLinearGradient(0, base, 0, H); g.addColorStop(0, '#2a1d33'); g.addColorStop(1, '#08060c'); c.fillStyle = g; c.fillRect(0, base, W, H - base);
   c.fillStyle = 'rgba(255,255,255,.04)'; for (let x = 20; x < W; x += 70) c.fillRect(x, base, 8, H);
@@ -154,6 +158,7 @@ function frame(ctx, s, o) {   // o: k (part of a step), t, bits, anim, cam {x, w
     if (L.run) { box(x - 5, y - 24, 36, 8, 4, '#fff', 2.4); c.fillStyle = s.run > 32 ? '#e23b48' : '#58cf6f'; c.fillRect(x - 3, y - 22, 32 * Math.min(1, s.run / 48), 4); }
     if (L.jumps) for (let i = 0; i < 3; i++) dot(x + 1 + i * 12, y - 20, 4.5, i < p.jl ? '#ffd05c' : '#4a4058', 2.4);
   }
+  if (s.wind) { const d = Math.sign(s.wind); c.lineCap = 'round'; c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 16; i++) { const v = ((rnd(i) * 1100 + d * time * (11 + i % 4 * 2)) % 1100 + 1100) % 1100 - 70, y = 90 + rnd(i + 40) * 320; c.beginPath(); c.moveTo(v, y); c.lineTo(v - d * 46, y); c.stroke(); } }
   for (const b of o.bits) { c.save(); c.translate(b.x, b.y); c.rotate(b.r); c.globalAlpha = Math.min(1, b.life / 14); if (b.case) box(-10, -8, 20, 16, 3, '#d8343f', 2.6); else if (b.hat) { dot(0, 0, 15, '#fff1cf', 2.6, 4); box(-8, -10, 16, 10, 5, '#fff1cf', 2.6); } else if (b.round) dot(0, 0, b.s, b.c); else box(-b.s, -b.s * .7, b.s * 2, b.s * 1.4, 2, b.c, 2); c.restore(); }
   for (const e of list) if (rank(e) === 9) { const q = at(e); draw1(e, q[0], q[1], s); }
   if (L.dark) dark(s, at(p), o);

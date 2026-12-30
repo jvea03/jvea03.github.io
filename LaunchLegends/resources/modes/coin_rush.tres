@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ModeDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/mode_def.gd" id="1_yxhwi"]
+
+[resource]
+script = ExtResource("1_yxhwi")
+id = &"coin_rush"
+display_name = "Coin Rush"
+description = "75 seconds on a course packed with coins. Coins pay extra."
+objective = "Grab as many coins as you can"
+sort_order = 3
+metric = 3
+time_limit = 75.0
+ends_at_finish = false
+extra_coins = true
+medal_targets = Vector3(110, 210, 330)
+coin_value = 4.0
+distance_value = 0.1

@@ -15,7 +15,8 @@
   // ---------- stars ----------
   // Games marked `unranked` are not in the published database rules yet: their stars stay in this browser.
   const RANKED = GAMES.filter(g => !g.unranked);
-  const ranked = () => RANKED.reduce((n, g) => n + (best[g.id] || 0), 0);
+  // Games marked `fresh` count as soon as the new rules are published. Until then the database turns them down, and `send` leaves them out.
+  const ranked = (list = RANKED) => list.reduce((n, g) => n + (best[g.id] || 0), 0);
   let best = {}, total = 0;
   function count() {
     const saved = json('lga-best'), seen = read('lga-best') !== null, won = [];
@@ -54,10 +55,16 @@
   async function send() {
     if (!online || !player) return;
     await auth();
-    const g = {};
-    for (const x of RANKED) if (best[x.id]) g[x.id] = int(best[x.id]);
-    await call(`${docs}/players/${player.uid}`, { fields: { a: int(player.a), b: int(player.b), n: int(player.n), stars: int(ranked()), g: { mapValue: { fields: g } } } }, { Authorization: 'Bearer ' + token }, 'PATCH');
-    put('lga-sent', ranked());
+    const post = async list => {
+      const g = {};
+      for (const x of list) if (best[x.id]) g[x.id] = int(best[x.id]);
+      await call(`${docs}/players/${player.uid}`, { fields: { a: int(player.a), b: int(player.b), n: int(player.n), stars: int(ranked(list)), g: { mapValue: { fields: g } } } }, { Authorization: 'Bearer ' + token }, 'PATCH');
+      put('lga-sent', ranked(list));
+    };
+    try { await post(RANKED); } catch (e) {
+      if (e.message !== '403' || !RANKED.some(x => x.fresh && best[x.id])) throw e;
+      await post(RANKED.filter(x => !x.fresh));
+    }
     forget();
   }
   async function join(name) {

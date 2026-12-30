@@ -3,6 +3,24 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+<script>
+// Start every download right away. The engine is stored compressed and unpacks as it arrives.
+(function () {
+	const V = '?v=d09a579f', load = window.fetch;
+	const early = { 'index.wasm': load('index.wasm.gz.bin' + V), 'index.pck': load('index.pck' + V) };
+	Object.values(early).forEach(function (p) { p.catch(function () {}); });
+	window.fetch = function (file, options) {
+		const name = (typeof file === 'string' ? file : (file && file.url) || '').split('?')[0].split('/').pop();
+		if (name !== 'index.wasm' && name !== 'index.pck') return load.call(window, file, options);
+		const got = early[name] || load((name === 'index.wasm' ? 'index.wasm.gz.bin' : name) + V);
+		delete early[name]; // a retry downloads again
+		return got.then(function (r) {
+			if (!r.ok || name === 'index.pck') return r;
+			return new Response(r.body.pipeThrough(new DecompressionStream('gzip')), { status: 200, headers: { 'content-type': 'application/wasm' } });
+		});
+	};
+})();
+</script>
 		<title>Pickle Brawl</title>
 		<style>
 html, body, #canvas {
@@ -89,6 +107,14 @@ body {
 	text-align: center;
 	z-index: 1;
 }
+
+#status { background: linear-gradient(#58b7f0, #2f6fd6); }
+#title { font: 900 min(17vh, 17vw)/0.95 'Arial Black', Arial, sans-serif; text-align: center; color: #ffe45c; text-shadow: 0 0.06em 0 #14202e; transform: rotate(-4deg); }
+#tip { font: 700 18px Arial, sans-serif; margin-top: 28px; }
+#status-progress { position: static; width: min(60%, 420px); height: 18px; margin: 12px auto 0; appearance: none; -webkit-appearance: none; border: 3px solid #14202e; border-radius: 12px; overflow: hidden; background: #14202e; }
+#status-progress::-webkit-progress-bar { background: #14202e; }
+#status-progress::-webkit-progress-value { background: #6fdc4b; }
+#status-progress::-moz-progress-bar { background: #6fdc4b; }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
@@ -110,28 +136,15 @@ body {
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+			<div id="title">PICKLE<br>BRAWL</div>
+			<div id="tip">Loading...</div>
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
 		</div>
 
+		<script src="index.js?v=d09a579f"></script>
 		<script>
-// The engine is stored compressed; unpack it as it downloads.
-(function () {
-	const load = window.fetch;
-	window.fetch = function (file, options) {
-		const name = typeof file === 'string' ? file : (file && file.url) || '';
-		if (!name.split('?')[0].endsWith('index.wasm')) return load.call(window, file, options);
-		return load.call(window, 'index.wasm.gz.bin').then(function (r) {
-			if (!r.ok) return r;
-			return new Response(r.body.pipeThrough(new DecompressionStream('gzip')), { status: 200, headers: { 'content-type': 'application/wasm' } });
-		});
-	};
-})();
-</script>
-<script src="index.js"></script>
-		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":369972,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":399040,"index.wasm":17676228},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

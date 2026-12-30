@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="MapDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/map_def.gd" id="1_vkaj8"]
+
+[resource]
+script = ExtResource("1_vkaj8")
+id = &"house"
+display_name = "Giant House"
+description = "Race the countertops, tables and shelves. Mind the drop to the floor."
+sort_order = 1
+unlock_level = 2
+scene_path = "res://scenes/maps/house.tscn"
+reward_multiplier = 1.2
+difficulty = 2
+thumbnail = "res://assets/textures/maps/house.jpg"
+par_speed = 37.0

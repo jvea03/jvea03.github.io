@@ -1,5 +1,5 @@
 'use strict';
-// Hotel Nope: the rules and the 30 rooms. No drawing and no browser in here, so tests/solve.js can run it in Node.
+// Hotel Nope: the rules and the 40 rooms. No drawing and no browser in here, so tests/solve.js can run it in Node.
 // Everything moves in steps of 1/60 second. A room is 960 x 540, its floor is at F and its ceiling at CE.
 const Sim = (() => {
 const W = 960, H = 540, F = 440, CE = 60, PW = 26, PH = 34, RUN = 4.2;
@@ -134,13 +134,47 @@ const ROOMS = [
   r: [[past(690), drop('c')], [past(800), all(go('door', 30, 350 - 62, 15), drop('a'))], [s => s.f[1] === -1 && cx(s) < 250, all(go('door', 640, F - 62, 15), pop('q'))], [s => s.f[2] === -1 && cx(s) > 510, all(go('door', 880, null, 12), push('t', -7))],
     [s => s.f[3] === -1 && cx(s) > 680, set(s => { s.fine = 1; o(s, 'door').tx = null; })]],
   tick(s) { if (s.fine) { const d = o(s, 'door'); d.x = Math.max(640, d.x - 1.6); } } },
+// ----- Floor 7: the attic -----
+{ n: 'Overbooked', h: 'Turn the room over early each time. The bill does not wait.',
+  flip: 1, e: [X(-300, CE, 220, 380, { sk: 'bill', n: 'w' }), sp(240, 90), X(440, CE, 90, 20, { sk: 'spike', dir: 'd' }), sp(640, 100), fl(0, 960), D(880), sign(300, 250, 'Your room has been given away')],
+  r: [[at(25), push('w', 3.4)]] },
+{ n: 'Loose boards', h: 'Every board falls soon after you touch it, and two fall early. Never stop.',
+  e: [hid(812, 34, 'q'), fl(0, 160), ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => fl(160 + i * 80, 240 + i * 80, { n: 't' + i })), fl(800, 960), D(900), sign(200, 250, 'Mind the old boards')],
+  r: [...[0, 1, 2, 3, 4, 5, 6, 7].map(i => [on('t' + i), s => { if (!o(s, 't' + i).g) shake('t' + i, 36)(s); }]), [past(330), drop('t3')], [past(540), drop('t6')], [past(700), pop('q')]] },
+{ n: 'Blown fuse', h: 'Learn the shelves before the lights go. The last one drops, and something is coming.',
+  dark: 1, e: [fl(0, 180), led(250, 405, 80), led(400, 365, 70), led(545, 400, 80, { n: 'b' }), fl(695, 960), sp(780, 34), X(990, F - 38, 56, 38, { sk: 'cart', n: 'a' }), D(890), sign(130, 330, 'Bulbs cost money')],
+  r: [[on('b'), shake('b', 16)], [past(650), push('a', -4)]] },
+{ n: 'Rush hour', h: 'Trolleys on the floor, plates in the air, over and over. Wait on the near side of a gap.',
+  e: [fl(0, 300), fl(390, 600), fl(690, 960), X(-200, F - 38, 56, 38, { sk: 'cart', n: 'a' }), X(-200, 356, 46, 16, { sk: 'plate', n: 'c' }), D(880), sign(150, 250, 'Deliveries all day')],
+  r: [], tick(s) { const t = s.t % 170; if (t === 25) { o(s, 'a').x = 990; push('a', -6.5)(s); } if (t === 110) { o(s, 'c').x = 990; push('c', -6.5)(s); } } },
+{ n: 'Lost luggage', h: 'Fetch the key at the top left first. Then leave the long shelf before it drops.',
+  e: [fl(0, 960), led(200, 365, 120), led(370, 295, 120), led(190, 225, 100, { n: 'c' }), led(360, 155, 140, { n: 'd' }), led(0, 160, 110), led(655, 165, 305), X(0, 545, 960, 600, { sk: 'water', n: 'w' }), { k: 'key', n: 'key', x: 20, y: 120, w: 26, h: 26 }, D(890, { on: 165, lock: 1 }), sign(700, 330, 'Lost property is upstairs')],
+  r: [[at(50), push('w', 0, -.5)], [s => o(s, 'w').y < 215, push('w', 0, 0)], [s => s.p.key && s.p.on === s.id.d, shake('d', 50)]] },
+// ----- Floor 8: the roof -----
+{ n: 'Strong wind', h: 'Jump when the wind is behind you, and steer back before you land.',
+  e: [fl(0, 220), fl(335, 435), fl(565, 650), fl(775, 960), D(890), sign(130, 330, 'Hold on to your hat')],
+  r: [], tick(s) { const t = s.t % 200; s.wind = t < 90 ? 1.7 : t < 100 ? 0 : t < 190 ? -1.7 : 0; if (t === 0 || t === 100) s.ev.push(['whoosh', s.p.x, s.p.y]); } },
+{ n: 'Checkout', h: 'Everything you have met, once more, with the bill behind you.',
+  e: [hid(265, 34, 'q'), X(-300, CE, 220, 380, { sk: 'bill', n: 'w' }), fl(0, 380), fl(470, 640), S(585, 395, 40, 45, { sk: 'block' }), fl(640, 720, { n: 'b' }), fl(720, 960), led(840, 355, 120), D(890), sign(150, 250, 'Checkout is now')],
+  r: [[at(25), push('w', 3.7)], [past(190), pop('q')], [past(560), drop('b')], [past(790), go('door', null, 355 - 62, 9)]] },
+{ n: 'Trampolines', h: 'Green is safe. Red throws you into the spikes, so land short and hop over it.',
+  e: [fl(0, 150), fl(270, 330), J(275, F, 15), fl(465, 610), J(555, F, 21, { sk: 'red' }), X(420, CE, 300, 24, { sk: 'spike', dir: 'd' }), fl(680, 960), sp(790, 30), D(890), sign(110, 330, 'Guests may bounce')], r: [] },
+{ n: 'You again, faster', h: 'It is closer behind you this time, and the floor will not wait for your return.',
+  e: [fl(0, 300), fl(300, 390, { n: 'a' }), fl(390, 960), S(600, 390, 70, 50, { sk: 'block' }), X(-99, -99, PW, PH, { sk: 'twin', n: 'z' }), D(30, { lock: 1 }), { k: 'key', n: 'key', x: 890, y: 400, w: 26, h: 26 }, sign(240, 330, 'You two know each other')],
+  s: 120, twin: 58, r: [[s => s.p.key, drop('a')]] },
+{ n: 'Your actual room', h: 'Five moves this time. Then it walks to you, and it means it.',
+  e: [hid(560, 40, 'q'), fl(0, 380), fl(380, 480, { n: 'a' }), fl(480, 960), led(0, 350, 130), led(660, 350, 120, { n: 'u' }), lamp(770, 'c'), X(990, F - 38, 56, 38, { sk: 'cart', n: 't' }), X(-90, F - 38, 56, 38, { sk: 'cart', n: 'v' }), D(890), sign(480, 230, 'Really do not disturb')],
+  r: [[past(690), drop('c')], [past(800), all(go('door', 30, 350 - 62, 15), drop('a'))], [s => s.f[1] === -1 && cx(s) < 250, all(go('door', 890, F - 62, 15), pop('q'))], [s => s.f[2] === -1 && cx(s) > 500, push('t', -6)],
+    [s => s.f[2] === -1 && cx(s) > 740, all(go('door', 698, 350 - 62, 12), push('v', 8))], [s => s.f[4] === -1 && s.p.on === s.id.u, all(go('door', 890, F - 62, 12), shake('u', 20))],
+    [s => s.f[5] === -1 && cx(s) > 790 && o(s, 'door').tx == null, set(s => { s.fine = 1; })]],
+  tick(s) { if (s.fine) { const d = o(s, 'door'); d.x = Math.max(800, d.x - 1.6); } } },
 ];
 
 // ---------- the rules of moving ----------
 const lap = (a, b, i = 0) => a.x < b.x + b.w - i - .001 && a.x + a.w > b.x + i + .001 && a.y < b.y + b.h - i - .001 && a.y + a.h > b.y + i + .001;
 function start(n) {
   const L = ROOMS[n], id = {}; L.e.forEach((e, i) => { if (e.n) id[e.n] = i; });
-  return { n, t: 0, id, e: L.e.map(e => ({ vx: 0, vy: 0, ...e })), f: L.r.map(() => 0), ev: [], run: 0, g: L.g || .62, jv: L.jv || 11, rev: false, m: 0, h: [],
+  return { n, t: 0, id, e: L.e.map(e => ({ vx: 0, vy: 0, ...e })), f: L.r.map(() => 0), ev: [], run: 0, g: L.g || .62, jv: L.jv || 11, rev: false, wind: 0, m: 0, h: [],
     p: { x: L.s || 50, y: (L.y || F) - PH, w: PW, h: PH, vx: 0, vy: 0, on: -1, up: 1, co: 0, jb: 0, jh: false, face: 1, key: 0, jl: L.jumps || 99, dead: '', won: false } };
 }
 const copy = s => ({ ...s, e: s.e.map(e => ({ ...e })), f: s.f.slice(), ev: [], h: s.h.slice(), p: { ...s.p } });
@@ -184,7 +218,7 @@ function step(s, ix, jump) {
   if (!jump && p.cut && p.vy < 0) { p.vy *= .45; p.cut = 0; } if (p.vy >= 0) p.cut = 0; p.jh = jump;
   p.vy = Math.max(-24, Math.min(14, p.vy + s.g * p.up));
 
-  const belt = ground && s.e[p.on] && s.e[p.on].bx || 0, wasOn = p.on; p.x += p.vx + belt; const dx = p.vx + belt;
+  const belt = ground && s.e[p.on] && s.e[p.on].bx || (ground ? 0 : s.wind), wasOn = p.on; p.x += p.vx + belt; const dx = p.vx + belt;
   for (const e of s.e) if (e.k === 's' && !e.off && lap(p, e)) { p.x = dx > 0 ? e.x - PW : e.x + e.w; p.vx = 0; }
   if (p.x < 0) { p.x = 0; p.vx = 0; } if (p.x > W - PW) { p.x = W - PW; p.vx = 0; }
   p.y += p.vy; p.on = -1; const vy = p.vy;
