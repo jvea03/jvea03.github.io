@@ -40,9 +40,9 @@
   // ---------- online: Firebase over plain fetch, only after a player joins or logs in ----------
   const cfg = window.ARCADE || {}, online = !!(cfg.projectId && cfg.apiKey);
   const docs = `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents`;
-  let player = json('lga-player');   // { a, b, n, uid, refresh }, and with an account `login` (what they log in with) and `user` (their username)
+  let player = json('lga-player');   // { a, b, n, uid, refresh }, and with an account `login` (what they log in with) `user` (their username) and `mail` (an email that waits to be confirmed)
   if (!player.uid) player = null;
-  let token = '', until = 0;
+  let token = '', until = 0, moved = '';   // moved: this browser was logged out while that email was waiting
   async function call(url, body, headers = {}, method = 'POST') {
     const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json', ...headers }, body: body && JSON.stringify(body) });
     if (!r.ok) {
@@ -58,7 +58,7 @@
     let d;
     try { d = await call(`https://securetoken.googleapis.com/v1/token?key=${cfg.apiKey}`, { grant_type: 'refresh_token', refresh_token: who.refresh }); } catch (e) {
       // The account was deleted or switched off somewhere else, so this browser is logged out.
-      if (player === who && ['TOKEN_EXPIRED', 'USER_NOT_FOUND', 'USER_DISABLED', 'INVALID_REFRESH_TOKEN'].includes(e.code)) signedOut();
+      if (player === who && ['TOKEN_EXPIRED', 'USER_NOT_FOUND', 'USER_DISABLED', 'INVALID_REFRESH_TOKEN'].includes(e.code)) { moved = who.mail || ''; signedOut(); }
       throw e;
     }
     if (player !== who) throw new Error('player changed');
@@ -235,6 +235,21 @@
     try { await sync(); } catch {}
     forget();
   }
+  // An account made with only a username can get an email later. Firebase changes it once the player opens the link it sends there,
+  // so a mistyped address never locks anybody out. It wants a fresh login for this, which is why the form asks for the password.
+  async function addEmail(_, password, email) {
+    const who = player, d = await identity('signInWithPassword', { email: address(who.login), password, returnSecureToken: true });
+    await identity('update', { idToken: d.idToken, displayName: who.user || who.login });   // the username is about to stop being the login
+    await identity('sendOobCode', { requestType: 'VERIFY_AND_CHANGE_EMAIL', idToken: d.idToken, newEmail: email });
+    if (player === who) { player.mail = email; put('lga-player', player); }
+  }
+  // Has the player opened the link? Firebase then logs every device out, and visit() offers the login. If it didn't, just use the new email.
+  async function confirmed() {
+    const who = player;
+    token = ''; await auth();
+    const { users } = await identity('lookup', { idToken: token });
+    if (player === who && users[0].email === who.mail) { player.login = who.mail; delete player.mail; put('lga-player', player); }
+  }
   async function logout(clear) {
     try { await busy; } catch {}
     synced = { at: 0 };
@@ -377,7 +392,8 @@
     $('pillname').textContent = player ? nameOf(player) : total === 1 ? 'star' : 'stars';
     $('who').textContent = player ? nameOf(player) : 'Your stars';
     const account = !!(player && player.login);
-    $('login').textContent = account ? `Logged in as ${player.user || player.login}` : '';
+    $('login').textContent = !account ? '' : `Logged in as ${player.user || player.login}.` + (player.mail ? ` To finish adding ${player.mail}, open the link we sent there. No message? Check your spam folder and the spelling. An email that already has an account won't get one.` : '');
+    $('addmail').hidden = !account || player.login.includes('@'); $('addmail').textContent = account && player.mail ? 'Send the link again' : 'Add an email';
     $('join').textContent = player ? 'Change name' : 'Join without an account';
     $('acts').hidden = !online; $('leave').hidden = !player || account;
     $('signup').hidden = $('signin').hidden = account; $('enter').hidden = account || !online;
@@ -420,10 +436,11 @@
     try { await leave(); draw(); board(); } catch { toast("That didn't go through. Try again in a moment."); }
   };
 
-  // One form for all four: make an account, log in, reset the password, delete the account.
+  // One form for all five: make an account, log in, add an email, reset the password, delete the account.
   const FORMS = {
     create: { title: 'Create an account', text: 'Keep your stars and saved games on any computer, phone or tablet. What you played in this browser goes into your account. Your username is private: other players see a name like Brave Otter 12.', go: 'Create account', swap: 'I already have an account', other: 'login', run: create, done: () => `Welcome! Other players will see you as ${nameOf(player)}.` },
     login: { title: 'Log in', text: 'Your stars and saved games come with you. What you played in this browser goes into your account.', go: 'Log in', swap: 'I need an account', other: 'create', run: login, done: () => `Welcome back, ${nameOf(player)}!` },
+    email: { title: 'Add an email', text: "We'll send a link to this address. Once you open it, you log in with the email instead of your username, on every device.", go: 'Send link', run: addEmail, done: () => `Open the link we sent to ${player ? player.mail : 'your email'}.` },
     forgot: { title: 'Reset your password', text: "Type the email you added to your account and we'll send you a link. An account without an email can't be reset.", go: 'Send link', swap: 'Back to log in', other: 'login', run: email => identity('sendOobCode', { requestType: 'PASSWORD_RESET', email }), done: () => 'If that email has an account, a link is on its way. Check your spam folder too.' },
     erase: { title: 'Delete your account?', text: 'This removes your username, player name, stars and saved games from our database for good. Games saved in this browser stay here. Type your password to go ahead.', go: 'Delete account', run: (_, password) => erase(password), done: () => 'Your account is deleted.' },
   };
@@ -435,22 +452,24 @@
     USER_DISABLED: 'This account is switched off.',
     OPERATION_NOT_ALLOWED: "Accounts aren't open yet. Your stars are safe in this browser.",
   };
+  TROUBLE.INVALID_NEW_EMAIL = TROUBLE.INVALID_EMAIL;
   TROUBLE.EMAIL_NOT_FOUND = TROUBLE.INVALID_PASSWORD = TROUBLE.INVALID_LOGIN_CREDENTIALS;
   TROUBLE.PASSWORD_LOGIN_DISABLED = TROUBLE.OPERATION_NOT_ALLOWED;
   let mode = 'create';
   function form(next) {
     mode = next;
-    const f = FORMS[mode], user = $('user'), pass = $('pass'), fresh = mode === 'create', forgot = mode === 'forgot';
+    const f = FORMS[mode], user = $('user'), pass = $('pass'), fresh = mode === 'create', forgot = mode === 'forgot', adding = mode === 'email', own = adding || mode === 'erase', mail = $('mail');
     $('acct-title').textContent = f.title; $('acct-text').textContent = f.text; $('go').textContent = f.go;
     $('swap').hidden = !f.swap; $('swap').textContent = f.swap || '';
-    $('user-hint').hidden = $('pass-hint').hidden = $('mail-part').hidden = !fresh;
-    $('mail').disabled = !fresh; $('pass-part').hidden = pass.disabled = forgot; $('forgot').hidden = mode !== 'login';
-    $('user-label').textContent = fresh ? 'Username' : forgot ? 'Email' : mode === 'erase' ? 'Your login' : 'Username or email';
+    $('user-hint').hidden = $('pass-hint').hidden = !fresh; $('mail-part').hidden = mail.disabled = !fresh && !adding;
+    mail.required = adding; $('mail-label').textContent = adding ? 'Email' : 'Email (optional)'; if (adding) mail.value = player.mail || '';
+    $('pass-part').hidden = pass.disabled = forgot; $('forgot').hidden = mode !== 'login';
+    $('user-label').textContent = fresh ? 'Username' : forgot ? 'Email' : own ? 'Your login' : 'Username or email';
     user.type = forgot ? 'email' : 'text'; user.maxLength = fresh ? 20 : 100;
     if (fresh) { user.pattern = '\\s*[A-Za-z0-9_]{3,20}\\s*'; user.title = '3 to 20 letters, numbers or _'; } else { user.removeAttribute('pattern'); user.title = ''; }
     // Carry over what was typed, unless it doesn't fit the next form.
     if (fresh && /\W/.test(user.value.trim()) || forgot && !user.value.includes('@')) user.value = '';
-    user.readOnly = mode === 'erase'; if (user.readOnly) user.value = player.login;
+    user.readOnly = own; if (user.readOnly) user.value = player.login;
     // Only new passwords have to be long: an old one must always be accepted here.
     pass.minLength = fresh ? 8 : 0; pass.autocomplete = fresh ? 'new-password' : 'current-password';
     pass.value = ''; pass.type = 'password'; $('peek').checked = false; $('acct-oops').textContent = '';
@@ -460,6 +479,7 @@
   $('enter').onclick = $('signin').onclick = () => form('login');
   $('signup').onclick = () => form('create');
   $('erase').onclick = () => form('erase');
+  $('addmail').onclick = () => form('email');
   $('forgot').onclick = () => form('forgot');
   $('swap').onclick = () => form(FORMS[mode].other);
   $('peek').onchange = e => { $('pass').type = e.target.checked ? 'text' : 'password'; };
@@ -519,11 +539,17 @@
     // Another tab may have logged in or out since.
     const now = json('lga-player');
     if ((now.uid || '') !== (player ? player.uid : '')) { player = now.uid ? now : null; token = ''; cloud = json('lga-cloud'); synced = { at: 0 }; clashes = {}; picks = {}; }
-    else if (player && now.login && !player.login) player = now;
+    else if (player && (now.login !== player.login || now.refresh !== player.refresh)) { player = now; token = ''; }
     count(); draw();
     loadPlays().then(popular);
+    if (online && player && player.mail) { try { await confirmed(); } catch {} }
     if (online && player && player.login) { try { await sync(); } catch {} draw(); settle(); }
     else if (online && player && Number(read('lga-sent')) !== ranked()) { try { await send(); } catch {} }
+    if (moved && !player) {
+      draw();
+      if (!document.querySelector('dialog[open]')) { $('user').value = moved; form('login'); $('acct-text').textContent = 'You were logged out. If you opened the link in your email, log in with that email now. Your password is the same.'; }
+    }
+    moved = '';
     board();
   }
   refresh();
