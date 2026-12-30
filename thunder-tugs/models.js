@@ -2,17 +2,39 @@
 const M = {};
 {
   const T = THREE, C = M.C = c => new T.Color(c).convertSRGBToLinear(), TAU = Math.PI * 2;
-  M.PAINT = new T.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .04, side: T.DoubleSide, envMapIntensity: .7 });
-  M.METAL = new T.MeshStandardMaterial({ vertexColors: true, roughness: .34, metalness: .75, envMapIntensity: 1.2 });
+  // Painted tin that has seen some play: chips down to bare metal, rust runs, dents, grime and a dirty waterline.
+  const NOISE = 'float h3(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); } float n3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }\n';
+  const tin = (o, keel, chips) => {
+    const m = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, ...o }); m.userData = { wear: { value: 0 }, keel: { value: keel }, chips: { value: chips } };
+    m.onBeforeCompile = s => {
+      Object.assign(s.uniforms, m.userData); s.vertexShader = 'varying vec3 vO, vU;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vO = position; vU = normal;');
+      s.fragmentShader = 'varying vec3 vO, vU; uniform float wear, keel, chips;\n' + NOISE + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        float side = 1. - smoothstep(.45, .8, abs(vU.y)), big = n3(vO * .55 + 3.), edge = keel * (smoothstep(1.5, .3, vO.y) * .09);
+        float c = n3(vO * 2.3) * .5 + n3(vO * 6.1 + 9.) * .33 + n3(vO * 15.) * .17 + (big - .5) * .3 + edge + wear * .13, rim = smoothstep(.735, .75, c) * chips, bare = smoothstep(.765, .78, c) * chips;
+        float run = smoothstep(.56, .82, n3(vec3(vO.x * 2.6, vO.y * .22, vO.z * 2.6)) + wear * .1) * side, dirt = smoothstep(.35, .85, big + wear * .3), speck = smoothstep(.74, .8, n3(vO * 24.));
+        diffuseColor.rgb *= mix(1., .7, dirt) * mix(1., .8, speck * .7); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * .42 + vec3(.055, .02, .006), run * .62);
+        float seam = keel * side * step(.8, vO.y) * smoothstep(.022, .008, abs(fract(vO.z / 3.4) - .5)); diffuseColor.rgb *= 1. - seam * .55;
+        float scum = keel * smoothstep(1.25 + big, .15, vO.y); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.05, .055, .03), scum * .6);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.13, .045, .02), rim); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.3, .31, .32), bare); diffuseColor.rgb *= 1. - wear * .3;`)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = clamp(roughnessFactor + dirt * .22 + run * .3 + scum * .4 + rim * .4 - bare * .35, .12, 1.);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = mix(metalnessFactor, .85, bare);')
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = normalize(normal + (vec3(n3(vO * 1.3), n3(vO * 1.3 + 21.), n3(vO * 1.3 + 47.)) - .5) * .16);')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n float turn = pow(1. - clamp(abs(dot(normal, normalize(vViewPosition))), 0., 1.), 3.); totalEmissiveRadiance += diffuseColor.rgb * turn * .3;');
+    }; return m;
+  };
+  const GLOSS = { roughness: .26, metalness: .08, envMapIntensity: 1 };
+  M.PAINT = tin(GLOSS, 0, 1); M.hullPaint = () => tin(GLOSS, 1, 1);
+  M.METAL = tin({ roughness: .3, metalness: .78, envMapIntensity: 1.2 }, 0, 0);
   M.GLOW = new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
   M.SOOT = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, color: 0x4a4542, side: T.DoubleSide });
-  M.LAND = new T.MeshStandardMaterial({ vertexColors: true, roughness: .92, metalness: 0, flatShading: true });
+  // Islands are painted plaster, rubbed and dusty, with the paint gone in places.
+  M.LAND = new T.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: 0, flatShading: true });
+  M.LAND.onBeforeCompile = s => { s.vertexShader = 'varying vec3 vO;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vO = position;'); s.fragmentShader = 'varying vec3 vO;\n' + NOISE + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n float g = n3(vO * .16) * .6 + n3(vO * .7) * .4, f = n3(vO * 3.2); diffuseColor.rgb *= mix(1.08, .66, smoothstep(.3, .8, g)) * mix(.86, 1.08, f); float w = smoothstep(.7, .74, n3(vO * .42 + 5.) * .7 + f * .3); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.5, .44, .35), w * .75);'); };
   const PAL = M.PAL = {
-    us: { hull: '#16606b', top: '#fff3d9', trim: '#ffc21f', stack: '#ffc21f', band: '#16606b', boot: '#c9402f', deck: '#c58d55', gun: '#f4b41a' },
-    them: { hull: '#3a2947', top: '#b9a9c4', trim: '#e0487a', stack: '#e0487a', band: '#2a1c35', boot: '#1f1826', deck: '#75606e', gun: '#d63d70' },
+    us: { hull: '#14707c', top: '#f6e6c4', trim: '#f2ad12', stack: '#f2ad12', band: '#16606b', boot: '#c9402f', deck: '#c58d55', gun: '#eaa410' },
+    them: { hull: '#4b3260', top: '#bfaabf', trim: '#d63a6c', stack: '#d63a6c', band: '#2a1c35', boot: '#1f1826', deck: '#75606e', gun: '#d63d70' },
     cargo: { hull: '#3f8fd0', top: '#ffffff', trim: '#ffffff', stack: '#ffffff', band: '#3f8fd0', boot: '#c9402f', deck: '#c58d55', gun: '#ffffff' },
   };
-  const IRON = '#39424a', BRASS = '#e0a040', DARK = '#1c2328', LIT = [2.1, 1.35, .6], CREW = ['#ffd21f', '#f0632f', '#ffd21f', '#3fa7d6'];
+  const IRON = '#39424a', BRASS = '#e0a040', DARK = '#1c2328', LIT = [1.5, 1, .46], CREW = ['#ffd21f', '#f0632f', '#ffd21f', '#3fa7d6'];
 
   // A kit gathers shapes and gives back one mesh for each kind of surface.
   const X = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler();
@@ -46,6 +68,8 @@ const M = {};
   const hull = (k, S, P, stripe) => {
     const n = 34, strip = (lo, hi, col, side, inn = 1) => { const p = [], ix = []; for (let i = 0; i <= n; i++) { const t = i / n; for (const y of [lo(t), hi(t)]) { const a = S.at(t, y); p.push(a[0] * side * inn, a[1], a[2]); } if (i < n) { const a = i * 2; side > 0 ? ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2) : ix.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); k.add(g, col); };
     for (const s of [1, -1]) { strip(() => -S.draft, () => .35, P.boot, s); strip(() => .35, () => .6, P.top, s); strip(() => .6, t => S.top(t) - .55, P.hull, s); strip(t => S.top(t) - .55, t => S.top(t) - .3, stripe || P.hull, s); strip(t => S.top(t) - .3, t => S.top(t), P.trim, s); }
+    // Rivets under the rail, like a pressed tin toy.
+    const rv = new T.SphereGeometry(.13, 6, 4), m = Math.round(S.L * 1.25); for (let i = 1; i < m; i++) { const t = i / m * .97, a = S.at(t, S.top(t) - .8); for (const s of [1, -1]) k.add(rv, P.trim, a[0] * s, a[1], a[2]); }
     // Transom and deck.
     const fan = (pts, col, ny) => { const p = []; for (let i = 1; i < pts.length - 1; i++) p.push(...pts[0], ...pts[i], ...pts[i + 1]); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); if (ny) { const m = g.attributes.normal; for (let i = 0; i < m.count; i++) m.setXYZ(i, 0, 1, 0); } k.add(g, col); };
     const st = []; for (const y of [-S.draft, .35, S.top(0)]) st.push(S.at(0, y)); fan([...st, ...st.slice().reverse().map(a => [-a[0], a[1], a[2]])], P.hull);
@@ -53,8 +77,8 @@ const M = {};
   };
   const tyres = (k, S, list, y = .5, r = .62) => { for (const t of list) for (const s of [1, -1]) { const a = S.at(t, S.top(t) - y - .35), b = S.at(t + .02, S.top(t) - y - .35); k.ring(r, .24, DARK, (a[0] + .12) * s, a[1], a[2], { ry: Math.PI / 2 - Math.atan2((b[0] - a[0]) * s, b[2] - a[2]) * -1 }); } };
   const windows = (k, w, d, y, z, n, m = 2, o = {}) => { // lit panes round a cabin
-    const h = o.h || .75; for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * (w * .86 / n); for (const s of [1, -1]) { k.box(w * .62 / n + .12, h + .14, .08, DARK, x, y, z + s * (d / 2 + .01), { r: 0 }); k.box(w * .62 / n, h, .1, LIT, x, y, z + s * (d / 2 + .02), { r: 0, to: 'GLOW' }); } }
-    for (let i = 0; i < m; i++) { const q = z + (i - (m - 1) / 2) * (d * .86 / m); for (const s of [1, -1]) { k.box(.08, h + .14, d * .55 / m + .12, DARK, s * (w / 2 + .01), y, q, { r: 0 }); k.box(.1, h, d * .55 / m, LIT, s * (w / 2 + .02), y, q, { r: 0, to: 'GLOW' }); } }
+    const h = o.h || .75; for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * (w * .86 / n); for (const s of [1, -1]) { k.box(w * .62 / n + .12, h + .14, .08, DARK, x, y, z + s * (d / 2 + .01), { r: 0 }); k.box(w * .62 / n, h, .22, LIT, x, y, z + s * (d / 2 + .02), { r: 0, to: 'GLOW' }); } }
+    for (let i = 0; i < m; i++) { const q = z + (i - (m - 1) / 2) * (d * .86 / m); for (const s of [1, -1]) { k.box(.08, h + .14, d * .55 / m + .12, DARK, s * (w / 2 + .01), y, q, { r: 0 }); k.box(.22, h, d * .55 / m, LIT, s * (w / 2 + .02), y, q, { r: 0, to: 'GLOW' }); } }
   };
   const cabin = (k, P, w, h, d, y, z, n, m, o = {}) => { k.box(w, h, d, o.col || P.top, 0, y + h / 2, z, { r: .22 }); k.box(w + .5, .24, d + .5, o.roof || P.trim, 0, y + h + .08, z, { r: .1 }); windows(k, w, d, y + h * .58, z, n, m, o); };
   const stack = (k, P, r, h, x, y, z, o = {}) => { const t = o.tilt || -.08; k.cyl(r, r * 1.08, h, P.stack, x, y + h / 2, z, { rx: t }); k.cyl(r * 1.05, r * 1.07, h * .2, P.band, x, y + h * .66, z + Math.sin(t) * h * .16, { rx: t }); k.cyl(r * 1.16, r * 1.1, h * .14, DARK, x, y + h * .97, z + Math.sin(t) * h * .47, { rx: t }); return [x, y + h * 1.05, z + Math.sin(t) * h * .5]; };
@@ -72,7 +96,7 @@ const M = {};
     },
     skip(k, P, o) {
       const S = shape({ L: 16, W: 4.8, H: 2.1, bow: .35, pow: 1.9, stern: .7, sheer: 1.1, rake: 3 }); hull(k, S, P, P.top); tyres(k, S, [.25, .45], .35, .42);
-      cabin(k, P, 2.7, 1.7, 4.2, 1.7, -.4, 3, 3); k.box(2.3, .9, 1.6, P.trim, 0, 3.9, .6, { r: .2 }); k.box(2, .6, .1, LIT, 0, 3.95, 1.42, { r: 0, to: 'GLOW' }); o.smoke = [stack(k, P, .42, 1.9, 0, 3.5, -1.7, { tilt: -.3 })]; mast(k, 2.8, 4.2, .1, P);
+      cabin(k, P, 2.7, 1.7, 4.2, 1.7, -.4, 3, 3); k.box(2.3, .9, 1.6, P.trim, 0, 3.9, .6, { r: .2 }); k.box(2, .6, .22, LIT, 0, 3.95, 1.42, { r: 0, to: 'GLOW' }); o.smoke = [stack(k, P, .42, 1.9, 0, 3.5, -1.7, { tilt: -.3 })]; mast(k, 2.8, 4.2, .1, P);
       for (const s of [1, -1]) { k.cyl(.34, .34, 3.4, IRON, 1.75 * s, 2, -2.6, { rx: Math.PI / 2, n: 14, to: 'METAL' }); k.cyl(.38, .38, .3, P.trim, 1.75 * s, 2, -.95, { rx: Math.PI / 2, n: 14 }); } crew(k, 1.75, 1.7, 1.6, 2); vent(k, P, -1.6, 1.7, 1.7, .7);
     },
     lady(k, P, o) {
@@ -118,13 +142,15 @@ const M = {};
   const gun = (P, n, big) => { const k = new Kit(), s = big, w = .55 + n * .42; k.cyl(w * 1.25, w * 1.35, .5, IRON, 0, .1, 0, { to: 'METAL' }); k.cyl(w * .98, w * 1.18, 1.15, P.gun, 0, .85, 0, { n: 24 }); k.ball(w * .98, P.gun, 0, 1.4, 0, { s: [1, .42, 1] }); k.cyl(w * 1.2, w * 1.2, .2, P.top, 0, .5, 0, { n: 24 }); k.cyl(.26, .3, .22, BRASS, 0, 1.4 + w * .42, -.1, { to: 'METAL' });
     for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * .8; k.cyl(.24, .32, 2.9 * s, IRON, x, 1, w * .7 + 1.3 * s, { rx: Math.PI / 2 - .05 + Math.PI, n: 14, to: 'METAL' }); k.cyl(.3, .3, .3, BRASS, x, 1.02, w * .7 + 1.1 * s, { rx: Math.PI / 2, n: 14, to: 'METAL' }); k.cyl(.36, .27, .5, BRASS, x, 1.09, w * .7 + 2.7 * s, { rx: Math.PI / 2, n: 14, to: 'METAL' }); k.cyl(.2, .2, .06, '#050505', x, 1.1, w * .7 + 2.93 * s, { rx: Math.PI / 2, n: 12 }); } return k.done(); };
   const wheel = P => { const k = new Kit(); for (let i = 0; i < 10; i++) { const a = i * TAU / 10; k.box(1.5, .16, .9, P.boot, 0, Math.cos(a) * 2.5, Math.sin(a) * 2.5, { rx: -a + Math.PI / 2, r: 0 }); k.box(.14, 2.6, .14, IRON, 0, Math.cos(a) * 1.3, Math.sin(a) * 1.3, { rx: a, r: 0 }); } k.cyl(.4, .4, 1.8, BRASS, 0, 0, 0, { rz: Math.PI / 2, to: 'METAL' }); return k.done(); };
+  // The wind-up key on every stern.
+  const key = r => { const k = new Kit(); k.cyl(.2 * r, .2 * r, 1.3 * r, BRASS, 0, 0, -.65 * r, { rx: Math.PI / 2, n: 12, to: 'METAL' }); k.cyl(.36 * r, .36 * r, .22 * r, IRON, 0, 0, -.1 * r, { rx: Math.PI / 2, n: 16, to: 'METAL' }); for (const s of [1, -1]) k.ring(.62 * r, .2 * r, BRASS, .78 * r * s, 0, -1.35 * r, { to: 'METAL' }); k.cyl(.24 * r, .24 * r, .8 * r, BRASS, 0, 0, -1.35 * r, { rz: Math.PI / 2, n: 10, to: 'METAL' }); return k.done(); };
   const flag = team => { const g = new T.PlaneGeometry(2, 1.2, 8, 1), c = document.createElement('canvas'); c.width = 128; c.height = 76; const x = c.getContext('2d'); x.fillStyle = team ? '#e0487a' : '#ffc21f'; x.fillRect(0, 0, 128, 76); x.fillStyle = team ? '#2a1c35' : '#16606b'; if (team) { x.beginPath(); x.moveTo(64, 12); x.lineTo(92, 64); x.lineTo(36, 64); x.fill(); } else { x.beginPath(); x.arc(64, 34, 17, Math.PI, 0); x.lineTo(87, 56); x.lineTo(41, 56); x.fill(); x.beginPath(); x.arc(64, 60, 6, 0, 7); x.fill(); } const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; const m = new T.Mesh(g, new T.MeshStandardMaterial({ map: t, side: T.DoubleSide, roughness: .9 })); g.translate(-1, 0, 0); m.userData.own = m.userData.mat = 1; return m; };
 
   M.boat = (id, team) => {
-    const t = Sim.TYPES[id], P = team ? PAL.them : t.cargo ? PAL.cargo : PAL.us, o = {}, k = new Kit(); BUILD[id](k, P, o); const root = new T.Group(), body = k.done(); root.add(body);
+    const t = Sim.TYPES[id], P = team ? PAL.them : t.cargo ? PAL.cargo : PAL.us, o = {}, k = new Kit(); BUILD[id](k, P, o); const root = new T.Group(), body = k.done(), paint = M.hullPaint(); body.children.forEach(m => { if (m.material === M.PAINT) m.material = paint; }); root.add(body); const wind = key(t.size[1] * .17); wind.position.set(0, t.size[2] * .72, -t.size[0] / 2); root.add(wind);
     const guns = t.guns.map(g => { const m = gun(P, g[3], t.boss ? 1.35 : id === 'lady' ? 1.55 : 1); m.position.set(0, g[1] - .45, g[0]); if (g[1] > t.size[2] + 1 && !t.boss) { const b = new Kit(); b.cyl(1.5, 1.6, g[1] - t.size[2] + .4, P.top, 0, -(g[1] - t.size[2]) / 2, 0); m.add(b.done()); } root.add(m); return m; });
     const wheels = (o.wheels || []).map(p => { const m = wheel(P); m.position.set(...p); root.add(m); return m; }), f = flag(team); f.position.set(0, t.size[2] + 3.4, -t.size[0] / 2 + .7); f.rotation.y = Math.PI / 2; const pole = new Kit(); pole.cyl(.06, .08, 4.4, '#e9dfc8', 0, t.size[2] + 1.9, -t.size[0] / 2 + .7, { n: 6 }); root.add(f, pole.done());
-    return { root, guns, wheels, flag: f, smoke: o.smoke || [], lamp: o.lamp, drop() { root.traverse(m => { if (m.userData.own) { m.geometry.dispose(); if (m.userData.mat) { m.material.map.dispose(); m.material.dispose(); } } }); }, char() { root.traverse(m => { if (m.isMesh && m.material !== M.GLOW && !m.userData.mat) m.material = M.SOOT; else if (m.material === M.GLOW) m.visible = false; }); } };
+    return { root, guns, wheels, wind, wear(v) { paint.userData.wear.value = v; }, flag: f, smoke: o.smoke || [], lamp: o.lamp, drop() { paint.dispose(); root.traverse(m => { if (m.userData.own) { m.geometry.dispose(); if (m.userData.mat) { m.material.map.dispose(); m.material.dispose(); } } }); }, char() { root.traverse(m => { if (m.isMesh && m.material !== M.GLOW && !m.userData.mat) m.material = M.SOOT; else if (m.material === M.GLOW) m.visible = false; }); } };
   };
 
   // Things ashore and afloat.
