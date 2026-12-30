@@ -71,6 +71,10 @@ Its source is the `scarecrow-skirmish` folder of the private `browser-games` rep
 
 Its source is the `gnarly-gnomes` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `models.js`, `view.js` and `game.js` over `gnarly-gnomes/`, and raise the `?v=` numbers in `index.html`. `games.js` reads the goals done in each park, `g`, in its save key `gnarly-gnomes-1`.
 
+## Update Drive-In Doomsday
+
+Its source is the `drive-in-doomsday` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `models.js`, `view.js` and `game.js` over `drive-in-doomsday/`, and raise the `?v=` numbers in `index.html`. `games.js` reads the goals done in each film, `g`, in its save key `drive-in-doomsday-1`.
+
 ## Update Holdout Highway
 
 Its source is the `holdout-highway` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `fx.js`, `models.js`, `view.js` and `game.js` over `holdout-highway/`. `games.js` reads `s` (stages cleared) in its save key `holdout-highway-1`.
