@@ -73,7 +73,7 @@ Its source is the `gnarly-gnomes` folder of the private `browser-games` reposito
 
 ## Update Drive-In Doomsday
 
-Its source is the `drive-in-doomsday` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `models.js`, `view.js` and `game.js` over `drive-in-doomsday/`, and raise the `?v=` numbers in `index.html`. `games.js` reads the goals done in each film, `g`, in its save key `drive-in-doomsday-1`.
+Its source is the `drive-in-doomsday` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `models.js`, `monsters.js`, `view.js` and `game.js` over `drive-in-doomsday/`, and raise the `?v=` numbers in `index.html`. `games.js` reads the goals done in each film, `g`, in its save key `drive-in-doomsday-1`.
 
 ## Update Holdout Highway
 
