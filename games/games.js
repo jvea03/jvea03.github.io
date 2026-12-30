@@ -168,7 +168,7 @@ const GAMES = [
     earn: '3 stars for each of the 10 battles: win, stay in one piece and reach the goal.',
     stars() { const s = json('kettle-corps-1').st; return Array.isArray(s) ? Math.min(30, s.reduce((n, b) => n + (b & 1) + (b >> 1 & 1) + (b >> 2 & 1), 0)) : 0; } },
   { id: 'tugs', cat: 'action', name: 'Thunder Tugs', url: '/thunder-tugs/', art: 'tugs', fresh: true,
-    added: '2026-12-29', find: 'ship ships boat boats warship warships navy naval sea ocean water battle war torpedo cannon tug tugboat team shooter boss upgrade harbour 3d',
+    added: '2026-12-29', find: 'ship ships boat boats warship warships navy naval sea ocean water battle war torpedo cannon tug tugboat team shooter boss upgrade harbour 3d submarine submarines aircraft carrier planes bomber',
     how: 'Phone, tablet, mouse and keyboard or controller',
     earn: '3 stars for each of the 10 battles: win, stay afloat and reach the goal.',
     stars() { const s = json('thunder-tugs-1').st; return Array.isArray(s) ? Math.min(30, s.reduce((n, b) => n + (b & 1) + (b >> 1 & 1) + (b >> 2 & 1), 0)) : 0; } },
