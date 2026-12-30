@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ModeDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/mode_def.gd" id="1_71ug0"]
+
+[resource]
+script = ExtResource("1_71ug0")
+id = &"free_roam"
+display_name = "Free Roam"
+description = "No clock and no fuel. Explore, practice and look for hidden gems."
+objective = "Explore. Three gems are hidden here"
+sort_order = 5
+metric = 4
+ends_at_finish = false
+uses_launch = false
+coin_value = 1.0
+stunt_value = 0.04
+distance_value = 0.08

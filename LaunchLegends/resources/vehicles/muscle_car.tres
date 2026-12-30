@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="VehicleDef" load_steps=2 format=4]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_def.gd" id="1_djpqk"]
+
+[resource]
+script = ExtResource("1_djpqk")
+id = &"muscle_car"
+display_name = "Muscle Car"
+description = "Huge shove off the line and a tail that wants to step out."
+sort_order = 5
+price = 9500
+unlock_level = 5
+mass = 1650.0
+top_speed = 186.0
+acceleration = 14.6
+handling = 0.8
+traction = 23.0
+offroad = 0.25
+jump = 0.94
+air_control = 0.8
+durability = 1.4
+launch_power = 1.32
+boost_power = 15.0
+boost_capacity = 2.6
+suspension_travel = 0.3
+suspension_stiffness = 1.05
+suspension_damping = 0.55
+wheel_radius = 0.36
+wheel_width = 0.32
+wheel_base = 2.85
+track_width = 1.66
+hull_size = Vector3(1.85, 0.8, 4.8)
+body_sections = PackedVector4Array(-2.38, 0.4, 0.72, 0.76, -2.28, 0.3, 0.86, 0.88, -1.6, 0.26, 0.92, 0.92, -0.6, 0.26, 0.94, 0.92, 0.6, 0.26, 0.95, 0.92, 1.4, 0.27, 1, 0.93, 2.1, 0.3, 0.96, 0.88, 2.32, 0.42, 0.84, 0.78)
+cabin_sections = PackedVector4Array(-0.62, 0.86, 0.94, 0.72, -0.02, 0.86, 1.32, 0.68, 0.55, 0.86, 1.38, 0.67, 1.1, 0.86, 1.28, 0.65, 1.85, 0.86, 0.98, 0.62)
+default_paint = Color(0.16862746, 0.27450982, 0.7882353, 1)
+default_accent = Color(1, 0.9647059, 0.89411765, 1)
+default_spoiler = 1
+engine_sound = "v8"

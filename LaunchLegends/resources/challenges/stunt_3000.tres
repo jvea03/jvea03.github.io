@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ChallengeDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/challenge_def.gd" id="1_vo0to"]
+
+[resource]
+script = ExtResource("1_vo0to")
+id = &"stunt_3000"
+title = "Score 3,000 stunt points in one run"
+stat = &"stunt_score"
+target = 3000.0
+cumulative = false
+min_level = 3
+reward_coins = 500
+reward_xp = 220
+reward_parts = 2

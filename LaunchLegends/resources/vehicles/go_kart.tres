@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="VehicleDef" load_steps=2 format=4]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_def.gd" id="1_1grkd"]
+
+[resource]
+script = ExtResource("1_1grkd")
+id = &"go_kart"
+display_name = "Go-Kart"
+description = "Tiny, light and quick to turn. Runs out of speed early and hates rough ground."
+sort_order = 1
+mass = 320.0
+top_speed = 122.0
+braking = 20.0
+handling = 1.35
+traction = 27.0
+air_control = 1.25
+durability = 0.7
+boost_power = 9.0
+boost_capacity = 2.0
+suspension_travel = 0.24
+suspension_stiffness = 1.1
+suspension_damping = 0.7
+wheel_radius = 0.27
+wheel_width = 0.24
+wheel_base = 1.55
+track_width = 1.25
+hull_size = Vector3(1.15, 0.5, 2.2)
+body_style = 0
+body_sections = PackedVector4Array(-1.18, 0.2, 0.3, 0.2, -1.05, 0.17, 0.42, 0.34, -0.6, 0.17, 0.5, 0.36, -0.35, 0.18, 0.44, 0.34, -0.2, 0.2, 0.34, 0.3)
+cabin_sections = PackedVector4Array()
+default_paint = Color(1, 0.37254903, 0.32156864, 1)
+default_accent = Color(1, 0.9647059, 0.89411765, 1)

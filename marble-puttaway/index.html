@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#231a3d">
+<meta name="description" content="Playground marbles meets mini golf. Flick your marble, knock the gold one into the hole, and do it in as few shots as you can.">
+<title>Marble Puttaway</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ffb21e' stroke='%23231a3d' stroke-width='3'/%3E%3Cpath d='M8 23C6 13 17 20 20 7' fill='none' stroke='%23fff6e2' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M17 26c0-7 7-5 8-12' fill='none' stroke='%23e5641c' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='10.500' cy='9.500' r='2.500' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="Marble course. Drag back from your marble and let go to shoot, or aim with the arrow keys and press Space."></canvas>
+<noscript><p class="noscript">This game needs JavaScript.</p></noscript>
+
+<header id="hud" hidden>
+  <button class="round" data-do="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div class="card">
+    <div class="names"><b id="hname"></b><span id="henv"></span></div>
+    <div class="score"><b id="hstrokes">0</b><span id="hpar"></span></div>
+    <div id="power" role="meter" aria-label="Power" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+  </div>
+  <button class="round" data-do="restart" aria-label="Restart course"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.300-5.200M5 4v4.500h4.500"/></svg></button>
+  <button class="round" data-do="sound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10z" class="fill"/><path class="waves" d="M15.500 9.500a4 4 0 0 1 0 5M18 7a8 8 0 0 1 0 10"/><path class="cross" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+</header>
+<div id="host" class="gone" role="status" aria-live="polite"><canvas width="200" height="200"></canvas><p><b></b><span></span></p></div>
+
+<button id="bagbtn" data-do="bag" hidden aria-label="Marble bag"><canvas></canvas><span></span></button>
+<div id="bag" hidden aria-label="Pick a marble"></div>
+
+<main id="screens">
+  <section id="title" class="screen">
+    <h1 class="sr">Marble Puttaway</h1><canvas id="logo" aria-hidden="true"></canvas>
+    <p class="tag">Flick yours. Sink the gold one.</p>
+    <div class="menu"><button class="btn big" data-do="play" id="playbtn">Play</button><div class="row"><button class="btn blue" data-do="courses">Courses</button><button class="btn green" data-do="marbles">Skins</button></div><button class="btn red" data-do="battles">Marble Duel</button></div>
+    <p class="total" id="ttotal"></p>
+    <a class="home" href="/games/">&lsaquo; Arcade</a>
+  </section>
+  <section id="courses" class="screen sheet"><div class="top"><button class="round" data-do="title" aria-label="Back">&lsaquo;</button><h2>Courses</h2><p class="total"></p></div><div class="grid"></div></section>
+  <section id="marbles" class="screen sheet"><div class="top"><button class="round" data-do="title" aria-label="Back">&lsaquo;</button><h2>Marble skins</h2><p class="total"></p></div><div class="grid"></div></section>
+  <section id="battles" class="screen sheet"><div class="top"><button class="round" data-do="title" aria-label="Back">&lsaquo;</button><h2>Marble Duel</h2></div><p class="lead">Hit the other marble to earn a second shot, then you change over. Knock it down the hole for a point. Fall in yourself and the point is theirs. First to 3 wins. Beat a rival to win their marble.</p><div class="grid"></div></section>
+  <section id="pause" class="screen veil"><div class="box"><h2>Paused</h2>
+    <button class="btn" data-do="resume">Keep playing</button><button class="btn blue" data-do="restart">Start again</button><button class="btn green" data-do="rerack" id="rerack">Stuck? Put both marbles back <small>+1 stroke</small></button>
+    <div class="sound"><button class="round" data-do="sound" aria-label="Sound"></button><input id="vol" type="range" min="0" max="100" aria-label="Volume"></div>
+    <details><summary>How to play</summary><ul><li>Drag back from your marble and let go. A longer pull is a harder shot.</li><li>Hit the gold marble into the hole. Every shot is one stroke.</li><li>If either marble falls in the water, or yours falls in the hole, it goes back and you lose a stroke.</li><li>Your marble bag: pick a different marble before any shot, like picking a golf club. Finish courses to fill it.</li><li>Marble Duel: hit the other marble to earn a second shot. Two shots at most, then you change over. Knock it down the hole for a point. Sink your own and they get the point. First to 3 wins.</li><li>Keyboard: arrows aim, Shift for fine aim, Space shoots, 1 to 4 pick a marble, R restarts, P pauses, M mutes.</li></ul></details>
+    <div class="row"><button class="btn plain" data-do="courses">Courses</button><a class="btn plain" href="/games/">Arcade</a></div></div></section>
+  <section id="result" class="screen veil"><div class="box"><h2 id="rhead"></h2><div id="rstars" class="stars"></div><p id="rline"></p><p id="rnote"></p><div id="rnew"></div>
+    <button class="btn big" data-do="next" id="rnext">Next course</button><div class="row"><button class="btn blue" data-do="restart">Play again</button><button class="btn plain" data-do="courses">Courses</button></div></div></section>
+</main>
+<div id="toast" class="gone" role="status" aria-live="polite"></div>
+
+<script src="js/physics.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/courses.js"></script>
+<script src="js/duel.js"></script>
+<script src="js/marbles.js"></script>
+<script src="js/art.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

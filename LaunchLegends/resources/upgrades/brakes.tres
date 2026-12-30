@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/upgrades/upgrade_def.gd" id="1_lsp6j"]
+
+[resource]
+script = ExtResource("1_lsp6j")
+id = &"brakes"
+display_name = "Brakes"
+description = "Shorter stopping distances."
+sort_order = 8
+base_cost = 160
+effects = Dictionary[StringName, float]({
+&"braking": 0.12
+})
+parts_cost = PackedInt32Array(0, 0, 2, 4)
+required_player_level = PackedInt32Array(1, 1, 4, 7)

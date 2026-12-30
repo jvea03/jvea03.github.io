@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ChallengeDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/challenge_def.gd" id="1_4j0u0"]
+
+[resource]
+script = ExtResource("1_4j0u0")
+id = &"speed_150"
+title = "Reach 150 mph"
+stat = &"max_speed_mph"
+target = 150.0
+cumulative = false
+min_level = 7
+reward_coins = 700
+reward_xp = 260
+reward_parts = 2

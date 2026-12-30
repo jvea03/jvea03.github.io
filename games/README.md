@@ -12,8 +12,8 @@ Each game gives up to 30 stars. The arcade reads the games' saves, adds the star
 ## Add a game
 
 1. Host it on jvea03.github.io, so the arcade can read its save.
-2. Put a 4:3 picture (1200x900, `.webp`, one big character, no text) in `games/art/`, name it in `art`, and add an entry to `games.js` with a short `id`, the date it was `added` (`YYYY-MM-DD`, puts it in New), `find` (words people might search for) and a `stars()` that returns 0 to 30.
-3. Add the `id` in every list in `firestore.rules` (the allowed keys, the 0 to 30 check, the sum and the `plays` list) and publish the rules before the page. If the page has to go first, give the game `unranked: true` in `games.js`: its stars count in the player's browser but are left out of the leaderboard and play counts. Remove that line once the rules are published.
+2. Put a 4:3 picture (1200x900, `.webp`, one big character, no text) in `games/art/`, name it in `art`, and add an entry to `games.js` with a short `id`, its category in `cat` (one of `CATS`, at the top of the list), the date it was `added` (`YYYY-MM-DD`, puts it in New), `find` (words people might search for) and a `stars()` that returns 0 to 30.
+3. Add the `id` in every list in `firestore.rules` (the allowed keys, the 0 to 30 check, the sum and the `plays` list) and publish the rules before the page. If the page has to go first, give the game `unranked: true` in `games.js`: its stars count in the player's browser but are left out of the leaderboard and play counts. Remove that line once the rules are published. Or, once the `id` is in `firestore.rules`, use `fresh: true` instead: its stars count from the moment the rules are published, and until then the arcade posts the player's other stars without them.
 
 A Godot web game keeps its save in the browser's database, not localStorage. Give its entry a `load()` that uses `godotSave`, like Pickle Brawl's.
 
@@ -21,6 +21,7 @@ A Godot web game keeps its save in the browser's database, not localStorage. Giv
 
 - **Featured:** the game with `featured: true` in `games.js`. Move that to another game to change it.
 - **New:** the four newest games by `added`, leaving out the featured one.
+- **Categories:** every game sits in the section named by its `cat` in `games.js`. `CATS` holds the section names and their order. A game without one goes under More games.
 - **Most popular:** the four most played games. Plays are counted in the database, so this stays hidden until the leaderboards are on and four games have been played.
 
 ## Limits
@@ -46,13 +47,25 @@ Made by SQuintero760. Its source is the `SQuintero760-LegendsoftheFallenKingdom-
 
 Made by SQuintero760 with Godot (pull request 22). The browser version's source is the `launch-legends` folder of the private `browser-games` repository. Run `web/build.sh` there and replace `launch-legends/` with what it puts in `builds/web/`. The engine is stored compressed as `index.wasm.gz.bin` and the page unpacks it. `games.js` counts the medals in its save file, `Launch Legends/save.json`, in the browser's database.
 
+## Update After Hours
+
+Made by SQuintero760 with Godot (pull request 31). `after-hours/` holds the built game, not the source. `games.js` reads the quests (`midnight` is the story) from its four save files, `After Hours/save_auto.json` and `save_1.json` to `save_3.json`, in the browser's database, and uses the best one.
+
 ## Update Hotel Nope
 
 Its source is the `hotel-nope` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `view.js` and `game.js` over `hotel-nope/`. `games.js` reads `s` (rooms finished) in its save key `hotel-nope-1`.
 
+## Update Kettle Corps
+
+Its source is the `kettle-corps` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `models.js`, `view.js` and `game.js` over `kettle-corps/`, and raise the `?v=` numbers in `index.html`. `games.js` reads the battle stars, `st`, in its save key `kettle-corps-1`.
+
+## Update Thunder Tugs
+
+Its source is the `thunder-tugs` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `models.js`, `view.js` and `game.js` over `thunder-tugs/`, and raise the `?v=` numbers in `index.html`. `games.js` reads the battle stars, `st`, in its save key `thunder-tugs-1`.
+
 ## Update Holdout Highway
 
-Its source is the `holdout-highway` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `models.js`, `view.js` and `game.js` over `holdout-highway/`. `games.js` reads `s` (stages cleared) in its save key `holdout-highway-1`.
+Its source is the `holdout-highway` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `fx.js`, `models.js`, `view.js` and `game.js` over `holdout-highway/`. `games.js` reads `s` (stages cleared) in its save key `holdout-highway-1`.
 
 ## Update Grudgewood
 

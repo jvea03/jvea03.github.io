@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ModeDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/mode_def.gd" id="1_c8cx2"]
+
+[resource]
+script = ExtResource("1_c8cx2")
+id = &"time_trial"
+display_name = "Time Trial"
+description = "Reach the finish as fast as possible."
+objective = "Reach the finish as fast as you can"
+sort_order = 1
+metric = 1
+medal_targets = Vector3(1.7, 1.25, 1)
+medal_rewards = Vector3i(120, 260, 520)

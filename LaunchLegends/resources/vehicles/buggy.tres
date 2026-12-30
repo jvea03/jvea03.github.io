@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="VehicleDef" load_steps=2 format=4]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_def.gd" id="1_a520o"]
+
+[resource]
+script = ExtResource("1_a520o")
+id = &"buggy"
+display_name = "Off-Road Buggy"
+description = "Long springs and a light frame. Loves dirt, sand and big air."
+sort_order = 3
+price = 4200
+unlock_level = 3
+mass = 680.0
+top_speed = 148.0
+acceleration = 11.0
+braking = 24.0
+handling = 1.22
+traction = 27.0
+offroad = 0.88
+jump = 1.22
+air_control = 1.45
+durability = 1.2
+launch_power = 1.15
+boost_power = 11.0
+suspension_travel = 0.6
+suspension_stiffness = 0.85
+suspension_damping = 0.62
+wheel_radius = 0.44
+wheel_width = 0.34
+wheel_base = 2.65
+track_width = 1.85
+hull_size = Vector3(1.5, 0.9, 3.5)
+body_style = 2
+body_sections = PackedVector4Array(-1.75, 0.5, 0.66, 0.26, -1.5, 0.4, 0.76, 0.38, -0.8, 0.38, 0.86, 0.56, 0, 0.38, 0.84, 0.6, 0.8, 0.38, 0.84, 0.56, 1.4, 0.44, 0.8, 0.42, 1.55, 0.52, 0.74, 0.32)
+cabin_sections = PackedVector4Array()
+default_paint = Color(0.5568628, 0.8784314, 0.2901961, 1)
+default_accent = Color(0.09019608, 0.13725491, 0.24705882, 1)
+default_tire = 1
+engine_sound = "sport"

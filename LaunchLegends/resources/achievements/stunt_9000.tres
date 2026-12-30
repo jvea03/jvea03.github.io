@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AchievementDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/achievement_def.gd" id="1_qxcda"]
+
+[resource]
+script = ExtResource("1_qxcda")
+id = &"stunt_9000"
+title = "Showstopper"
+description = "Score 9,000 in one run"
+sort_order = 7
+stat = &"best_stunt_score"
+target = 9000.0
+reward_coins = 1500
+reward_parts = 5

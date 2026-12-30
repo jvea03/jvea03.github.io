@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="VehicleDef" load_steps=2 format=4]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_def.gd" id="1_xrae8"]
+
+[resource]
+script = ExtResource("1_xrae8")
+id = &"monster_truck"
+display_name = "Monster Truck"
+description = "Rolls over obstacles and never breaks. All that weight takes time to move."
+sort_order = 8
+price = 32000
+unlock_level = 10
+mass = 3600.0
+top_speed = 158.0
+acceleration = 13.2
+braking = 24.0
+handling = 0.8
+traction = 29.0
+offroad = 0.96
+jump = 1.16
+air_control = 0.75
+durability = 3.0
+launch_power = 1.28
+boost_power = 17.0
+boost_capacity = 3.4
+suspension_travel = 0.95
+suspension_stiffness = 0.8
+suspension_damping = 0.55
+wheel_radius = 0.84
+wheel_width = 0.74
+wheel_base = 3.1
+track_width = 2.35
+hull_size = Vector3(1.9, 1.7, 4.4)
+body_style = 4
+body_sections = PackedVector4Array(-2.2, 1.58, 1.9, 0.76, -2.08, 1.5, 2.04, 0.88, -1.4, 1.46, 2.14, 0.92, -0.7, 1.46, 2.16, 0.92, 0.4, 1.46, 2.14, 0.92, 0.68, 1.46, 2.04, 0.92, 1.5, 1.46, 2.02, 0.92, 2.1, 1.5, 2.02, 0.88, 2.2, 1.6, 1.92, 0.78)
+cabin_sections = PackedVector4Array(-1, 2.04, 2.1, 0.74, -0.48, 2.04, 2.66, 0.74, 0, 2.04, 2.74, 0.76, 0.42, 2.04, 2.7, 0.75, 0.64, 2.04, 2.14, 0.72)
+default_paint = Color(0.47843137, 0.24705882, 0.8392157, 1)
+default_accent = Color(0.5568628, 0.8784314, 0.2901961, 1)
+default_tire = 1
+default_wheel = 2
+engine_sound = "v8"

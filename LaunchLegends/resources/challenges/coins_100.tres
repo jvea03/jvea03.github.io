@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ChallengeDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/challenge_def.gd" id="1_nvafr"]
+
+[resource]
+script = ExtResource("1_nvafr")
+id = &"coins_100"
+title = "Collect 100 coins"
+stat = &"coins"
+target = 100.0
+reward_xp = 120

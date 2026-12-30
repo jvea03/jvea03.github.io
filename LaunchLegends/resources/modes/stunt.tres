@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ModeDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/mode_def.gd" id="1_4wsdh"]
+
+[resource]
+script = ExtResource("1_4wsdh")
+id = &"stunt"
+display_name = "Stunts"
+description = "90 seconds, extra ramps. Flips, rolls, spins, airtime and drifts score, and quick combos multiply."
+objective = "Score big with flips, rolls and spins"
+sort_order = 2
+metric = 2
+time_limit = 90.0
+ends_at_finish = false
+extra_ramps = true
+medal_targets = Vector3(1500, 4000, 9000)
+stunt_value = 0.12
+distance_value = 0.1
