@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ModeDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/mode_def.gd" id="1_qavc4"]
+
+[resource]
+script = ExtResource("1_qavc4")
+id = &"obstacle"
+display_name = "Obstacles"
+description = "The course is full of things to hit. Finish with three lives."
+objective = "Reach the finish with three lives"
+sort_order = 4
+metric = 1
+lives = 3
+extra_obstacles = true
+medal_targets = Vector3(2.4, 1.7, 1.3)
+medal_rewards = Vector3i(160, 320, 600)

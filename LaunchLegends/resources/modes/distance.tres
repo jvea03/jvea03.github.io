@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ModeDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/mode_def.gd" id="1_kugfa"]
+
+[resource]
+script = ExtResource("1_kugfa")
+id = &"distance"
+display_name = "Distance"
+description = "Go as far as you can on one tank. Checkpoints top it up, and the course repeats with less fuel each lap."
+objective = "Go as far as you can on one tank"
+uses_fuel = true
+ends_at_finish = false
+medal_targets = Vector3(0.5, 1, 1.8)

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ChallengeDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/challenge_def.gd" id="1_y7y3k"]
+
+[resource]
+script = ExtResource("1_y7y3k")
+id = &"drift_20"
+title = "Drift for 20 seconds"
+stat = &"drift_time"
+target = 20.0
+min_level = 2
+reward_coins = 350

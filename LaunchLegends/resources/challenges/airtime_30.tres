@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ChallengeDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/challenge_def.gd" id="1_few0s"]
+
+[resource]
+script = ExtResource("1_few0s")
+id = &"airtime_30"
+title = "Spend 30 seconds in the air"
+stat = &"airtime"
+target = 30.0
+reward_xp = 130

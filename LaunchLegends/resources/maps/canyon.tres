@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="MapDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/map_def.gd" id="1_bh3ry"]
+
+[resource]
+script = ExtResource("1_bh3ry")
+id = &"canyon"
+display_name = "Desert Canyon"
+description = "Steep walls, whoops and the widest gaps outside the city."
+sort_order = 3
+unlock_level = 6
+scene_path = "res://scenes/maps/canyon.tscn"
+reward_multiplier = 1.6
+difficulty = 4
+thumbnail = "res://assets/textures/maps/canyon.jpg"
+par_speed = 37.0
