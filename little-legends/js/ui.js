@@ -34,6 +34,7 @@
 
   function toggles() {
     const set = LL.progress.save.settings, row = el('div', 'row');
+    row.dataset.toggles = ''; // the arcade's "How to earn stars" button goes in here, see /games/info.js
     const items = [['music', 'Music'], ['sfx', 'Sound'], ['shake', 'Screen shake'], ['numbers', 'Damage numbers']];
     for (const [key, label] of items) {
       const text = () => label + ': ' + (set[key] ? 'On' : 'Off');
