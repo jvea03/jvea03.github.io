@@ -42,10 +42,14 @@ const Sim = {};
   S.high = high; S.slope = slope;
 
   // --- tricks. Each is [name, points, seconds]. The order is by stick direction: none, up, up-right, right, and so on round.
-  S.FLIPS = [['Kickflip', 100, .42], ['Impossible', 150, .48], ['Hardflip', 250, .5], ['Heelflip', 100, .42], ['Laser Flip', 350, .56], ['Pop Shove-It', 100, .38], ['Tre Flip', 300, .54], ['Varial Kickflip', 200, .46], ['Double Kickflip', 400, .62]];
+  S.FLIPS = [['Kickflip', 100, .42], ['Impossible', 150, .48], ['Hardflip', 250, .5], ['Heelflip', 100, .42], ['Laser Flip', 350, .56], ['Pop Shove-It', 100, .38], ['Tre Flip', 300, .54], ['Varial Kickflip', 200, .46], ['Inward Heelflip', 250, .5]];
   S.GRABS = [['Indy', 150], ['Nosegrab', 150], ['Rocket Air', 250], ['Mute', 150], ['Method', 250], ['Tailgrab', 150], ['Benihana', 300], ['Melon', 150], ['Madonna', 250]];
   S.GRINDS = [['50-50', 100], ['Nosegrind', 150], ['Crooked', 200], ['Noseslide', 150], ['Smith', 200], ['5-0', 150], ['Feeble', 200], ['Tailslide', 150], ['Overcrook', 200]];
+  // Stunts throw the whole gnome about. They pay well and need a big jump.
+  S.STUNTS = [['Gnome Tornado', 500, .74], ['Front Flip', 500, .7], ['Flying Cork', 800, .84], ['Barrel Roll', 500, .7], ['Rodeo', 800, .84], ['Backflip', 500, .7], ['Pretzel', 800, .84], ['Cartwheel', 500, .7], ['Corkscrew', 800, .84]];
+  S.POWER = { 1: ['Rocket Boots', 1500], 5: ['Gnome Bomb', 1500] }; // up and down with a full bar
   const way = i => { const x = i.x, y = i.y; if (hypot(x, y) < .45) return 0; return 1 + (Math.round(Math.atan2(x, y) / (PI / 4)) + 8) % 8; };
+  const pick = (g, i) => way(i) || (g.t - g.s.wayT < .16 ? g.s.wayK : 0);
 
   S.GNOMES = {
     bramble: { name: 'Bramble', say: 'Good at everything', stats: [3, 3, 3, 3], open: 0, air: ['Wheelbarrow Whirl', 2600], grind: ['Hedge Trimmer', 1800], manual: ['One Boot Wonder', 1500] },
@@ -80,7 +84,7 @@ const Sim = {};
 
   S.PARKS = [
     {
-      name: 'The Back Garden', look: 'garden', X: 34, Z: 27, start: [2, -20, 0], thing: 'pot', things: 'flowerpots',
+      name: 'The Back Garden', look: 'garden', X: 34, Z: 27, start: [2, -8, 0], thing: 'pot', things: 'flowerpots',
       goals: { score: 8000, high: 40000, task: { kind: 'gap', name: 'Paddling Pool Leap' } },
       build() { const w = wall(this.X, this.Z); return [
         w('n', 6, 34, 3.4, 'wood'), w('e', 0, 30, 3.4, 'wood'), w('w', -15, 18, 2.8, 'wood'), w('s', 22, 16, 2.8, 'wood'),
@@ -126,7 +130,7 @@ const Sim = {};
       gaps: [{ name: 'Breakfast Leap', pts: 700, a: [-15.5, 14, 3.4], b: [-23, 15, 5.5] }, { name: 'Washing-up Whoosh', pts: 1500, a: [8, 7, 3.6], b: [26, 7, 5] }],
     },
     {
-      name: 'Crazy Golf', look: 'golf', X: 38, Z: 30, start: [0, -23, 0], thing: 'ball', things: 'golf balls',
+      name: 'Crazy Golf', look: 'golf', X: 38, Z: 30, start: [-7, -24, 0], thing: 'ball', things: 'golf balls',
       goals: { score: 55000, high: 200000, task: { kind: 'gap', name: 'Windmill Gap' } },
       build() { const w = wall(this.X, this.Z); return [
         w('n', -18, 30, 3.8, 'pink'), w('n', 24, 22, 3, 'teal'), w('s', -22, 26, 3.2, 'teal'), w('e', -8, 28, 3.8, 'pink'), w('w', 6, 24, 3.4, 'teal'),
@@ -147,7 +151,7 @@ const Sim = {};
         w('n', 0, 46, 4, 'ice'), w('e', 4, 38, 3.8, 'ice'), w('w', 4, 38, 3.8, 'ice'), w('s', -22, 22, 3.2, 'ice'), w('s', 22, 22, 3.2, 'ice'),
         { type: 'pool', x: 0, z: 8, w: 30, d: 15, k: 7, R: 3.8, skin: 'rink' },
         ramp(0, -2.4, 6, 5.4, 1.8, N, 'snowwood'), ...fun(-19, -10, 6, 6, 1.6, 5, E, 'snowwood', 'gift'), ...fun(19, -10, 6, 6, 1.6, 5, E, 'snowwood', 'gift2'),
-        rail('lights', [-18.4, 2.35, -10], [-8, 1.3, -14], [0, 1, -16], [8, 1.3, -14], [18.4, 2.35, -10]),
+        rail('lights', [-18.4, 2.35, -10], [-8, 1.3, -14], [-2, 1.1, -15.5]), rail('lights', [2, 1.1, -15.5], [8, 1.3, -14], [18.4, 2.35, -10]),
         rail('cane', [-22, .7, 2], [-22, 1, 10], [-19, .8, 18]), rail('cane', [22, .7, 2], [22, 1, 10], [19, .8, 18]),
         box(-9, -23, 7, 2, .7, 'gift', { edge: true }), box(9, -23, 7, 2, .7, 'gift2', { edge: true }), { type: 'mound', x: -28, z: 25, r: 5, h: 1.6, skin: 'snow' }, { type: 'mound', x: 28, z: 25, r: 5, h: 1.6, skin: 'snow' }]; },
       letters: [[19, 3.9, -10], [0, 2.9, -16], [0, 3.4, 8], [-36.2, 5.2, 4], [22, 2.3, 10]], prize: [0, 7.6, 32.2],
@@ -162,7 +166,7 @@ const Sim = {};
   S.begin = (k, who, free) => {
     const L = S.PARKS[k], W = make(L), G = S.GNOMES[who], [x, z, a] = L.start, y = high(W, x, z);
     return { W, L, k, who, G, free, t: 0, left: S.RUN, score: 0, best: 0, special: 0, events: [], done: 0, over: false, used: {}, letters: L.letters.map(() => false), broken: L.break.map(() => false), prize: false, ground: 0, combo: null, tricks: 0, bails: 0,
-      s: { p: [x, y, z], v: [0, 0, 0], n: [0, 1, 0], up: [0, 1, 0], f: [sin(a), 0, cos(a)], sp: 0, stance: 1, mode: 'roll', t: 0, load: 0, flip: null, grab: null, spin: 0, bal: 0, bv: 0, safe: [x, y, z, sin(a), cos(a)], steepT: -9, vert: null, crouch: 0, off: [x, y, z], chain: [], air: null, last: -9, railT: -9 }, old: {} };
+      s: { p: [x, y, z], v: [0, 0, 0], n: [0, 1, 0], up: [0, 1, 0], f: [sin(a), 0, cos(a)], sp: 0, stance: 1, mode: 'roll', t: 0, load: 0, flip: null, grab: null, spin: 0, bal: 0, bv: 0, safe: [x, y, z, sin(a), cos(a)], steepT: -9, vert: null, crouch: 0, off: [x, y, z], chain: [], air: null, last: -9, railT: -9, wayT: -9, wayK: 0, still: -9, boost: 0 }, old: {} };
   };
   const say = (g, e, o) => g.events.push({ e, ...o });
   const stat = (g, i) => (g.G.stats[i] - 3) / 2; // -1 to 1
@@ -170,16 +174,16 @@ const Sim = {};
   // combos: points add up, tricks multiply
   const trick = (g, name, pts, o = {}) => {
     const u = g.used[name] = (g.used[name] || 0) + 1, w = o.full ? 1 : [1, .8, .6, .45, .35][min(4, u - 1)], c = g.combo || (g.combo = { base: 0, n: 0, list: [], air: 0 }), v = Math.round(pts * w);
-    c.base += v; c.n++; c.list.push(name); if (g.s.mode === 'air') c.air += v; g.tricks++; g.s.last = g.t; say(g, 'trick', { name, special: o.special }); if (o.special) c.special = true; return c;
+    c.base += v; c.n++; c.list.push(name); if (g.s.mode === 'air') c.air += v; g.tricks++; g.s.last = g.t; say(g, 'trick', { name, special: o.special, stunt: o.stunt }); if (o.special) c.special = true; return c;
   };
   const more = (g, pts) => { if (g.combo) { g.combo.base += pts; if (g.s.mode === 'air') g.combo.air += pts; } };
-  const bank = g => { const c = g.combo; if (!c) return; g.combo = null; const n = Math.round(c.base) * c.n; g.score += n; if (n > g.best) g.best = n; if (g.special < 1) { g.special = min(1, g.special + n / 6000); if (g.special >= 1) say(g, 'full'); } if (c.special) goal(g, 'special'); say(g, 'bank', { n, tricks: c.n, base: Math.round(c.base) }); };
+  const bank = g => { const c = g.combo; if (!c) return; g.combo = null; const n = Math.round(c.base) * c.n; g.score += n; if (n > g.best) g.best = n; if (g.special < 1) { g.special = min(1, g.special + n / 6000); if (g.special >= 1) say(g, 'full'); } if (c.special) goal(g, 'special'); if (n >= 2500 && !g.over) { g.s.boost = min(4, 1.6 + n / 12000); say(g, 'boost'); } say(g, 'bank', { n, tricks: c.n, base: Math.round(c.base) }); };
   const goal = (g, kind, v) => { const t = g.L.goals.task; if (t.kind !== kind) return; if (kind === 'gap' ? v === t.name : kind === 'special' ? true : v >= t.n) g.done |= 32; };
-  const bail = (g, why) => { const s = g.s; if (s.mode === 'bail') return; g.combo = null; g.special = 0; g.bails++; s.v = s.mode === 'air' ? s.v : mul(s.f, s.sp); s.v[1] = max(s.v[1], 0) + 3.2; s.mode = 'bail'; s.t = 0; s.flip = s.grab = s.vert = null; s.manual = false; say(g, 'bail', { why }); };
-  const G_AIR = 20, G_VERT = 14.5, G_ROLL = 15;
+  const bail = (g, why) => { const s = g.s; if (s.mode === 'bail') return; g.combo = null; g.special = 0; g.bails++; s.v = s.mode === 'air' ? s.v : mul(s.f, s.sp); s.v[1] = max(s.v[1], 0) * .5 + 4.4; s.boost = 0; s.bomb = false; s.mode = 'bail'; s.t = 0; s.flip = s.grab = s.vert = null; s.manual = false; say(g, 'bail', { why }); };
+  const G_AIR = 18.5, G_VERT = 13.4, G_ROLL = 15, T2 = .2;
 
-  const lift = (g, vert) => { const s = g.s; s.v = mul(s.f, s.sp); s.mode0 = s.mode; s.mode = 'air'; s.t = 0; s.off = s.p.slice(); s.chain = s.mode0 === 'grind' ? [...s.chain, s.off] : [s.off]; s.spin = 0; s.flip = s.grab = null; s.air = { y: s.p[1], top: s.p[1] }; s.vert = vert || null; s.manual = false; if (g.combo) g.combo.air = 0; };
-  const pop = g => { const s = g.s, power = (6.6 + stat(g, 1) * .9 + s.load * 2.9); s.load = 0; const from = s.mode; if (from !== 'air') { const steep = s.n[1] < .5; lift(g); if (from === 'grind') { s.railT = g.t; s.v = add(s.v, [0, power * .92, 0]); if (abs(g.in.x) > .3) { const r = norm(cross(s.f, [0, 1, 0])); s.v = add(s.v, r, g.in.x * 2.6); } } else if (steep) s.v[1] += power * .35; else s.v = add(s.v, norm(add(s.n, [0, 1.4, 0])), power); s.p[1] += .03; } else { s.v[1] = s.vert ? s.v[1] + power * .35 : max(s.v[1] * .5, 0) + power; } s.popT = g.t; say(g, 'ollie', { grind: from === 'grind' }); };
+  const lift = (g, vert) => { const s = g.s; s.v = mul(s.f, s.sp); s.mode0 = s.mode; s.mode = 'air'; s.t = 0; s.off = s.p.slice(); s.chain = s.mode0 === 'grind' ? [...s.chain, s.off] : [s.off]; s.spin = 0; s.flip = s.grab = null; s.air = { y: s.p[1], top: s.p[1] }; s.vert = vert || null; s.manual = false; s.rocket = s.bomb = false; if (g.combo) g.combo.air = 0; };
+  const pop = g => { const s = g.s, power = (7 + stat(g, 1) * .9 + s.load * 3.1); s.load = 0; const from = s.mode; if (from !== 'air') { const steep = s.n[1] < .5; lift(g); if (from === 'grind') { s.railT = g.t; s.v = add(s.v, [0, power * .92, 0]); if (abs(g.in.x) > .3) { const r = norm(cross(s.f, [0, 1, 0])); s.v = add(s.v, r, g.in.x * 2.6); } } else if (steep) s.v[1] += power * .35; else s.v = add(s.v, norm(add(s.n, [0, 1.4, 0])), power); s.p[1] += .03; } else { s.v[1] = s.vert ? s.v[1] + power * .35 : max(s.v[1] * .5, 0) + power; } s.popT = g.t; say(g, 'ollie', { grind: from === 'grind' }); };
 
   // Put the gnome on a rail if one is close enough.
   const near = (g, reach) => { const s = g.s, p = s.p; let best = null, bd = 9; for (const r of g.W.rails) { if (r === s.rail && g.t - s.railT < .28) continue; for (let i = 1; i < r.pts.length; i++) { const a = r.pts[i - 1], b = r.pts[i], d = add(b, a, -1), l = r.at[i] - r.at[i - 1], t = clamp(((p[0] - a[0]) * d[0] + (p[2] - a[2]) * d[2]) / (d[0] * d[0] + d[2] * d[2] || 1), 0, 1), q = add(a, d, t), h = hypot(p[0] - q[0], p[2] - q[2]), dy = p[1] - q[1], w = h + (1 - abs(d[0] * s.v[0] + d[2] * s.v[2]) / (l * hypot(s.v[0], s.v[2]) + .01)) * .4; if (h < reach && w < bd && dy > -.75 && dy < (r.kind === 'bar' ? .75 : .6)) { bd = w; best = { r, u: r.at[i - 1] + t * l, d: mul(d, 1 / l) }; } } } return best; };
@@ -187,7 +191,7 @@ const Sim = {};
   const grind = (g, q, special) => {
     const s = g.s, v = s.v, along = dot(v, q.d), hv = hypot(v[0], v[2]), face = dot(s.f, q.d); let dir = abs(along) > .8 ? sign(along) : sign(face) || 1; const side = abs(dot(norm([s.f[0], 0, s.f[2]]), norm([q.d[0], 0, q.d[2]]))) < .55;
     finish(g, false); gaps(g); s.mode = 'grind'; s.t = 0; s.rail = q.r; s.u = q.u; s.dir = dir; s.sp = clamp(max(abs(along), hv * .8), 6, 15); s.vert = null; s.bal = (Math.random() - .5) * .16; s.bv = 0; s.flip = s.grab = null; s.gone = 0;
-    const T = special ? g.G.grind : side && !way(g.in) ? ['Boardslide', 200] : S.GRINDS[way(g.in)], base = T[0]; s.kind = { name: base, i: special ? 9 : side && !way(g.in) ? 10 : way(g.in), special }; trick(g, base, T[1], { special }); say(g, 'grind', { bar: q.r.kind });
+    const w = pick(g, g.in), T = special ? g.G.grind : side && !w ? ['Boardslide', 200] : S.GRINDS[w], base = T[0]; s.still = g.t + .45; s.kind = { name: base, i: special ? 9 : side && !w ? 10 : w, special }; trick(g, base, T[1], { special }); say(g, 'grind', { bar: q.r.kind });
   };
   // Close off the tricks done in the air: spins make them worth more.
   const finish = (g, land) => {
@@ -197,17 +201,40 @@ const Sim = {};
   };
   const gaps = g => { const s = g.s; for (const q of g.L.gaps) { const at = (p, c) => hypot(p[0] - c[0], p[2] - c[1]) < c[2]; if (s.chain.some(o => (at(o, q.a) && at(s.p, q.b) || at(o, q.b) && at(s.p, q.a)) && hypot(s.p[0] - o[0], s.p[2] - o[2]) > hypot(q.a[0] - q.b[0], q.a[1] - q.b[1]) * .62)) { s.chain = []; trick(g, q.name, q.pts, { full: true }); say(g, 'gap', { name: q.name }); (s.gapGot || (s.gapGot = [])).push(q.name); } } };
 
-  const manual = (g, special) => { const s = g.s; s.manual = true; s.bal = (Math.random() - .5) * .12; s.bv = 0; s.manT = 0; s.revT = -9; const T = special ? g.G.manual : g.in.y > .4 ? ['Nose Manual', 120] : ['Manual', 100]; s.manKind = special ? 2 : T[0] === 'Manual' ? 0 : 1; trick(g, T[0], T[1], { special }); say(g, 'manual'); };
+  const manual = (g, special) => { const s = g.s; s.manual = true; s.bal = (Math.random() - .5) * .12; s.bv = 0; s.manT = 0; s.still = g.t + .4; s.revT = -9; const T = special ? g.G.manual : g.in.y > .4 ? ['Nose Manual', 120] : ['Manual', 100]; s.manKind = special ? 2 : T[0] === 'Manual' ? 0 : 1; trick(g, T[0], T[1], { special }); say(g, 'manual'); };
   const land = (g, H) => {
     const s = g.s, W = g.W, n = slope(W, s.p[0], s.p[2]), into = -dot(s.v, n), vt = flat(s.v, n), sp = len(vt), wasVert = s.vert;
-    s.p[1] = H; if (s.flip && s.flip.t < s.flip.d * .86) return bail(g, 'flip'); if (s.grab && s.grab.on) return bail(g, 'grab');
-    let f = norm(flat(s.f, n)); if (sp > 1.6) { const d = norm(vt), k = dot(f, d); if (abs(k) < .56) return bail(g, 'sideways'); if (k < 0) { f = mul(f, -1); s.stance *= -1; } if (n[1] < .6) f = norm(add(f, d, 2)); }
+    s.p[1] = H; const bomb = s.bomb; s.bomb = false; if (!bomb && s.flip && s.flip.t < s.flip.d * (s.flip.stunt ? .74 : .8)) return bail(g, 'flip'); if (s.grab && s.grab.on && s.grab.t > .2) return bail(g, 'grab');
+    let f = norm(flat(s.f, n)); if (sp > 1.6) { const d = norm(vt), k = dot(f, d); if (abs(k) < .42 && !bomb) return bail(g, 'sideways'); if (k < 0) { f = mul(f, -1); s.stance *= -1; } if (n[1] < .6) f = norm(add(f, d, 2)); }
     finish(g, true); gaps(g); if (g.combo && s.spun >= 0) goal(g, 'spin', s.spun);
     s.f = f; s.sp = min(sp, 17); s.n = n; s.up = n; s.mode = 'roll'; s.t = 0; s.flip = s.grab = null; s.vert = null; s.fromVert = !!wasVert || n[1] < .7; s.landT = g.t; s.rail = null; s.squash = clamp(into / 12, .15, 1); say(g, 'land', { hard: into });
+    if (bomb) { more(g, 1000); say(g, 'bomb'); g.L.break.forEach((q, k) => { if (!g.broken[k] && hypot(q[0] - s.p[0], q[1] - s.p[2]) < 7) smash(g, k, [q[0] - s.p[0], 0, q[1] - s.p[2]]); }); }
     s.wait = s.fromVert ? .5 : .34; if (g.t - s.linkT < .4) link(g);
   };
   // The link key keeps a combo going: a revert after a ramp, a manual on the flat.
   const link = g => { const s = g.s; if (s.mode !== 'roll') return; s.linkT = -9; if (s.fromVert && g.combo && g.t - s.landT < .55 && !s.rev) { s.rev = true; trick(g, 'Revert', 60); s.stance *= -1; s.wait = 1.5; s.revAt = g.t; say(g, 'revert'); return; } if (s.manual) { s.manual = false; s.wait = .05; s.landT = g.t; return; } if (s.n[1] > .86 && s.sp > 2) manual(g); else s.linkT = g.t; };
+
+  const smash = (g, k, v) => { g.broken[k] = true; say(g, 'smash', { k, v }); if (g.broken.every(Boolean)) g.done |= 8; };
+
+  // Rails are solid. Coming down on one starts a grind. Skating into one turns you along it. Crouch to fit under the high ones.
+  const BODY = .36;
+  const touch = g => {
+    const s = g.s, p = s.p, tall = s.mode === 'roll' && !s.crouch ? 1.5 : 1.05; let hit = null, near = 9;
+    for (const r of g.W.rails) { if (r.kind !== 'bar' || r === s.rail && g.t - s.railT < .35) continue; for (let i = 1; i < r.pts.length; i++) { const a = r.pts[i - 1], d = add(r.pts[i], a, -1), l = r.at[i] - r.at[i - 1], t = clamp(((p[0] - a[0]) * d[0] + (p[2] - a[2]) * d[2]) / (d[0] * d[0] + d[2] * d[2] || 1), 0, 1), q = add(a, d, t), h = hypot(p[0] - q[0], p[2] - q[2]), up = q[1] - p[1]; if (h < BODY && h < near && up > -.06 && up < tall) { near = h; hit = { r, u: r.at[i - 1] + t * l, d: mul(d, 1 / l), q, h, up }; } } }
+    return hit;
+  };
+  const barAir = g => {
+    const s = g.s, b = touch(g); if (!b) return; if (s.v[1] < .6 && b.up < .5) { grind(g, b); return; } if (s.v[1] >= .6 && b.up < .3) return;
+    const w = away(s, b), k = dot(s.v, w); s.p[0] = b.q[0] + w[0] * BODY; s.p[2] = b.q[2] + w[2] * BODY; if (k < 0 && s.v[1] < .6) { s.v = add(s.v, w, -k * 1.3); if (-k > 3) say(g, 'bump', { v: -k }); }
+  };
+  const away = (s, b) => { if (b.h > .02) return norm([s.p[0] - b.q[0], 0, s.p[2] - b.q[2]]); const w = norm([-b.d[2], 0, b.d[0]]); return dot(w, s.f) > 0 ? mul(w, -1) : w; };
+  const barRoll = (g, i) => {
+    const s = g.s, b = touch(g); if (!b || b.up < .16) return; const w = away(s, b), k = dot(s.f, w); s.p[0] = b.q[0] + w[0] * (BODY + .01); s.p[2] = b.q[2] + w[2] * (BODY + .01); s.p[1] = high(g.W, s.p[0], s.p[2]); if (k >= 0) return;
+    let t = add(s.f, w, -k); if (len(t) < .25) { const side = [w[2], 0, -w[0]], z = dot(t, side) - (i.x || 0) * dot(cross(s.f, [0, 1, 0]), side) * -1; t = mul(side, z < 0 ? -1 : 1); }
+    if (-k * s.sp > 3) say(g, 'bump', { v: -k * s.sp }); s.f = norm(flat(add(norm(t), w, .12), s.n)); s.sp = max(2.5, s.sp * (1 + k * .45));
+  };
+  // The gnome is wider than a dot: is a wall within shoulder reach? Gives the way out of it.
+  const shoulder = (g, step) => { const p = g.s.p; let x = 0, z = 0; for (let a = 0; a < 8; a++) { const c = cos(a * PI / 4), d = sin(a * PI / 4); if (high(g.W, p[0] + c * BODY, p[2] + d * BODY) > p[1] + step) { x -= c; z -= d; } } return x || z ? norm([x, 0, z]) : null; };
 
   const wallHit = (g, old) => { const s = g.s, y = s.p[1]; let nx = 0, nz = 0; for (let i = 0; i < 12; i++) { const a = i * PI / 6; if (high(g.W, old[0] + sin(a) * .45, old[2] + cos(a) * .45) > y + .3) { nx -= sin(a); nz -= cos(a); } } if (!nx && !nz) { nx = -s.v[0]; nz = -s.v[2]; } return norm([nx, 0, nz]); };
   const wobble = (g, dt, push, hard) => { const s = g.s, k = 1 - stat(g, 3) * .28; s.bv += (s.bal * (2.6 + hard * .55) * k + (Math.random() - .5) * 5 * k + push * 6.2) * dt; s.bv *= 1 - 1.1 * dt; s.bal += s.bv * dt; return abs(s.bal) >= 1; };
@@ -216,54 +243,69 @@ const Sim = {};
     const s = g.s, W = g.W, dt = S.STEP, was = g.old; g.t += dt; s.t += dt; g.in = i; if (!g.free) g.left -= dt;
     const hit = k => i[k] && !was[k], up = k => !i[k] && was[k]; if (hit('link')) s.linkT = g.t; if (hit('grind')) s.grindT = g.t; if (hit('flip')) s.flipT = g.t; if (hit('special')) s.specT = g.t;
     if (g.special >= 1) { s.fullT = (s.fullT || 0) + dt; if (s.fullT > 25 && !g.combo) { g.special = .35; s.fullT = 0; } } else { s.fullT = 0; }
-    const full = g.special >= 1, wantSpec = full && g.t - (s.specT ?? -9) < .3;
+    const full = g.special >= 1, asked = g.t - (s.specT ?? -9) < .24; let wantSpec = full && asked; const wk = way(i); if (wk) { s.wayK = wk; s.wayT = g.t; } if (s.still > g.t && abs(i.x) < .2 && abs(i.y) < .2) s.still = -9; if (s.boost) s.boost = max(0, s.boost - dt);
 
     if (s.mode === 'roll') {
       const n = s.n, steep = n[1] < .8; if (hit('ollie')) { s.load = 0; s.crouch = 1; } if (i.ollie) s.load = min(1, s.load + dt * 2.2); else s.crouch = 0;
       s.back = i.y < -.5 && !s.manual ? (s.back || 0) + dt : 0;
       // steer, push, brake, roll down slopes
       const rate = (i.ollie ? 2.5 : 2.9) * (s.sp < 3 ? 1.25 : 1) * (s.manual ? .75 : 1) * (steep ? .55 : 1); s.f = norm(flat(turn(s.f, n, -i.x * rate * dt), n)); s.lean = i.x;
-      const top = (i.ollie ? 11.8 : 9.4) + stat(g, 0) * 1.6; if (s.manual) s.sp -= s.sp * .16 * dt; else if (s.back > .16) s.sp = max(0, s.sp - 15 * dt); else if (!steep && s.sp < top) s.sp = min(top, s.sp + (s.sp < 5 ? 13 : 7.5) * dt); else if (s.sp > top) s.sp -= (s.sp - top) * .55 * dt;
+      const top = (i.ollie ? 12.6 : 10) + stat(g, 0) * 1.6 + (s.boost > 0 ? 4 : 0); if (s.manual) s.sp -= s.sp * .16 * dt; else if (s.back > .16) s.sp = max(0, s.sp - 15 * dt); else if (!steep && s.sp < top) s.sp = min(top, s.sp + (s.boost > 0 ? 22 : s.sp < 5 ? 14 : 8.5) * dt); else if (s.sp > top) s.sp -= (s.sp - top) * .55 * dt;
       s.pushing = !s.manual && !steep && !i.ollie && s.sp < top - .4 && s.back === 0;
       const gt = flat([0, -(steep ? G_ROLL * (s.f[1] > 0 ? .62 : .8) : G_ROLL * .55), 0], n); if (n[1] < .995) { const v = add(mul(s.f, s.sp), gt, dt), l = len(v); if (l > .02) { const d = mul(v, 1 / l); if (dot(d, s.f) < 0) { s.stance *= -1; } s.f = d; s.sp = l; } }
       if (n[1] < .5) { s.steepT = g.t; s.steepO = norm([-n[0], 0, -n[2]]); }
-      if (up('ollie')) { pop(g); if (g.t - s.steepT < .1 && s.steepO) toVert(g, i); }
+      // Flip, Grab or Stunt on the ground hops into the trick by itself.
+      const p5 = wantSpec && [1, 5].includes(pick(g, i)), hop = !i.ollie && !up('ollie') && s.t > .05 && (hit('flip') || hit('grab') || asked && (!full || p5));
+      if (hop) { s.load = asked ? .95 : .4; pop(g); if (g.t - s.steepT < .1 && s.steepO) toVert(g, i); }
+      else if (up('ollie')) { pop(g); if (g.t - s.steepT < .1 && s.steepO) toVert(g, i); }
       else {
         const old = s.p.slice(), v = mul(s.f, s.sp); s.p = add(s.p, v, dt); const H = high(W, s.p[0], s.p[2]);
-        if (H - s.p[1] > .3) { s.p = old; s.v = v; const w = wallHit(g, old), k = dot(v, w); if (k < 0) { const o = flat(add(v, w, -k * 1.25), n), l = len(o); if (-k > 3) say(g, 'bump', { v: -k }); if (l < 1.2) { s.f = norm(flat(w, n)); s.sp = 1.6; } else { s.f = mul(o, 1 / l); s.sp = max(1.6, l * (1 + k / (s.sp + .1) * .45)); } } else s.p = add(old, w, .02); s.p[1] = high(W, s.p[0], s.p[2]); }
+        const flatOn = n[1] > .95, wide = flatOn && H - s.p[1] <= .3 && shoulder(g, .5); if (wide && dot(v, wide) >= 0) s.p = add(s.p, wide, dt * 2); if (H - s.p[1] > .3 || wide && dot(v, wide) < 0) { s.p = old; s.v = v; const w = wallHit(g, old), k = dot(v, w); if (k < 0) { const o = flat(add(v, w, -k * 1.25), n), l = len(o); if (-k > 3) say(g, 'bump', { v: -k }); if (l < 1.2) { s.f = norm(flat(w, n)); s.sp = 1.6; } else { s.f = mul(o, 1 / l); s.sp = max(1.6, l * (1 + k / (s.sp + .1) * .45)); } } else s.p = add(old, w, .02); s.p[1] = high(W, s.p[0], s.p[2]); }
         else { const m = slope(W, s.p[0], s.p[2]), sep = dot(v, m); if (sep > 1.1 || s.p[1] - H > .22) { const vert = g.t - s.steepT < .12 && s.f[1] > .5; if (s.p[1] < H) s.p[1] = H; s.p[1] += .01; lift(g); s.coy = g.t; if (vert) toVert(g, i); }
           else { s.p[1] = H; s.n = m; s.f = norm(flat(s.f, m)); s.up = m; if (m[1] > .97 && s.sp > 2 && (!s.safeT || g.t - s.safeT > .6)) { s.safeT = g.t; s.safe = [s.p[0], H, s.p[2], s.f[0], s.f[2]]; } } }
+        if (s.mode === 'roll') barRoll(g, i);
       }
       if (s.mode === 'roll') {
-        if (s.manual) { s.manT += dt; more(g, dt * (s.manKind === 2 ? 700 : 260)); if (wobble(g, dt, -i.y, s.manT + (g.combo ? g.combo.n * .22 : 0))) bail(g, 'balance'); else if (s.sp < 1.8) { s.manual = false; s.wait = .1; s.landT = g.t; } }
+        if (s.manual) { s.manT += dt; more(g, dt * (s.manKind === 2 ? 700 : 260)); if (wobble(g, dt, s.still > g.t ? 0 : -i.y, s.manT + (g.combo ? g.combo.n * .22 : 0))) bail(g, 'balance'); else if (s.sp < 1.8) { s.manual = false; s.wait = .1; s.landT = g.t; } }
         else { if (g.t - (s.linkT ?? -9) < .3) link(g); else if (i.link && s.rev && s.n[1] > .95 && s.sp > 2 && g.t - s.revAt > .3) manual(g); if (wantSpec && s.n[1] > .9 && s.sp > 2 && !s.manual) { s.specT = -9; manual(g, true); } if (!s.manual && g.combo && g.t - s.landT > s.wait) { s.rev = false; bank(g); } if (!g.combo) s.rev = false; }
       }
     } else if (s.mode === 'air') {
       if (i.ollie && !s.vert) s.load = min(.35, s.load + dt); if (g.t - (s.coy ?? -9) < .16 && up('ollie')) { s.coy = -9; pop(g); } else if (up('ollie')) s.load = 0;
       const old = s.p.slice(), grav = s.vert ? G_VERT : G_AIR; s.v[1] -= grav * dt; s.v[1] = max(s.v[1], -26);
-      const spin = -i.x * (s.vert ? 5.4 : 5.9) * (1 + stat(g, 2) * .22) * (s.grab ? 1.08 : 1); s.sr = (s.sr || 0) + (spin - (s.sr || 0)) * min(1, dt * 12); s.f = turn(s.f, s.up, s.sr * dt); s.spin += s.sr * dt;
+      const spin = (s.still > g.t ? 0 : -i.x) * (s.vert ? 5.4 : 5.9) * (1 + stat(g, 2) * .22) * (s.grab ? 1.08 : 1); s.sr = (s.sr || 0) + (spin - (s.sr || 0)) * min(1, dt * 12); s.f = turn(s.f, s.up, s.sr * dt); s.spin += s.sr * dt;
       if (s.vert) { const o = s.vert.o; s.up = norm(add(s.up, norm([-o[0], .25, -o[2]]), dt * 6)); }
       else s.up = norm(add(s.up, [0, 1, 0], dt * 4.5));
       // Help line the board up for landing when the player lets go.
-      if (abs(i.x) < .2 && s.v[1] < 0) { const d = norm(flat(s.v, s.up)); if (len(flat(s.v, s.up)) > 1) { let k = dot(s.f, d) < 0 ? mul(d, -1) : d, a = Math.atan2(dot(cross(s.f, k), s.up), dot(s.f, k)); if (abs(a) < 1.05) s.f = turn(s.f, s.up, clamp(a, -2.6 * dt, 2.6 * dt)); } }
+      if ((abs(i.x) < .2 || s.still > g.t) && s.v[1] < 1) { const d = norm(flat(s.v, s.up)); if (len(flat(s.v, s.up)) > 1) { let k = dot(s.f, d) < 0 ? mul(d, -1) : d, a = Math.atan2(dot(cross(s.f, k), s.up), dot(s.f, k)); if (abs(a) < 1.3) s.f = turn(s.f, s.up, clamp(a, -4 * dt, 4 * dt)); } }
       s.f = norm(flat(s.f, s.up));
       s.p = add(s.p, s.v, dt); if (s.vert && s.vert.pool) hug(s);
       if (s.p[1] > s.air.top) s.air.top = s.p[1];
       // tricks
       if (s.flip) { s.flip.t += dt; if (s.flip.t >= s.flip.d) s.flip = null; } if (s.grab) { s.grab.t += dt; if (s.grab.on) { more(g, dt * 420); if (!i.grab && s.grab.t > .16) { s.grab.on = false; s.grab.t = 0; } } else if (s.grab.t > .14) s.grab = null; }
-      const free = !s.flip && !s.grab;
-      const buf = k => g.t - (s[k] ?? -9) < .22;
-      if (wantSpec && free) { const q = near(g, 1.3); s.specT = -9; if (q && s.v[1] < 3) grind(g, q, true); else { const A = g.G.air; s.flip = { i: 9, t: 0, d: .95 }; trick(g, A[0], A[1], { special: true }); say(g, 'flip', { special: true }); } }
-      else if (free && buf('flipT')) { s.flipT = -9; const k = way(i), T = S.FLIPS[k]; s.flip = { i: k, t: 0, d: T[2] }; trick(g, T[0], T[1]); say(g, 'flip', {}); }
-      else if (free && i.grab && (!was.grab || s.t < .1)) { const k = way(i), T = S.GRABS[k]; s.grab = { i: k, t: 0, on: true }; trick(g, T[0], T[1]); say(g, 'grab', {}); }
-      if (s.mode === 'air' && (i.grind || buf('grindT')) && !(s.flip && s.flip.t < s.flip.d * .6) && s.t > .04 && (s.v[1] < 3.5 || s.vert && s.t < .3)) { const q = near(g, .95); if (q) { s.grindT = -9; grind(g, q); } }
+      const free = !s.flip && !s.grab, buf = k => g.t - (s[k] ?? -9) < .22, k = pick(g, i), lock = () => { s.still = g.t + .24; };
+      if (asked && free) {
+        const q = wantSpec && near(g, 1.3), P = wantSpec && S.POWER[k]; s.specT = -9;
+        if (q && s.v[1] < 3) grind(g, q, true);
+        else if (P && !s.rocket && k === 1) { s.rocket = true; s.vert = null; s.v[1] = max(s.v[1], 0) + 9; const h = hypot(s.v[0], s.v[2]) || 1, w = max(h, 9) / h; s.v[0] *= w; s.v[2] *= w; s.v[1] = min(s.v[1], 13); trick(g, P[0], P[1], { special: true }); say(g, 'rocket'); lock(); }
+        else if (P && k === 5) { s.bomb = true; s.vert = null; s.v = [s.v[0] * .5, -24, s.v[2] * .5]; trick(g, P[0], P[1], { special: true }); say(g, 'dive'); lock(); }
+        else if (wantSpec) { const A = g.G.air; s.flip = { i: 9, t: 0, d: .95, n: 1 }; trick(g, A[0], A[1], { special: true }); say(g, 'flip', { special: true }); lock(); }
+        else { const T = S.STUNTS[k]; s.flip = { i: k, t: 0, d: T[2], n: 1, stunt: true }; trick(g, T[0], T[1], { stunt: true }); say(g, 'flip', { stunt: true }); lock(); }
+      }
+      else if (free && buf('flipT')) { s.flipT = -9; const T = S.FLIPS[k]; s.flip = { i: k, t: 0, d: T[2], n: 1, name: T[0], pts: T[1] }; trick(g, T[0], T[1]); say(g, 'flip', {}); lock(); }
+      else if (s.flip && s.flip.name && s.flip.n < 3 && hit('flip') && s.flip.t > .06) { // again while it spins: double, then triple
+        const f = s.flip, c = g.combo; f.n++; f.d += T2; s.flipT = -9; if (c) { more(g, f.pts); c.list[c.list.length - 1] = `${f.n === 2 ? 'Double' : 'Triple'} ${f.name}`; } say(g, 'flip', { again: f.n });
+      }
+      else if (i.grab && (free && (!was.grab || s.t < .1) || s.grab && s.grab.on && s.grab.t > .3 && wk && wk !== s.grab.i)) { const T = S.GRABS[k]; s.grab = { i: k, t: 0, on: true }; trick(g, T[0], T[1]); say(g, 'grab', {}); lock(); } // a new direction changes the grab
+      if (s.mode === 'air' && (i.grind || buf('grindT')) && !(s.flip && s.flip.t < s.flip.d * .6) && s.t > .04 && (s.v[1] < 3.5 || s.vert && s.t < .3)) { const q = near(g, 1.05); if (q) { s.grindT = -9; grind(g, q); } }
+      if (s.mode === 'air') barAir(g);
+      if (s.mode === 'air' && !s.vert && s.v[1] < 6) { const w = shoulder(g, .62), k = w && dot(s.v, w); if (w) { s.p = add(s.p, w, dt * 4); if (k < 0) { if (s.v[1] < 0) { s.v = add(s.v, w, -k * 1.25); if (-k > 3) say(g, 'bump', { v: -k }); } else s.p = add(s.p, w, -k * dt); } } }
       if (s.mode === 'air') {
         const H = high(W, s.p[0], s.p[2]); if (s.p[1] <= H) { const rise = H - old[1]; if (rise > .32 && H - s.p[1] > .2) { if (rise < .6 && s.v[1] > -7) { s.p[1] = H; land(g, H); } else { const w = wallHit(g, old), k = dot(s.v, w); s.p = [old[0], s.p[1], old[2]]; if (k < 0) { s.v = add(s.v, w, -k * 1.3); if (-k > 3) say(g, 'bump', { v: -k }); } else s.p = add(s.p, w, .03); const B = high(W, s.p[0], s.p[2]); if (s.p[1] <= B) land(g, B); } } else land(g, H); }
       }
     } else if (s.mode === 'grind') {
       if (i.ollie) s.load = min(1, s.load + dt * 2.6); s.u += s.dir * s.sp * dt; s.gone += s.sp * dt; g.ground += s.sp * dt; goal(g, 'grind', g.ground);
       const r = s.rail, q = spot(r, r.loop ? s.u : clamp(s.u, 0, r.len)), d = mul(q.d, s.dir); s.sp = clamp(s.sp - d[1] * 13 * dt, 4.5, 16); s.p = q.p; s.f = norm(d); s.up = norm(flat([0, 1, 0], s.f)); s.n = s.up; s.v = mul(d, s.sp); more(g, dt * (s.kind.special ? 800 : 300));
-      if (wobble(g, dt, i.x, s.t * .9 + (g.combo ? g.combo.n * .2 : 0))) { s.p[1] += .05; bail(g, 'balance'); }
+      if (wobble(g, dt, s.still > g.t ? 0 : i.x, s.t * .9 + (g.combo ? g.combo.n * .2 : 0))) { s.p[1] += .05; bail(g, 'balance'); }
       else if (up('ollie')) pop(g); else if (!r.loop && (s.u <= 0 || s.u >= r.len)) { lift(g); s.v[1] += 2.4; s.railT = g.t; s.coy = g.t; s.p[1] += .04; }
     } else if (s.mode === 'bail') {
       const old = s.p.slice(); s.v[1] -= G_AIR * dt; s.p = add(s.p, s.v, dt); let H = high(W, s.p[0], s.p[2]); if (H > old[1] + .5) { s.p = [old[0], s.p[1], old[2]]; s.v[0] *= -.4; s.v[2] *= -.4; H = high(W, s.p[0], s.p[2]); } if (s.p[1] <= H) { s.p[1] = H; if (s.v[1] < -4) say(g, 'thud', { v: -s.v[1] }); s.v[1] = s.v[1] < -3 ? -s.v[1] * .32 : 0; const n = slope(W, s.p[0], s.p[2]), k = 1 - 2.6 * dt; s.v[0] = s.v[0] * k + n[0] * 8 * dt; s.v[2] = s.v[2] * k + n[2] * 8 * dt; }
@@ -273,7 +315,7 @@ const Sim = {};
     const c = [s.p[0] + s.up[0] * .7, s.p[1] + s.up[1] * .7, s.p[2] + s.up[2] * .7];
     g.L.letters.forEach((q, k) => { if (!g.letters[k] && hypot(q[0] - c[0], q[1] - c[1], q[2] - c[2]) < 1.55) { g.letters[k] = true; say(g, 'letter', { k }); if (g.letters.every(Boolean)) g.done |= 4; } });
     if (!g.prize && hypot(g.L.prize[0] - c[0], g.L.prize[1] - c[1], g.L.prize[2] - c[2]) < 1.65) { g.prize = true; g.done |= 16; say(g, 'prize'); }
-    g.L.break.forEach((q, k) => { if (!g.broken[k] && hypot(q[0] - s.p[0], q[1] - s.p[2]) < 1.15 && s.p[1] < 1.6) { g.broken[k] = true; say(g, 'smash', { k, v: s.v[0] ? s.v : mul(s.f, s.sp) }); if (g.broken.every(Boolean)) g.done |= 8; } });
+    g.L.break.forEach((q, k) => { if (!g.broken[k] && hypot(q[0] - s.p[0], q[1] - s.p[2]) < 1.15 && s.p[1] < 1.6) smash(g, k, s.v[0] ? s.v : mul(s.f, s.sp)); });
     if (s.gapGot && !g.combo) s.gapGot = null; if (s.gapGot) for (const q of s.gapGot) goal(g, 'gap', q);
     if (g.score >= g.L.goals.score) g.done |= 1; if (g.score >= g.L.goals.high) g.done |= 2;
     if (!g.free && g.left <= 0 && (!g.combo && s.mode !== 'air' || g.left < -20)) { bank(g); g.over = true; }
