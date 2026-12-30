@@ -48,7 +48,7 @@ const GAMES = [
   { id: 'hotel', cat: 'jump', name: 'Hotel Nope', url: '/hotel-nope/', art: 'hotel', unranked: true,
     added: '2026-12-28', find: 'trap traps troll rage funny comedy platformer jump doors rooms puzzle hard 2d',
     how: 'Phone, tablet, keyboard or controller',
-    earn: '1 star for each of the 30 rooms you finish without skipping.',
+    earn: '1 star for each room you finish without skipping, up to 30. There are 40 rooms.',
     stars() { const s = json('hotel-nope-1').s; return Array.isArray(s) ? Math.min(30, s.filter(Boolean).length) : 0; } },
   { id: 'holdout', cat: 'action', name: 'Holdout Highway', url: '/holdout-highway/', art: 'holdout', unranked: true,
     added: '2026-12-28', find: 'toy tin soldier windup zombie zombies army squad soldiers shooter gates runner survival war base building upgrade heroes boss last stand 3d',
