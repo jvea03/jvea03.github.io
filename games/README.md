@@ -75,6 +75,10 @@ Its source is the `gnarly-gnomes` folder of the private `browser-games` reposito
 
 Its source is the `drive-in-doomsday` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `models.js`, `view.js` and `game.js` over `drive-in-doomsday/`, and raise the `?v=` numbers in `index.html`. `games.js` reads the goals done in each film, `g`, in its save key `drive-in-doomsday-1`.
 
+## Update Capes of Comet Bay
+
+Its source is the `capes-of-comet-bay` folder of the private `browser-games` repository. After changing its rules, run `node capes-of-comet-bay/tools/check.js` there: a bot plays every job, race and boss as every hero. Copy `index.html`, `sim.js`, `models.js`, `view.js` and `game.js` over `capes-of-comet-bay/`, and raise the `?v=` numbers in `index.html`. `games.js` works the stars out from its save key `capes-of-comet-bay-1`. The gold times for races and the star times for bosses are written in both `sim.js` and `games.js`, so change them together.
+
 ## Update Holdout Highway
 
 Its source is the `holdout-highway` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `fx.js`, `models.js`, `view.js` and `game.js` over `holdout-highway/`. `games.js` reads `s` (stages cleared) in its save key `holdout-highway-1`.

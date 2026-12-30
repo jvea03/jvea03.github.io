@@ -172,6 +172,14 @@ const GAMES = [
     how: 'Phone, tablet, mouse and keyboard or controller',
     earn: '3 stars for each of the 10 battles: win, stay afloat and reach the goal.',
     stars() { const s = json('thunder-tugs-1').st; return Array.isArray(s) ? Math.min(30, s.reduce((n, b) => n + (b & 1) + (b >> 1 & 1) + (b >> 2 & 1), 0)) : 0; } },
+  { id: 'capes', cat: 'action', name: 'Capes of Comet Bay', url: '/capes-of-comet-bay/', art: 'capes', fresh: true,
+    added: '2026-12-30', find: 'superhero super hero heroes suit suits armor armour evolve evolution fly flying city open world speed strength magic weather robot boss power upgrade 3d',
+    how: 'Phone, tablet, mouse and keyboard or controller',
+    earn: 'Evolve all five heroes, beat the 3 bosses, win the 5 races, finish jobs and find comet shards.',
+    stars() {
+      const s = json('capes-of-comet-bay-1'), a = k => (Array.isArray(s[k]) ? s[k] : []), n = (k, f) => a(k).filter(f).length, gold = [28, 28, 26, 33, 33], par = [75, 90, 105], as = new Set(a('baron')).size;
+      return Math.min(30, n('forms', f => f >= 2) + n('forms', f => f >= 4) + n('boss', t => t > 0) + n('boss', (t, i) => t > 0 && t <= par[i]) + [10, 25, 50, 80].filter(q => s.jobs >= q).length + Math.floor(new Set(a('shards')).size / 10) + n('race', (t, i) => t > 0 && t <= gold[i]) + (as >= 3) + (as >= 5));
+    } },
   { id: 'drivein', cat: 'action', name: 'Drive-In Doomsday', url: '/drive-in-doomsday/', art: 'drivein', fresh: true,
     added: '2026-12-30', find: 'boss bosses boss rush run and gun shooter shooting monster monsters movie film retro 1950s cartoon old hard dodge popcorn alien robot 3d',
     how: 'Phone, tablet, mouse and keyboard or controller',
