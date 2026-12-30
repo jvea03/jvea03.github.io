@@ -65,10 +65,11 @@ label{display:flex;align-items:center;gap:14px;min-height:44px}label span{width:
 #aim{display:flex;align-items:center;gap:8px;margin-top:5px;font-weight:700;font-variant-numeric:tabular-nums}#aim .g{flex:1;height:10px;border-radius:5px;background:#06222a99;overflow:hidden;display:flex}#aim .g i{display:block;height:100%;background:var(--sun)}#aim .g.them i{background:var(--foe)}#aim .g.us{justify-content:flex-end}
 #why{font-size:15.5px;margin-top:3px;min-height:21px}
 #feed{position:absolute;left:var(--l);top:var(--t);font-size:16px}#feed div{width:fit-content;background:#06222a99;border-radius:8px;padding:1px 10px;margin-bottom:3px}#feed .us{color:#ffd76a}#feed .them{color:#ffa9c1}
-#mine{position:absolute;left:var(--l);bottom:var(--b);width:min(260px,34vw)}#mine .n{display:flex;justify-content:space-between;gap:10px;white-space:nowrap;font-weight:700;font-size:18px}
+#mine{position:absolute;left:var(--l);bottom:var(--b);width:min(260px,34vw,calc(50vw - 180px - var(--l)))}#mine .n{display:flex;justify-content:space-between;gap:10px;white-space:nowrap;font-weight:700;font-size:18px}
 #hull{height:16px;border-radius:8px;background:#06222aa8;overflow:hidden;margin-top:3px}#hull i{display:block;height:100%;background:var(--good)}
 #eng{display:flex;gap:4px;margin-top:7px;font-size:14.5px;font-weight:700;text-align:center}#eng i{font-style:normal;flex:1;background:#06222a99;border-radius:6px;padding:1px 0}#eng i.on{background:var(--cream);color:var(--ink);text-shadow:none}
 #warn{font-weight:700;color:#ffdb6e;min-height:23px}
+@media (max-width:760px){#mine{bottom:calc(var(--b) + 66px);width:min(260px,40vw)}}
 #tools{position:absolute;left:50%;bottom:var(--b);transform:translateX(-50%);display:flex;gap:10px}
 #tools button{--k:0;position:relative;pointer-events:auto;min-width:104px;height:54px;border-radius:12px;background:var(--cream);color:var(--ink);text-shadow:none;font-weight:700;font-size:15.5px;line-height:1.15;overflow:hidden;touch-action:none}
 #tools button::before{content:"";position:absolute;inset:0;background:#7f9a98;transform-origin:right;transform:scaleX(var(--k))}#tools button>*{position:relative;display:block}#tools small{font-size:13.5px;font-weight:500}
@@ -123,6 +124,6 @@ label{display:flex;align-items:center;gap:14px;min-height:44px}label span{width:
 <script src="sim.js?v=2"></script>
 <script src="models.js?v=2"></script>
 <script src="view.js?v=2"></script>
-<script src="game.js?v=2"></script>
+<script src="game.js?v=3"></script>
 </body>
 </html>
