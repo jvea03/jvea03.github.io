@@ -19,10 +19,23 @@
 
   function player() { const p = json(KEY, null); return p && p.uid && p.login ? p : null; }
 
+  function loadScript(src) {
+    return new Promise((ok, no) => {
+      if ([...document.scripts].some(s => (s.getAttribute('src') || '').includes(src.replace(/^\//, '')))) return ok();
+      const s = document.createElement('script');
+      s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s);
+    });
+  }
+  async function checkedFetch(url, opts = {}) {
+    if (!window.LGAAppCheck) await loadScript('/games/appcheck.js').catch(() => {});
+    if (window.LGAAppCheck) return LGAAppCheck.fetch(url, opts);
+    return fetch(url, opts);
+  }
+
   async function refreshToken(who) {
     const c = cfg();
     if (!c.apiKey || !who || !who.refresh) throw new Error('offline');
-    const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${c.apiKey}`, {
+    const r = await checkedFetch(`https://securetoken.googleapis.com/v1/token?key=${c.apiKey}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ grant_type: 'refresh_token', refresh_token: who.refresh }),
     });
@@ -36,7 +49,7 @@
     const c = cfg();
     if (!c.apiKey) throw new Error('Accounts are not set up on this site.');
     const email = name.includes('@') ? name : name + '@players.little-guy-arcade.invalid';
-    const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${c.apiKey}`, {
+    const r = await checkedFetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${c.apiKey}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password, returnSecureToken: true }),
     });
@@ -60,7 +73,7 @@
     try {
       const token = await refreshToken(who);
       const url = `https://firestore.googleapis.com/v1/projects/${c.projectId}/databases/(default)/documents/entitlements/${who.uid}`;
-      const r = await fetch(url, { headers: { Authorization: 'Bearer ' + token } });
+      const r = await checkedFetch(url, { headers: { Authorization: 'Bearer ' + token } });
       if (r.status === 404) return { ok: false, reason: 'none', uid: who.uid };
       if (!r.ok) return { ok: false, reason: 'error', uid: who.uid };
       const d = await r.json();

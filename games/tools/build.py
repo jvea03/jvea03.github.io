@@ -188,7 +188,7 @@ def generate_index(data, current):
         count=1,
     )
     featured_html = (
-        f'<section class="featured" aria-labelledby="t-featured"><h2 id="t-featured">Featured</h2>'
+        f'<section class="featured" aria-labelledby="t-featured"><h2 id="t-featured">Featured game of the day</h2>'
         f'<div id="featured">{tile(featured, featured=True)}</div></section>'
     )
     new_html = (
@@ -220,10 +220,17 @@ def generate_index(data, current):
         flags=re.S,
     )
     # cache-bust generated scripts
-    out = out.replace('src="games.js?v=24"', 'src="games.js?v=25"')
-    out = out.replace('src="arcade.js?v=11"', 'src="arcade.js?v=12"')
+    out = out.replace('src="games.js?v=25"', 'src="games.js?v=26"')
+    out = out.replace('src="arcade.js?v=12"', 'src="arcade.js?v=13"')
+    out = out.replace('href="arcade.css?v=7"', 'href="arcade.css?v=8"')
+    out = out.replace('https://jvea03.github.io/games/art/share.jpg', 'https://jvea03.github.io/games/og/arcade.jpg')
+    out = out.replace('Little Guy Arcade cover art', 'Little Guy Arcade share preview')
+    if 'appcheck.js' not in out:
+        out = out.replace('<script src="config.js"></script>', '<script src="config.js"></script>\n  <script src="appcheck.js"></script>')
     if 'kit/littleguy.js' not in out:
-        out = out.replace('<script src="arcade.js?v=12"></script>', '<script src="kit/littleguy.js"></script>\n  <script src="arcade.js?v=12"></script>')
+        out = out.replace('<script src="arcade.js?v=13"></script>', '<script src="kit/littleguy.js"></script>\n  <script src="arcade.js?v=13"></script>')
+    if "worker-src 'self'" not in out:
+        out = out.replace("base-uri 'self'", "worker-src 'self'; base-uri 'self'")
     return out
 
 
@@ -233,6 +240,7 @@ def generate_sitemap(data):
         ("https://jvea03.github.io/games/", updated),
         ("https://jvea03.github.io/games/privacy.html", updated),
         ("https://jvea03.github.io/games/teachers.html", updated),
+        ("https://jvea03.github.io/games/badges.html", updated),
     ]
     # Keep the previous sitemap order for live games that were already listed, then any new ones.
     previous = []
@@ -267,7 +275,7 @@ def seo_block(g, site):
     tw_title = html.escape(g.get("twitterTitle") or g["seoTitle"], quote=True)
     tw_desc = html.escape(g.get("twitterDescription") or g["description"], quote=True)
     url = site + g["url"]
-    image = f"{site}/games/art/{g['cover']}.webp"
+    image = f"{site}/games/og/{g['id']}.jpg"
     play = g.get("playMode") or "SinglePlayer"
     ld = {
         "@context": "https://schema.org",
@@ -294,14 +302,14 @@ def seo_block(g, site):
         f'<meta property="og:description" content="{og_desc}">',
         f'<meta property="og:url" content="{html.escape(url)}">',
         f'<meta property="og:image" content="{html.escape(image)}">',
-        f'<meta property="og:image:alt" content="{html.escape(g["title"])} cover art">',
-        f'<meta property="og:image:width" content="{g.get("ogImageWidth") or 1200}">',
-        f'<meta property="og:image:height" content="{g.get("ogImageHeight") or 900}">',
+        f'<meta property="og:image:alt" content="{html.escape(g["title"])} share preview">',
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
         '<meta name="twitter:card" content="summary_large_image">',
         f'<meta name="twitter:title" content="{tw_title}">',
         f'<meta name="twitter:description" content="{tw_desc}">',
         f'<meta name="twitter:image" content="{html.escape(image)}">',
-        f'<meta name="twitter:image:alt" content="{html.escape(g["title"])} cover art">',
+        f'<meta name="twitter:image:alt" content="{html.escape(g["title"])} share preview">',
         f'<script type="application/ld+json">{ld_text}</script>',
     ])
 
@@ -368,6 +376,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    og = subprocess.run([sys.executable, str(GAMES / "tools" / "build-og.py")] + (["--check"] if args.check else []), cwd=ROOT)
+    if og.returncode:
+        return og.returncode
     data = load_manifest()
     changed = []
     games_js = generate_games_js(data)

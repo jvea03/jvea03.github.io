@@ -47,7 +47,10 @@ The words come from `earn` and `how` in `games.js`. Boot Brawl, Clobberball, Lau
 
 ## Front page sections
 
-- **Featured:** the game with `featured: true` in `games.js`. Move that to another game to change it.
+- **Featured game of the day:** chosen from the date, using live games only.
+- **Continue playing:** the games this browser opened recently. It works signed out.
+- **Most played this week:** uses the weekly play count.
+- **Search:** title, category and tags. Press `/` to focus the box.
 - **New:** the four newest games by `added`, leaving out the featured one.
 - **Categories:** every game sits in the section named by its `cat` in `games.js`. `CATS` holds the section names and their order: Action, Adventure, Jump and run, Racing, Sports, Fighting, Arcade, Puzzle and strategy, Word games, Learning. A game without one goes under More games. The first paint of `index.html` lists the same sections, so keep that markup in step when a `cat` changes.
 - **Most popular:** the four most played games. Plays are counted in the database, so this stays hidden until the leaderboards are on and four games have been played.
@@ -56,7 +59,7 @@ The words come from `earn` and `how` in `games.js`. Boot Brawl, Clobberball, Lau
 
 These steps are in the Firebase and Google Cloud consoles. The site keeps working if they are left undone, except that the new rules must be published with the matching deploy.
 
-1. Firestore Database > Rules: paste `games/firestore.rules` and publish. Also create the collection-group index in `firestore.indexes.json` (`scores`: `game` ascending, `stars` descending). The site client works if the rules go live before or after the site update: it writes the new per-game documents when the new rules are published, and falls back to the old maps if they are not. Prefer publishing the new rules first, then the site, so the first sign-in can migrate. Do not deploy rules from CI; the owner deploys after merge.
+1. Firestore Database > Rules: paste `games/firestore.rules` and publish. Also create the collection-group index in `firestore.indexes.json` (`scores`: `game` ascending, `stars` descending). Ratings use `ratings/{gameId}/votes/{uid}` and need no extra index for the count query. Weekly play counts live on the existing `plays/{game}` documents. Publish the new rules before or with the site: old play writes that only bump `n` still work, and votes need the new ratings match. Prefer publishing the new rules first, then the site. Do not deploy rules from CI; the owner deploys after merge. App Check tokens are attached by `games/appcheck.js`. Leave enforcement off until Auth and Firestore metrics show the tokens arriving.
 2. App Check is registered with the reCAPTCHA Enterprise provider (Google Cloud Fraud Defense). The site key and app id are already in `games/config.js`. If a token cannot be fetched, requests still go out without it, because enforcement is off.
 3. After App Check metrics look good, turn on enforcement for Authentication and Cloud Firestore.
 4. Google Cloud > APIs & Services > Credentials: restrict the browser API key to `jvea03.github.io/*` and the Identity Toolkit, Token Service, Firestore, App Check and reCAPTCHA Enterprise APIs.

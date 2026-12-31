@@ -55,39 +55,10 @@
   let player = json('lga-player');   // { a, b, n, uid, refresh }, and with an account `login` (what they log in with) `user` (their username) and `mail` (an email that waits to be confirmed)
   if (!player.uid) player = null;
   let token = '', until = 0, moved = '';   // moved: this browser was logged out while that email was waiting
-  // App Check uses reCAPTCHA Enterprise (Google Cloud Fraud Defense). Enforcement is off, so a failed token fetch still lets the request go out.
-  let appCheck = '', appCheckUntil = 0, appCheckWait = null;
-  const appCheckOn = !emu && !!(cfg.appCheckSiteKey && cfg.appId);
-  function loadRecaptcha() {
-    if (window.grecaptcha && grecaptcha.enterprise) return Promise.resolve();
-    return new Promise((ok, no) => {
-      const s = document.createElement('script');
-      s.src = 'https://www.google.com/recaptcha/enterprise.js?render=' + encodeURIComponent(cfg.appCheckSiteKey);
-      s.onload = ok; s.onerror = no; document.head.append(s);
-    });
-  }
+  // App Check uses the shared helper. Enforcement is off, so a failed token fetch still lets the request go out.
   async function checkToken() {
-    if (!appCheckOn) return '';
-    if (appCheck && Date.now() < appCheckUntil) return appCheck;
-    if (appCheckWait) return appCheckWait;
-    appCheckWait = (async () => {
-      try {
-        await loadRecaptcha();
-        await new Promise(r => grecaptcha.enterprise.ready(r));
-        const recaptcha = await grecaptcha.enterprise.execute(cfg.appCheckSiteKey, { action: 'arcade' });
-        const r = await fetch(`https://firebaseappcheck.googleapis.com/v1/projects/${cfg.projectId}/apps/${cfg.appId}:exchangeRecaptchaEnterpriseToken?key=${cfg.apiKey}`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ recaptchaEnterpriseToken: recaptcha }),
-        });
-        const d = await r.json();
-        if (!r.ok || !d.token) return '';
-        appCheck = d.token;
-        const ttl = /^(\d+)s$/.exec(d.ttl || '');
-        appCheckUntil = Date.now() + Math.max(60, (ttl ? +ttl[1] : 1800) - 60) * 1000;
-        return appCheck;
-      } catch { return ''; }
-    })().finally(() => { appCheckWait = null; });
-    return appCheckWait;
+    if (window.LGAAppCheck) return LGAAppCheck.getToken();
+    return '';
   }
   async function call(url, body, headers = {}, method = 'POST') {
     const extra = { ...headers };
@@ -470,8 +441,16 @@
     } catch { if (id === boardId) { list.replaceChildren(); note.textContent = "The leaderboard couldn't load. Your stars are safe in this browser."; } }
   }
 
-  // ---------- plays: one shared counter per game, at most one a day from each browser ----------
-  let plays = {}, playsAt = 0;
+  // ---------- plays: lifetime counter plus an ISO-week bucket, at most one a day from each browser ----------
+  let plays = {}, weekPlays = {}, playsAt = 0;
+  function isoWeek(d = new Date()) {
+    const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const day = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - day);
+    const yearStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    const week = Math.ceil((((t - yearStart) / 86400000) + 1) / 7);
+    return t.getUTCFullYear() + '-W' + String(week).padStart(2, '0');
+  }
   async function loadPlays() {
     if (!online || Date.now() - playsAt < 3e5) return;
     try {
@@ -479,21 +458,39 @@
       const tokenCheck = await checkToken();
       if (tokenCheck) headers['X-Firebase-AppCheck'] = tokenCheck;
       const d = await (await fetch(`${docs}/plays?pageSize=100&key=${cfg.apiKey}`, { headers })).json();
-      plays = {};
-      for (const x of d.documents || []) plays[x.name.split('/').pop()] = Number(x.fields.n.integerValue) || 0;
+      plays = {}; weekPlays = {};
+      const week = isoWeek();
+      for (const x of d.documents || []) {
+        const id = x.name.split('/').pop();
+        plays[id] = Number(x.fields.n && x.fields.n.integerValue) || 0;
+        const w = x.fields.w && x.fields.w.stringValue;
+        weekPlays[id] = w === week ? (Number(x.fields.c && x.fields.c.integerValue) || 0) : 0;
+      }
       playsAt = Date.now();
     } catch {}
   }
   function played(g) {
+    remember(g.id);
     const today = new Date().toDateString(), days = json('lga-played');
     if (!online || g.unranked || days[g.id] === today) return;
     days[g.id] = today; put('lga-played', days);
-    const name = `projects/${cfg.projectId}/databases/(default)/documents/plays/${g.id}`;
-    checkToken().then(tokenCheck => {
+    const week = isoWeek();
+    checkToken().then(async tokenCheck => {
       const headers = { 'Content-Type': 'application/json' };
       if (tokenCheck) headers['X-Firebase-AppCheck'] = tokenCheck;
-      return fetch(`${docs}:commit?key=${cfg.apiKey}`, { method: 'POST', keepalive: true, headers,
-        body: JSON.stringify({ writes: [{ transform: { document: name, fieldTransforms: [{ fieldPath: 'n', increment: { integerValue: '1' } }] } }] }) });
+      let cur = null;
+      try {
+        const got = await fetch(`${docs}/plays/${g.id}?key=${cfg.apiKey}`, { headers });
+        if (got.ok) cur = await got.json();
+      } catch {}
+      const n = cur && cur.fields && cur.fields.n ? Number(cur.fields.n.integerValue) || 0 : 0;
+      const same = cur && cur.fields && cur.fields.w && cur.fields.w.stringValue === week;
+      const c = same ? (Number(cur.fields.c && cur.fields.c.integerValue) || 0) : 0;
+      const fields = n
+        ? { n: { integerValue: String(n + 1) }, w: { stringValue: week }, c: { integerValue: String(c + 1) } }
+        : { n: { integerValue: '1' }, w: { stringValue: week }, c: { integerValue: '1' } };
+      return fetch(`${docs}/plays/${g.id}?key=${cfg.apiKey}`, { method: 'PATCH', keepalive: true, headers,
+        body: JSON.stringify({ fields }) });
     }).catch(() => {});
   }
   document.addEventListener('click', e => {
@@ -524,18 +521,132 @@
     return i;
   };
   function tile(g, cls = '') {
-    const a = el('a', 'tile ' + cls), got = el('span', 'got'), featured = cls.includes('big');
+    const wrap = el('div', 'card'), a = el('a', 'tile ' + cls), got = el('span', 'got'), featured = cls.includes('big');
     a.href = g.url; a.dataset.game = g.id;
     got.append(star(), `${best[g.id] || 0}/${MAX}`);
     a.append(pic(g.art, '', featured || cls.includes('eager'), featured), el('h3', '', g.name), got);
     if (g.scary) a.append(el('span', 'scary', 'Scary'));
-    return a;
+    wrap.append(a, rateControl(g));
+    wrap.tile = a;
+    return wrap;
+  }
+  const votes = {}, voted = {};
+  function rateControl(g) {
+    const b = el('button', 'rate');
+    b.type = 'button';
+    b.dataset.rate = g.id;
+    const n = votes[g.id] || 0;
+    b.setAttribute('aria-pressed', voted[g.id] ? 'true' : 'false');
+    b.setAttribute('aria-label', voted[g.id] ? `Remove thumbs-up for ${g.name}` : `Thumbs-up ${g.name}`);
+    b.textContent = (voted[g.id] ? 'Liked · ' : 'Like · ') + n;
+    b.disabled = !player;
+    if (!player) b.title = 'Join the leaderboard to vote';
+    b.onclick = e => { e.preventDefault(); e.stopPropagation(); toggleVote(g); };
+    return b;
+  }
+  async function loadVotes(id) {
+    if (!online) return;
+    try {
+      if (emu) throw new Error('list');
+      const headers = { 'Content-Type': 'application/json' };
+      const tokenCheck = await checkToken();
+      if (tokenCheck) headers['X-Firebase-AppCheck'] = tokenCheck;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 2500);
+      const r = await fetch(docs + ':runAggregationQuery?key=' + cfg.apiKey, { method: 'POST', headers, signal: ctrl.signal, body: JSON.stringify({
+        structuredAggregationQuery: { aggregations: [{ alias: 'n', count: {} }], structuredQuery: { from: [{ collectionId: 'votes' }] } },
+        parent: `projects/${cfg.projectId}/databases/(default)/documents/ratings/${id}`,
+      }) });
+      clearTimeout(timer);
+      if (!r.ok) throw new Error('agg');
+      const rows = await r.json();
+      const n = rows && rows[0] && rows[0].result && rows[0].result.aggregateFields && rows[0].result.aggregateFields.n;
+      votes[id] = Number(n && (n.integerValue || n.doubleValue)) || 0;
+    } catch {
+      try {
+        const headers = {};
+        const tokenCheck = await checkToken();
+        if (tokenCheck) headers['X-Firebase-AppCheck'] = tokenCheck;
+        const listed = await (await fetch(`${docs}/ratings/${id}/votes?pageSize=100&key=${cfg.apiKey}`, { headers })).json();
+        votes[id] = (listed.documents || []).length;
+      } catch { votes[id] = votes[id] || 0; }
+    }
+    if (player) {
+      try {
+        await auth();
+        const got = await call(`${docs}/ratings/${id}/votes/${player.uid}`, null, bearer(), 'GET');
+        voted[id] = !!(got && got.fields);
+      } catch { voted[id] = false; }
+    }
+  }
+  async function toggleVote(g) {
+    if (!player) { toast('Join the leaderboard to vote.'); return; }
+    try {
+      await auth();
+      if (voted[g.id]) {
+        await call(`${docs}/ratings/${g.id}/votes/${player.uid}`, null, bearer(), 'DELETE');
+        voted[g.id] = false; votes[g.id] = Math.max(0, (votes[g.id] || 1) - 1);
+      } else {
+        await call(`${docs}/ratings/${g.id}/votes/${player.uid}?currentDocument.exists=false`, { fields: { v: { integerValue: '1' } } }, bearer(), 'PATCH');
+        voted[g.id] = true; votes[g.id] = (votes[g.id] || 0) + 1;
+      }
+      if (window.LittleGuy) LittleGuy.event('rate_game', { game_id: g.id, vote: voted[g.id] ? 1 : 0 });
+      else if (typeof gtag === 'function') gtag('event', 'rate_game', { game_id: g.id, vote: voted[g.id] ? 1 : 0, transport_type: 'beacon' });
+      document.querySelectorAll(`button[data-rate="${g.id}"]`).forEach(b => {
+        b.setAttribute('aria-pressed', voted[g.id] ? 'true' : 'false');
+        b.textContent = (voted[g.id] ? 'Liked · ' : 'Like · ') + (votes[g.id] || 0);
+      });
+    } catch { toast("The vote didn't go through. Try again in a moment."); }
+  }
+  const votesLoaded = {};
+  function refreshRates() {
+    const ids = [...new Set([...document.querySelectorAll('button[data-rate]')].map(b => b.dataset.rate))].filter(id => !votesLoaded[id]).slice(0, 8);
+    ids.forEach(id => { votesLoaded[id] = 1; });
+    Promise.all(ids.map(loadVotes)).then(() => {
+      document.querySelectorAll('button[data-rate]').forEach(b => {
+        const id = b.dataset.rate, g = GAMES.find(x => x.id === id);
+        if (!g) return;
+        b.disabled = !player;
+        b.setAttribute('aria-pressed', voted[id] ? 'true' : 'false');
+        b.textContent = (voted[id] ? 'Liked · ' : 'Like · ') + (votes[id] || 0);
+      });
+    });
   }
   const ROW = 4;
+  function remember(id) {
+    const recent = json('lga-recent');
+    const list = Array.isArray(recent.ids) ? recent.ids.filter(x => x !== id) : [];
+    list.unshift(id);
+    put('lga-recent', { ids: list.slice(0, 8) });
+  }
   function popular() {
     const rows = shown().filter(g => plays[g.id] > 0).sort((a, b) => plays[b.id] - plays[a.id]).slice(0, ROW);
-    $('top').replaceChildren(...rows.map((g, i) => { const t = tile(g); t.append(el('b', 'rank', i + 1)); return t; }));
+    $('top').replaceChildren(...rows.map((g, i) => { const t = tile(g); t.tile.append(el('b', 'rank', i + 1)); return t; }));
     $('popular').hidden = rows.length < ROW || !!$('q').value.trim();
+    weekRow();
+  }
+  function weekRow() {
+    const box = $('week'), grid = $('week-top');
+    if (!box || !grid) return;
+    const rows = shown().filter(g => weekPlays[g.id] > 0).sort((a, b) => weekPlays[b.id] - weekPlays[a.id]).slice(0, ROW);
+    grid.replaceChildren(...rows.map((g, i) => { const t = tile(g); t.tile.append(el('b', 'rank', i + 1)); return t; }));
+    box.hidden = rows.length < 1 || !!$('q').value.trim();
+  }
+  function continueRow() {
+    const box = $('continue'), grid = $('continue-top');
+    if (!box || !grid) return;
+    const ids = (json('lga-recent').ids || []).filter(id => KNOWN.has(id));
+    const rows = ids.map(id => shown().find(g => g.id === id)).filter(Boolean).slice(0, ROW);
+    grid.replaceChildren(...rows.map(g => tile(g, 'eager')));
+    box.hidden = !rows.length || !!$('q').value.trim();
+  }
+  function dayFeatured() {
+    const pool = shown();
+    if (!pool.length) return GAMES[0];
+    const key = new Date().toISOString().slice(0, 10);
+    let h = 2166136261;
+    for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
+    return pool[(h >>> 0) % pool.length];
   }
 
   // Every word typed must start a word in the game's name or its `find` list.
@@ -547,11 +658,20 @@
     $('results').hidden = !hits.length;
     $('found').textContent = !text ? '' : hits.length ? `${hits.length} ${hits.length === 1 ? 'game' : 'games'} found` : `No games match "${text}". Try one of these.`;
     $('lead').hidden = !!text; $('all').hidden = !!hits.length;
-    popular();
+    popular(); continueRow();
+    const extras = ['continue', 'week', 'challenge', 'badges-home'];
+    for (const id of extras) if ($(id) && text) $(id).hidden = true;
     return hits;
   }
   $('q').oninput = search;
   $('q').onkeydown = e => { if (e.key === 'Escape') { $('q').value = ''; search(); } };
+  document.addEventListener('keydown', e => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    e.preventDefault();
+    $('q').focus();
+  });
   $('find').onsubmit = e => {
     e.preventDefault();
     const hits = search();
@@ -585,10 +705,14 @@
       return s;
     }));
     const pool = shown();
-    const star1 = pool.find(g => g.featured) || pool[0] || GAMES.find(g => g.featured) || GAMES[0], big = tile(star1, 'big');
-    big.append(el('span', 'play', 'Play'));
+    const star1 = (window.__lgaDayReady ? dayFeatured() : null) || pool.find(g => g.featured) || pool[0] || GAMES[0], big = tile(star1, 'big');
+    big.tile.append(el('span', 'play', 'Play'));
     $('featured').replaceChildren(big);
+    const featTitle = $('t-featured');
+    if (featTitle) featTitle.textContent = 'Featured game of the day';
     $('new').replaceChildren(...pool.filter(g => g !== star1).sort((a, b) => b.added.localeCompare(a.added)).slice(0, ROW).map(g => tile(g, 'eager')));
+    continueRow();
+    paintReturn();
     $('alldev').setAttribute('aria-pressed', phoneOnly ? 'false' : 'true');
     $('phonedev').setAttribute('aria-pressed', phoneOnly ? 'true' : 'false');
     $('counts').hidden = !online;
@@ -726,6 +850,7 @@
     else if (player && (now.login !== player.login || now.refresh !== player.refresh)) { player = now; token = ''; }
     count(); draw();
     loadPlays().then(popular);
+    setTimeout(refreshRates, 1200);
     if (online && player && player.mail) { try { await confirmed(); } catch {} }
     if (online && player && player.login) { try { await sync(); } catch {} draw(); settle(); }
     else if (online && player && Number(read('lga-sent')) !== ranked()) { try { await send(); } catch {} }
@@ -736,6 +861,98 @@
     moved = '';
     board();
   }
+  let badgeSpec = null, seenBadges = json('lga-badges');
+  function hash(s) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+    return h >>> 0;
+  }
+  function badgeOn(badge) {
+    if (badge.kind === 'stars-total') return GAMES.reduce((n, g) => n + (best[g.id] || 0), 0) >= badge.stars;
+    if (badge.kind === 'games-played') return GAMES.filter(g => best[g.id] > 0).length >= badge.games;
+    if (badge.kind === 'categories-played') return new Set(GAMES.filter(g => best[g.id] > 0).map(g => g.cat)).size >= badge.categories;
+    if (badge.kind === 'perfect-game') return GAMES.some(g => (best[g.id] || 0) >= badge.stars);
+    if (badge.kind === 'category-stars') {
+      const hit = GAMES.filter(g => g.cat === badge.category && best[g.id] > 0);
+      return hit.length >= badge.games && hit.reduce((n, g) => n + best[g.id], 0) >= badge.stars;
+    }
+    return false;
+  }
+  function weeklyChallenge() {
+    if (!badgeSpec) return [];
+    const week = isoWeek();
+    let h = hash(week);
+    const pool = GAMES.filter(g => !g.scary);
+    const picks = [];
+    while (picks.length < badgeSpec.weekly.games && pool.length) {
+      h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
+      picks.push(pool.splice(h % pool.length, 1)[0]);
+    }
+    return picks.map((g, i) => ({ game: g, goal: badgeSpec.weekly.goals[i] || 5, have: best[g.id] || 0 }));
+  }
+  function paintReturn() {
+    if (!badgeSpec) return;
+    const badges = badgeSpec.badges || [];
+    const earned = badges.filter(badgeOn);
+    const home = $('badge-list-home');
+    if (home) home.replaceChildren(...badges.map(b => {
+      const li = el('li', badgeOn(b) ? 'got-badge' : '');
+      li.append(el('strong', '', b.title), document.createTextNode(' — ' + b.detail));
+      return li;
+    }));
+    const profile = $('badge-profile');
+    if (profile) profile.textContent = earned.length ? `${earned.length} badge${earned.length === 1 ? '' : 's'} earned` : 'No badges yet';
+    const week = weeklyChallenge();
+    const list = $('challenge-list');
+    if (list) list.replaceChildren(...week.map(row => {
+      const li = el('li', row.have >= row.goal ? 'got-badge' : '');
+      const a = el('a', '', row.game.name); a.href = row.game.url; a.dataset.game = row.game.id;
+      li.append(a, document.createTextNode(` · ${Math.min(row.have, row.goal)} / ${row.goal} stars`));
+      return li;
+    }));
+    const done = week.filter(r => r.have >= r.goal).length;
+    const note = $('challenge-note');
+    if (note) note.textContent = week.length ? `${done} of ${week.length} games reached this week's star goal.` : '';
+    for (const b of earned) {
+      if (!seenBadges[b.id]) {
+        seenBadges[b.id] = 1;
+        if (window.LittleGuy) LittleGuy.event('badge_earned', { badge_id: b.id, game_id: 'arcade' });
+        else if (typeof gtag === 'function') gtag('event', 'badge_earned', { badge_id: b.id, game_id: 'arcade', transport_type: 'beacon' });
+      }
+    }
+    put('lga-badges', seenBadges);
+    const prev = Number(read('lga-challenge-' + isoWeek()) || 0);
+    if (done !== prev) {
+      try { localStorage.setItem('lga-challenge-' + isoWeek(), String(done)); } catch {}
+      if (window.LittleGuy) LittleGuy.event('challenge_progress', { week: isoWeek(), done, game_id: 'arcade' });
+      else if (typeof gtag === 'function') gtag('event', 'challenge_progress', { week: isoWeek(), done, game_id: 'arcade', transport_type: 'beacon' });
+    }
+  }
+  fetch('badges.json').then(r => r.json()).then(d => { badgeSpec = d; paintReturn(); }).catch(() => {});
+
+  function installUi() {
+    const btn = $('install'), hint = $('ios-hint');
+    if (!btn) return;
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    if (standalone) { btn.hidden = true; if (hint) hint.hidden = true; return; }
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (ios && hint) hint.hidden = false;
+    let promptEvent = null;
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptEvent = e; btn.hidden = false; });
+    btn.onclick = async () => {
+      if (!promptEvent) { if (hint) hint.hidden = false; return; }
+      promptEvent.prompt();
+      await promptEvent.userChoice.catch(() => {});
+      promptEvent = null; btn.hidden = true;
+    };
+    if (!ios) btn.hidden = false;
+  }
+  if ('serviceWorker' in navigator) {
+    addEventListener('load', () => { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {}); });
+  }
+  installUi();
+  addEventListener('load', () => setTimeout(() => { window.__lgaDayReady = true; draw(); }, 1800));
+
   refresh();
   addEventListener('pageshow', e => { if (e.persisted) refresh(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });

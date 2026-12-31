@@ -117,14 +117,36 @@
   let token = '', until = 0;
   const docsBase = () => {
     const c = cfg();
-    if (c.emulator) return `http://${c.emulatorHost || '127.0.0.1'}:${c.emulatorPort || 8080}/v1/projects/${c.projectId}/databases/(default)/documents`;
+    const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    const emu = c.emulator || (local && new URLSearchParams(location.search).get('emulator') === '1');
+    if (emu) return `http://${c.storeHost || c.emulatorHost || '127.0.0.1'}:${c.emulatorPort || 8080}/v1/projects/${c.projectId}/databases/(default)/documents`;
     return `https://firestore.googleapis.com/v1/projects/${c.projectId}/databases/(default)/documents`;
   };
+  function loadScript(src) {
+    return new Promise((ok, no) => {
+      if ([...document.scripts].some(s => s.src.includes(src.replace(/^\//, '')) || s.getAttribute('src') === src)) return ok();
+      const s = document.createElement('script');
+      s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s);
+    });
+  }
+  async function ensureNet() {
+    if (!cfg().apiKey) await loadScript('/games/config.js').catch(() => {});
+    if (!window.LGAAppCheck) await loadScript('/games/appcheck.js').catch(() => {});
+  }
+  async function checkedFetch(url, opts = {}) {
+    await ensureNet();
+    if (window.LGAAppCheck) return LGAAppCheck.fetch(url, opts);
+    return fetch(url, opts);
+  }
   async function auth() {
     const player = json(PLAYER);
     if (!player.uid || !player.refresh || !cfg().apiKey) return null;
     if (token && Date.now() < until) return player;
-    const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${cfg().apiKey}`, {
+    const c = cfg();
+    const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    const emu = c.emulator || (local && new URLSearchParams(location.search).get('emulator') === '1');
+    const tok = emu ? `http://${c.authHost || '127.0.0.1:9099'}/securetoken.googleapis.com` : 'https://securetoken.googleapis.com';
+    const r = await checkedFetch(`${tok}/v1/token?key=${c.apiKey}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ grant_type: 'refresh_token', refresh_token: player.refresh }),
     });
@@ -136,6 +158,7 @@
   }
   const int = v => ({ integerValue: String(v) });
   async function cloudPush(id, stars) {
+    await ensureNet();
     const c = cfg();
     if (!c.projectId || !c.apiKey || RETIRED.has(id)) return;
     const player = await auth();
@@ -143,16 +166,17 @@
     const body = { fields: { game: { stringValue: id }, stars: int(clamp(stars)), a: int(player.a || 0), b: int(player.b || 0), n: int(player.n || 10), u: int(Date.now()) } };
     const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token };
     const url = `${docsBase()}/players/${player.uid}/scores/${id}`;
-    const r = await fetch(url, { method: 'PATCH', headers, body: JSON.stringify(body) });
+    const r = await checkedFetch(url, { method: 'PATCH', headers, body: JSON.stringify(body) });
     if (r.ok) return;
     // Old rules have no scores collection. Leave the arcade page to post the legacy map.
   }
 
   async function leaderboard(id, limit = 25) {
+    await ensureNet();
     const c = cfg();
     if (!c.projectId) return [];
     const run = async query => {
-      const r = await fetch(docsBase() + ':runQuery', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery: query }) });
+      const r = await checkedFetch(docsBase() + ':runQuery', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery: query }) });
       if (!r.ok) throw new Error(r.status);
       return r.json();
     };

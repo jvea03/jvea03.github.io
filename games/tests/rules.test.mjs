@@ -104,6 +104,31 @@ await test('plays increment by one for a well-formed id', async () => {
   await assertFails(setDoc(doc(db, 'plays/BAD'), { n: 1 }));
 });
 
+await test('weekly play buckets increment by one and reject jumps', async () => {
+  const db = env.unauthenticatedContext().firestore();
+  await assertSucceeds(setDoc(doc(db, 'plays/hotel'), { n: 1, w: '2026-W53', c: 1 }));
+  await assertSucceeds(updateDoc(doc(db, 'plays/hotel'), { n: 2, w: '2026-W53', c: 2 }));
+  await assertFails(updateDoc(doc(db, 'plays/hotel'), { n: 3, w: '2026-W53', c: 4 }));
+  await assertFails(updateDoc(doc(db, 'plays/hotel'), { n: 3, w: '2026-W01', c: 9 }));
+  await assertSucceeds(updateDoc(doc(db, 'plays/hotel'), { n: 3, w: '2027-W01', c: 1 }));
+  await assertFails(setDoc(doc(db, 'plays/fern'), { n: 1, w: 'week-1', c: 1 }));
+});
+
+await test('ratings: owner can vote and unvote, others cannot, counts are public', async () => {
+  const alice = env.authenticatedContext('alice').firestore();
+  const bob = env.authenticatedContext('bob').firestore();
+  const anon = env.unauthenticatedContext().firestore();
+  await assertSucceeds(setDoc(doc(alice, 'ratings/hotel/votes/alice'), { v: 1 }));
+  await assertSucceeds(getDoc(doc(anon, 'ratings/hotel/votes/alice')));
+  await assertSucceeds(getDocs(query(collection(anon, 'ratings/hotel/votes'), limit(100))));
+  await assertFails(setDoc(doc(bob, 'ratings/hotel/votes/alice'), { v: 1 }));
+  await assertFails(setDoc(doc(alice, 'ratings/hotel/votes/alice'), { v: 2 }));
+  await assertFails(setDoc(doc(alice, 'ratings/BAD/votes/alice'), { v: 1 }));
+  await assertFails(deleteDoc(doc(bob, 'ratings/hotel/votes/alice')));
+  await assertSucceeds(deleteDoc(doc(alice, 'ratings/hotel/votes/alice')));
+  await assertFails(setDoc(doc(anon, 'ratings/hotel/votes/anon'), { v: 1 }));
+});
+
 await test('clients cannot grant themselves a Teacher Pack', async () => {
   const db = env.authenticatedContext('alice').firestore();
   await assertFails(setDoc(doc(db, 'entitlements/alice'), { pack: 'teacher', t: now() }));
