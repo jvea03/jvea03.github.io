@@ -267,4 +267,10 @@ const GAMES = [
     how: 'Phone, tablet, mouse or keyboard',
     earn: '1 star for each of the 30 courses you finish.',
     stars() { return Math.min(30, Object.keys(json('lga-marble-puttaway').g || {}).filter(k => /^L\d+$/.test(k)).length); } },
+  { id: 'bounce', cat: 'action', name: 'Perfect Bounce', url: '/perfect-bounce/', art: 'bounce', unranked: true,
+    keep: ['lga-perfect-bounce', 'perfect-bounce'],
+    added: '2026-12-30', find: 'pinball flipper ball bumper multiball neon arcade high score one button timing combo',
+    how: 'Phone, tablet, mouse or keyboard',
+    earn: '3 stars for each of the 10 pinball goals: high scores, perfect bounce streaks, clearing the lights and reaching the x9 multiplier.',
+    stars() { return Math.min(30, Object.keys(json('lga-perfect-bounce').g || {}).length * 3); } },
 ];

@@ -15,6 +15,7 @@
     'wacky-derby': [{ after: '#sound' }],
     'pop-parade': [{ in: '.btns:has(#res)', cls: 'alt' }],
     'midnight-museum': [{ in: '#paused .stack' }],
+    'perfect-bounce': [{ after: '#pm #again' }],
     'marble-puttaway': [{ after: '#pause .sound', cls: 'btn plain' }],
     'little-legends': [{ in: '#screen [data-toggles]', cls: 'btn' }],
     'scrapyard-showdown': [{ in: '.form .row:has([data-act=full])', cls: 'btn' }],
