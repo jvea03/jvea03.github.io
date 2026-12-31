@@ -21,7 +21,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/nunito-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/titan-one.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="arcade.css?v=6">
+<link rel="stylesheet" href="arcade.css?v=7">
 <script src="analytics.js" defer></script>
 </head>
 <body>
@@ -47,6 +47,10 @@
       <p>If you make an account, we also store your username, your email if you add one, your saved games, a scrambled copy of your password and when you last logged in. Other players never see your username or email. An account without an email cannot recover a forgotten password.</p>
       <p>Accounts and the leaderboard use Firebase Authentication and Cloud Firestore, which are Google services. The arcade talks to those services only after you join the leaderboard or log in, except that play counts are read so the Most popular row can appear.</p>
 
+      <h2>Teacher Pack</h2>
+      <p>A teacher or parent can log in on the For teachers page or in a game’s teacher mode. We then read whether that account has a Teacher Pack. The pack record stores the account’s player number, that the pack is a Teacher Pack, and when it was granted. The browser can read that record and cannot write it. Buying is not open yet.</p>
+      <p>Class lists, difficulty, time limits, student nicknames and class results stay in the teacher’s or classroom browser unless the teacher copies a class link. A class link carries the lesson settings, not student names or emails. Students do not make accounts and are not asked for emails.</p>
+
       <h2>Play counts</h2>
       <p>We count how many times each ranked game is opened, but not who opened it. The count is one shared number per game.</p>
 
@@ -60,7 +64,7 @@
       <p>If you are under 13 and you add an email, use a parent’s email, and ask them first.</p>
 
       <h2>Deleting an account</h2>
-      <p>You can delete your account from the arcade while you are logged in. That removes the username, player name, stars and saved games stored for the account. Games saved in this browser stay here unless you also clear them.</p>
+      <p>You can delete your account from the arcade while you are logged in. That removes the username, player name, stars and saved games stored for the account. Games saved in this browser stay here unless you also clear them. A Teacher Pack record is removed when the site owner deletes it.</p>
 
       <h2>Contact</h2>
       <p>Questions: <a href="mailto:jvea03@gmail.com">jvea03@gmail.com</a>.</p>
