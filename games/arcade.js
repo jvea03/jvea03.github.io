@@ -15,6 +15,9 @@
   // ---------- stars ----------
   // Games marked `unranked` are not in the published database rules yet: their stars stay in this browser.
   const RANKED = GAMES.filter(g => !g.unranked);
+  const phoneOk = g => g.phone !== false;
+  let phoneOnly = false;
+  const shown = () => phoneOnly ? GAMES.filter(phoneOk) : GAMES;
   // Games marked `fresh` count as soon as the new rules are published. Until then the database turns them down, and `send` leaves them out.
   const ranked = (list = RANKED) => list.reduce((n, g) => n + (best[g.id] || 0), 0);
   // `own` is what this browser earned. `cloud` is what the account brought from elsewhere, and goes away on log out.
@@ -43,8 +46,40 @@
   let player = json('lga-player');   // { a, b, n, uid, refresh }, and with an account `login` (what they log in with) `user` (their username) and `mail` (an email that waits to be confirmed)
   if (!player.uid) player = null;
   let token = '', until = 0, moved = '';   // moved: this browser was logged out while that email was waiting
+  // App Check stays off until config.js has both a site key and an app id, so the live site keeps working before that setup.
+  let appCheck = '', appCheckUntil = 0, appCheckWait = null;
+  const appCheckOn = !!(cfg.appCheckSiteKey && cfg.appId);
+  function loadRecaptcha() {
+    if (window.grecaptcha) return Promise.resolve();
+    return new Promise((ok, no) => {
+      const s = document.createElement('script');
+      s.src = 'https://www.google.com/recaptcha/api.js?render=' + encodeURIComponent(cfg.appCheckSiteKey);
+      s.onload = ok; s.onerror = no; document.head.append(s);
+    });
+  }
+  async function checkToken() {
+    if (!appCheckOn) return '';
+    if (appCheck && Date.now() < appCheckUntil) return appCheck;
+    if (appCheckWait) return appCheckWait;
+    appCheckWait = (async () => {
+      await loadRecaptcha();
+      await new Promise(r => grecaptcha.ready(r));
+      const recaptcha = await grecaptcha.execute(cfg.appCheckSiteKey, { action: 'arcade' });
+      const d = await (await fetch(`https://firebaseappcheck.googleapis.com/v1/projects/${cfg.projectId}/apps/${cfg.appId}:exchangeRecaptchaV3Token`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ recaptcha_v3_token: recaptcha }),
+      })).json();
+      appCheck = d.token || '';
+      appCheckUntil = Date.now() + 50 * 60 * 1000;
+      return appCheck;
+    })().finally(() => { appCheckWait = null; });
+    return appCheckWait;
+  }
   async function call(url, body, headers = {}, method = 'POST') {
-    const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json', ...headers }, body: body && JSON.stringify(body) });
+    const extra = { ...headers };
+    const tokenCheck = await checkToken();
+    if (tokenCheck) extra['X-Firebase-AppCheck'] = tokenCheck;
+    const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json', ...extra }, body: body && JSON.stringify(body) });
     if (!r.ok) {
       const e = new Error(r.status);
       try { e.code = (await r.json()).error.message.split(' ')[0]; } catch {}
@@ -73,7 +108,7 @@
     const post = async list => {
       const g = {};
       for (const x of list) if (best[x.id]) g[x.id] = int(best[x.id]);
-      await call(`${docs}/players/${player.uid}`, { fields: { a: int(player.a), b: int(player.b), n: int(player.n), stars: int(ranked(list)), g: { mapValue: { fields: g } } } }, bearer, 'PATCH');
+      await call(`${docs}/players/${player.uid}`, { fields: { a: int(player.a), b: int(player.b), n: int(player.n), stars: int(ranked(list)), g: { mapValue: { fields: g } }, u: int(Date.now()) } }, bearer, 'PATCH');
       put('lga-sent', ranked(list));
     };
     try { await post(RANKED); } catch (e) {
@@ -182,13 +217,14 @@
       for (const x of GAMES) if (best[x.id]) g[x.id] = int(Math.max(best[x.id], kept(x.id)));
       for (const x of now) { x.v = t.toString(36) + Math.random().toString(36).slice(2, 10); v[x.g.id] = { stringValue: x.v }; }
       const r = await call(docs + ':commit', { writes: [
-        { update: { name: name('accounts/' + who.uid), fields: { g: { mapValue: { fields: g } }, v: { mapValue: { fields: v } } } }, currentDocument: got.at ? { updateTime: got.at } : { exists: false } },
+        { update: { name: name('accounts/' + who.uid), fields: { g: { mapValue: { fields: g } }, v: { mapValue: { fields: v } }, u: int(Date.now()) } }, currentDocument: got.at ? { updateTime: got.at } : { exists: false } },
         ...now.map(x => ({ update: { name: name(`saves/${who.uid}/games/${x.g.id}`), fields: { d: { stringValue: x.text }, v: { stringValue: x.v }, n: int(x.stars), t: int(t) } } })),
       ] }, bearer());
       same(who);
       got.kept = g; got.saves = v; got.at = r.writeResults[0].updateTime || r.commitTime;
       for (const x of now) { base.games[x.g.id] = { v: x.v, print: x.print, stars: x.stars }; delete picks[x.g.id]; }
       put('lga-sync', base);
+      if (queue.length || GAMES.some(x => best[x.id] > kept(x.id))) await new Promise(r => setTimeout(r, 450));
     }
   }
   function sync() { return busy || (busy = run().finally(() => { busy = null; })); }
@@ -268,9 +304,15 @@
     // Firebase only deletes an account right after a login, so this asks for the password again.
     const who = player, d = await identity('signInWithPassword', { email: address(who.login), password, returnSecureToken: true });
     try { await busy; } catch {}
-    const head = { Authorization: 'Bearer ' + d.idToken }, got = await pull(who.uid, head);
+    const head = { Authorization: 'Bearer ' + d.idToken };
+    // A 403 on the private account doc used to look like "accounts are not published yet", and the login was deleted while the account and saves stayed behind.
+    let own;
+    try { own = await call(`${docs}/accounts/${who.uid}`, null, head, 'GET'); }
+    catch (e) { if (e.message !== '404') throw e; own = { status: '404' }; }
+    const got = await pull(who.uid, head);
+    if (got.closed) throw new Error('account unreadable');
     const paths = ['players/' + who.uid];
-    if (!got.closed) paths.push('accounts/' + who.uid, ...Object.keys(got.saves).map(id => `saves/${who.uid}/games/${id}`));
+    if (own.status !== '404') paths.push('accounts/' + who.uid, ...Object.keys((own.fields && own.fields.v && own.fields.v.mapValue.fields) || {}).map(id => `saves/${who.uid}/games/${id}`));
     await call(docs + ':commit', { writes: paths.map(p => ({ delete: `projects/${cfg.projectId}/databases/(default)/documents/${p}` })) }, head);
     await identity('delete', { idToken: d.idToken });
     try { localStorage.removeItem('lga-sync'); } catch {}
@@ -321,7 +363,10 @@
   async function loadPlays() {
     if (!online || Date.now() - playsAt < 3e5) return;
     try {
-      const d = await (await fetch(`${docs}/plays?pageSize=100&key=${cfg.apiKey}`)).json();
+      const headers = {};
+      const tokenCheck = await checkToken();
+      if (tokenCheck) headers['X-Firebase-AppCheck'] = tokenCheck;
+      const d = await (await fetch(`${docs}/plays?pageSize=100&key=${cfg.apiKey}`, { headers })).json();
       plays = {};
       for (const x of d.documents || []) plays[x.name.split('/').pop()] = Number(x.fields.n.integerValue) || 0;
       playsAt = Date.now();
@@ -332,8 +377,12 @@
     if (!online || g.unranked || days[g.id] === today) return;
     days[g.id] = today; put('lga-played', days);
     const name = `projects/${cfg.projectId}/databases/(default)/documents/plays/${g.id}`;
-    fetch(`${docs}:commit?key=${cfg.apiKey}`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ writes: [{ transform: { document: name, fieldTransforms: [{ fieldPath: 'n', increment: { integerValue: '1' } }] } }] }) }).catch(() => {});
+    checkToken().then(tokenCheck => {
+      const headers = { 'Content-Type': 'application/json' };
+      if (tokenCheck) headers['X-Firebase-AppCheck'] = tokenCheck;
+      return fetch(`${docs}:commit?key=${cfg.apiKey}`, { method: 'POST', keepalive: true, headers,
+        body: JSON.stringify({ writes: [{ transform: { document: name, fieldTransforms: [{ fieldPath: 'n', increment: { integerValue: '1' } }] } }] }) });
+    }).catch(() => {});
   }
   document.addEventListener('click', e => {
     const a = e.target.closest('a[data-game]'), g = a && GAMES.find(x => x.id === a.dataset.game);
@@ -350,18 +399,27 @@
 
   // ---------- page ----------
   const star = () => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#star'); s.setAttribute('aria-hidden', 'true'); s.append(u); return s; };
-  const pic = (src, alt = '') => { const i = el('img'); i.src = `art/${src}.webp`; i.alt = alt; return i; };
+  const pic = (src, alt = '', eager = false, featured = false) => {
+    const i = el('img');
+    i.src = featured ? `art/w800/${src}.webp` : `art/w400/${src}.webp`;
+    i.srcset = `art/w400/${src}.webp 400w, art/w800/${src}.webp 800w, art/${src}.webp 1200w`;
+    i.sizes = featured ? '(max-width: 760px) 92vw, 560px' : '(max-width: 760px) 46vw, 280px';
+    i.alt = alt; i.width = 400; i.height = 300; i.decoding = 'async';
+    i.loading = eager ? 'eager' : 'lazy';
+    if (featured) i.fetchPriority = 'high';
+    return i;
+  };
   function tile(g, cls = '') {
-    const a = el('a', 'tile ' + cls), got = el('span', 'got');
+    const a = el('a', 'tile ' + cls), got = el('span', 'got'), featured = cls.includes('big');
     a.href = g.url; a.dataset.game = g.id;
-    got.append(star(), `${best[g.id]}/${MAX}`);
-    a.append(pic(g.art), el('h3', '', g.name), got);
+    got.append(star(), `${best[g.id] || 0}/${MAX}`);
+    a.append(pic(g.art, '', featured || cls.includes('eager'), featured), el('h3', '', g.name), got);
     if (g.scary) a.append(el('span', 'scary', 'Scary'));
     return a;
   }
   const ROW = 4;
   function popular() {
-    const rows = GAMES.filter(g => plays[g.id] > 0).sort((a, b) => plays[b.id] - plays[a.id]).slice(0, ROW);
+    const rows = shown().filter(g => plays[g.id] > 0).sort((a, b) => plays[b.id] - plays[a.id]).slice(0, ROW);
     $('top').replaceChildren(...rows.map((g, i) => { const t = tile(g); t.append(el('b', 'rank', i + 1)); return t; }));
     $('popular').hidden = rows.length < ROW || !!$('q').value.trim();
   }
@@ -370,7 +428,7 @@
   const words = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'\u2019]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
   function search() {
     const text = $('q').value.trim(), want = words(text);
-    const hits = want.length ? GAMES.filter(g => { const has = words(`${g.name} ${g.find} ${CATS[g.cat] || ''}`); return want.every(w => has.some(h => h.startsWith(w))); }) : [];
+    const hits = want.length ? shown().filter(g => { const has = words(`${g.name} ${g.find} ${CATS[g.cat] || ''}`); return want.every(w => has.some(h => h.startsWith(w))); }) : [];
     $('results').replaceChildren(...hits.map(g => tile(g)));
     $('results').hidden = !hits.length;
     $('found').textContent = !text ? '' : hits.length ? `${hits.length} ${hits.length === 1 ? 'game' : 'games'} found` : `No games match "${text}". Try one of these.`;
@@ -390,6 +448,7 @@
     $('mine').textContent = `${total} / ${GAMES.length * MAX}`;
     $('pill').textContent = total;
     $('pillname').textContent = player ? nameOf(player) : total === 1 ? 'star' : 'stars';
+    document.querySelector('.pill').setAttribute('aria-label', `${total} ${total === 1 ? 'star' : 'stars'}, your stars and the leaderboard`);
     $('who').textContent = player ? nameOf(player) : 'Your stars';
     const account = !!(player && player.login);
     $('login').textContent = !account ? '' : `Logged in as ${player.user || player.login}.` + (player.mail ? ` To finish adding ${player.mail}, open the link we sent there. No message? Check your spam folder and the spelling. An email that already has an account won't get one.` : '');
@@ -399,11 +458,11 @@
     $('signup').hidden = $('signin').hidden = account; $('enter').hidden = account || !online;
     $('signout').hidden = $('erase').hidden = !account;
     $('settle').hidden = !account || !Object.keys(clashes).length;
-    const cats = Object.entries({ ...CATS, more: 'More games' }).map(([id, name]) => ({ id, name, games: GAMES.filter(g => (CATS[g.cat] ? g.cat : 'more') === id) })).filter(c => c.games.length);
+    const cats = Object.entries({ ...CATS, more: 'More games' }).map(([id, name]) => ({ id, name, games: shown().filter(g => (CATS[g.cat] ? g.cat : 'more') === id) })).filter(c => c.games.length);
     const dice = el('button', 'dice');
     dice.type = 'button';
-    dice.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-10 50 50)"><rect x="14" y="14" width="72" height="72" rx="16" fill="#fff" stroke="#14233f" stroke-width="6"/><path d="M20 72q30 12 60-4v6q0 9-9 9H29q-9 0-9-9z" fill="#dfe6f3"/><g fill="#e23744"><circle cx="34" cy="34" r="7"/><circle cx="66" cy="34" r="7"/><circle cx="50" cy="50" r="7"/><circle cx="34" cy="66" r="7"/><circle cx="66" cy="66" r="7"/></g></g></svg>Surprise me';
-    dice.onclick = () => { const safe = GAMES.filter(g => !g.scary), g = safe[pick(safe.length)]; played(g); go(g.url); };
+    dice.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-10 50 50)"><rect x="14" y="14" width="72" height="72" rx="16" fill="#fff" stroke="#14233f" stroke-width="6"/><path d="M20 72q30 12 60-4v6q0 9-9 9H29q-9 0-9-9z" fill="#dfe6f3"/><g fill="#b3202c"><circle cx="34" cy="34" r="7"/><circle cx="66" cy="34" r="7"/><circle cx="50" cy="50" r="7"/><circle cx="34" cy="66" r="7"/><circle cx="66" cy="66" r="7"/></g></g></svg>Surprise me';
+    dice.onclick = () => { const safe = shown().filter(g => !g.scary), g = safe[pick(safe.length)]; played(g); go(g.url); };
     $('jump').replaceChildren(...cats.map(c => { const a = el('a', '', c.name); a.href = '#cat-' + c.id; return a; }), dice);
     $('cats').replaceChildren(...cats.map(c => {
       const s = el('section'), h = el('h2', '', c.name), grid = el('div', 'grid');
@@ -411,15 +470,20 @@
       grid.append(...c.games.map(g => tile(g))); s.append(h, grid);
       return s;
     }));
-    const star1 = GAMES.find(g => g.featured) || GAMES[0], big = tile(star1, 'big');
+    const pool = shown();
+    const star1 = pool.find(g => g.featured) || pool[0] || GAMES.find(g => g.featured) || GAMES[0], big = tile(star1, 'big');
     big.append(el('span', 'play', 'Play'));
     $('featured').replaceChildren(big);
-    $('new').replaceChildren(...GAMES.filter(g => g !== star1).sort((a, b) => b.added.localeCompare(a.added)).slice(0, ROW).map(g => tile(g)));
+    $('new').replaceChildren(...pool.filter(g => g !== star1).sort((a, b) => b.added.localeCompare(a.added)).slice(0, ROW).map(g => tile(g, 'eager')));
+    $('alldev').setAttribute('aria-pressed', phoneOnly ? 'false' : 'true');
+    $('phonedev').setAttribute('aria-pressed', phoneOnly ? 'true' : 'false');
     $('counts').hidden = !online;
     search();
   }
   $('which').append(new Option('All games', 'all'), ...RANKED.map(g => new Option(g.name, g.id)));
   $('which').onchange = e => { boardId = e.target.value; $('rows').replaceChildren(); board(); };
+  $('alldev').onclick = () => { phoneOnly = false; draw(); };
+  $('phonedev').onclick = () => { phoneOnly = true; draw(); };
 
   let draft;
   const show = () => { $('draft').textContent = nameOf(draft); $('oops').textContent = ''; };
@@ -461,7 +525,7 @@
     const f = FORMS[mode], user = $('user'), pass = $('pass'), fresh = mode === 'create', forgot = mode === 'forgot', adding = mode === 'email', own = adding || mode === 'erase', mail = $('mail');
     $('acct-title').textContent = f.title; $('acct-text').textContent = f.text; $('go').textContent = f.go;
     $('swap').hidden = !f.swap; $('swap').textContent = f.swap || '';
-    $('user-hint').hidden = $('pass-hint').hidden = !fresh; $('mail-part').hidden = mail.disabled = !fresh && !adding;
+    $('user-hint').hidden = $('pass-hint').hidden = !fresh; $('pass-warn').hidden = !fresh; $('mail-part').hidden = mail.disabled = !fresh && !adding;
     mail.required = adding; $('mail-label').textContent = adding ? 'Email' : 'Email (optional)'; if (adding) mail.value = player.mail || '';
     $('pass-part').hidden = pass.disabled = forgot; $('forgot').hidden = mode !== 'login';
     $('user-label').textContent = fresh ? 'Username' : forgot ? 'Email' : own ? 'Your login' : 'Username or email';
@@ -534,6 +598,8 @@
   // Runs at load, and again whenever the player comes back from a game.
   function refresh() { const p = visit().finally(() => { if (settling === p) settling = null; }); settling = p; }
   async function visit() {
+    // Draw the grid from what this browser already knows, then fill in saves.
+    count(); draw();
     // Some saves take a moment to read. Never hold the page up for more than a second.
     await load(GAMES);
     // Another tab may have logged in or out since.
