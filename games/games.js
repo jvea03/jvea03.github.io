@@ -279,4 +279,10 @@ const GAMES = [
     how: 'Phone, tablet, keyboard or controller',
     earn: '5 stars in each of the 6 missions: finish it, free 3 captives, free all 5, find the golden gumboot and never lose a life.',
     stars() { const s = json('gumboot-commandos-1').st; return Array.isArray(s) ? Math.min(30, s.slice(0, 6).reduce((n, b) => n + [0, 1, 2, 3, 4].filter(i => b >> i & 1).length, 0)) : 0; } },
+  { id: 'peck', cat: 'learn', name: 'Hunt and Peck', url: '/hunt-and-peck/', art: 'peck', fresh: true,
+    keep: ['hunt-and-peck-1'],   // a player's own word list, hunt-and-peck-words, stays on the device
+    added: '2026-12-31', find: 'typing type typer keyboard touch typing home row learn school learning education educational spelling words letters math times tables chicken hen fox egg eggs farm animals kids',
+    how: 'Computer or tablet with a keyboard. Phones get keys on screen',
+    earn: '3 stars for each of the 10 levels: finish it, get 92% of the keys right and keep all five eggs.',
+    stars() { const s = json('hunt-and-peck-1').st; return Array.isArray(s) ? Math.min(30, s.slice(0, 10).reduce((n, b) => n + (b & 1) + (b >> 1 & 1) + (b >> 2 & 1), 0)) : 0; } },
 ];
