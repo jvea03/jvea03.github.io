@@ -10,6 +10,7 @@
     'hotel-nope': paused, 'grudgewood': paused, 'ember-camp': paused, 'windup-showdown': paused, 'haymaker-hall': paused, 'gumboot-commandos': paused,
     'doodle-grid': [{ in: '#home .row', cls: '' }],
     'keycap-carnival': [{ in: '#home', cls: '' }],
+    'picnic-solitaire': [{ in: '#menu', cls: '' }],
     'kettle-corps': sheet, 'thunder-tugs': sheet, 'capes-of-comet-bay': sheet, 'drive-in-doomsday': sheet, 'bearhelm': sheet, 'gnarly-gnomes': sheet,
     'holdout-highway': [{ after: '#sheet #mus', cls: 'alt' }],
     'fern-fixes-it': [{ after: '#bmus' }, { after: '[data-a=music]' }],

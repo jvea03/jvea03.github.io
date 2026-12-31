@@ -38,6 +38,12 @@ const fallenSaves = () => new Promise(done => {
 // The arcade's sections, in order. Each game names one in `cat`; a game without one goes under More games.
 const CATS = { action: 'Action', adventure: 'Adventure', jump: 'Jump and run', racing: 'Racing', sports: 'Sports', fight: 'Fighting', arcade: 'Arcade', puzzle: 'Puzzle and strategy', word: 'Word games', learn: 'Learning' };
 const GAMES = [
+  { id: 'picnic', cat: 'puzzle', name: 'Picnic Solitaire', url: '/picnic-solitaire/', art: 'picnic', fresh: true,
+    keep: ['picnic-solitaire-1'],
+    added: '2026-12-31', find: 'solitaire klondike cards card patience picnic strawberry lemon blueberry leaf draw',
+    how: 'Phone, tablet, mouse or keyboard',
+    earn: '5 stars for 1 win, 5 for 3 wins, 5 for 10 wins, 5 for 20 wins, 5 for a draw-3 win and 5 for a win with no undo.',
+    stars() { const s = json('picnic-solitaire-1'), w = +s.wins || 0; return (w >= 1 ? 5 : 0) + (w >= 3 ? 5 : 0) + (w >= 10 ? 5 : 0) + (w >= 20 ? 5 : 0) + (s.draw3wins ? 5 : 0) + (s.cleanWins ? 5 : 0); } },
   { id: 'keycap', cat: 'learn', name: 'Keycap Carnival', url: '/keycap-carnival/', art: 'keycap', fresh: true,
     keep: ['keycap-carnival-1'],
     added: '2026-12-31', find: 'typing type keyboard home row wpm accuracy letters school kids practice tutor keys carnival',
