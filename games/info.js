@@ -108,4 +108,11 @@
     new MutationObserver(() => { due ||= setTimeout(() => { due = 0; place(); }, 120); }).observe(document.body, { childList: true, subtree: true });
   }
   if (document.body) start(); else addEventListener('DOMContentLoaded', start);
+  // External game repos already load this file. Pull in the starter kit so they keep analytics and cloud stars without a rewrite.
+  if (!window.LittleGuy && !document.querySelector('script[src*="kit/littleguy.js"]')) {
+    const s = document.createElement('script');
+    s.src = '/games/kit/littleguy.js';
+    s.defer = true;
+    document.head.appendChild(s);
+  }
 })();

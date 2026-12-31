@@ -1,0 +1,19 @@
+{
+  "name": "little-guy-arcade",
+  "private": true,
+  "scripts": {
+    "build": "python3 games/tools/build.py",
+    "check:manifest": "python3 games/tools/check-manifest.py",
+    "check:links": "python3 games/tools/check-links.py",
+    "test:rules": "firebase emulators:exec --only firestore,auth --project little-guy-arcade \"node games/tests/rules.test.mjs\"",
+    "test:smoke": "node games/tests/smoke.mjs",
+    "test:lh": "lhci autorun --config=games/tests/lighthouserc.json"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "@lhci/cli": "^0.14.0",
+    "firebase": "^11.0.2",
+    "firebase-tools": "^13.29.1",
+    "puppeteer-core": "^23.11.1"
+  }
+}

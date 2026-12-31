@@ -1,0 +1,27 @@
+name: Arcade checks
+on:
+  pull_request:
+    branches: [main]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: python3 games/tools/check-manifest.py
+      - run: python3 games/tools/build.py --check
+      - run: python3 games/tools/check-links.py
+      - run: npm run test:rules
+      - run: npm run test:smoke
+      - run: npm run test:lh
