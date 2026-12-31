@@ -112,6 +112,10 @@ Its source is the `haymaker-hall` folder of the private `browser-games` reposito
 
 Its source is the `gumboot-commandos` folder of the private `browser-games` repository. After changing a mission or a boss, run `node gumboot-commandos/tools/check.js` there. Copy `index.html` and the eight `.js` files over `gumboot-commandos/`, and raise the `?v=` numbers in `index.html`. `games.js` reads the stars of each mission, `st`, in its save key `gumboot-commandos-1`.
 
+## Update Hunt and Peck
+
+Its source is the `hunt-and-peck` folder of the private `browser-games` repository. After changing words, levels or rules, run `node hunt-and-peck/tools/check.js` there. Copy the five `.js` files over `hunt-and-peck/`, carry changes to `index.html` across by hand (the page here has extra search tags and an about section), and raise the `?v=` numbers. `games.js` reads the stars of each level, `st`, in its save key `hunt-and-peck-1`. A player's own word list, `hunt-and-peck-words`, is left out of `keep` on purpose, so it never leaves the device.
+
 ## Update Hotel Nope
 
 Its source is the `hotel-nope` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `view.js` and `game.js` over `hotel-nope/`. `games.js` reads `s` (rooms finished) in its save key `hotel-nope-1`.

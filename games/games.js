@@ -38,6 +38,12 @@ const fallenSaves = () => new Promise(done => {
 // The arcade's sections, in order. Each game names one in `cat`; a game without one goes under More games.
 const CATS = { action: 'Action', adventure: 'Adventure', jump: 'Jump and run', racing: 'Racing', sports: 'Sports', fight: 'Fighting', arcade: 'Arcade', puzzle: 'Puzzle and strategy', word: 'Word games', learn: 'Learning' };
 const GAMES = [
+  { id: 'peck', cat: 'learn', name: 'Hunt and Peck', url: '/hunt-and-peck/', art: 'peck', fresh: true,
+    keep: ['hunt-and-peck-1'],   // a player's own word list, hunt-and-peck-words, stays on the device
+    added: '2026-12-31', find: 'typing type typer keyboard touch typing home row learn school learning education educational spelling words letters math times tables chicken hen fox egg eggs farm animals kids',
+    how: 'Computer or tablet with a keyboard. Phones get keys on screen',
+    earn: '3 stars for each of the 10 levels: finish it, get 92% of the keys right and keep all five eggs.',
+    stars() { const s = json('hunt-and-peck-1').st; return Array.isArray(s) ? Math.min(30, s.slice(0, 10).reduce((n, b) => n + (b & 1) + (b >> 1 & 1) + (b >> 2 & 1), 0)) : 0; } },
   { id: 'picnic', cat: 'puzzle', name: 'Picnic Solitaire', url: '/picnic-solitaire/', art: 'picnic', fresh: true,
     keep: ['picnic-solitaire-1'],
     added: '2026-12-31', find: 'solitaire klondike cards card patience picnic strawberry lemon blueberry leaf draw',
