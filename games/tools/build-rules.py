@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 """Rebuild games/firestore.rules from the game ids in games.js.
 
-Run from the repo root after adding or renaming a game:
+Run from the repo root after adding, renaming or retiring a game:
     python3 games/tools/build-rules.py
 
 Then paste the new rules into the Firebase console and publish them
 before, or together with, the matching site deploy.
+
+RETIRED lists ids of games that are no longer on the arcade. They stay in
+gameIds() so player and account documents that already hold stars or save
+versions under those keys can still be written. The arcade client ignores
+retired ids in the visible star total, tiles, leaderboards and Most popular.
 """
 from pathlib import Path
 import re
@@ -14,12 +19,21 @@ ROOT = Path(__file__).resolve().parents[2]
 GAMES_JS = ROOT / "games" / "games.js"
 RULES = ROOT / "games" / "firestore.rules"
 
+# Games removed from games.js. Keep these ids until no live document still uses them.
+RETIRED = ['doodle', 'keycap', 'picnic', 'mahjong', 'sudoku', 'snack']
+
 text = GAMES_JS.read_text()
 ids = re.findall(r"\{\s*id:\s*'([a-z]{2,20})'", text)
 if not ids:
     raise SystemExit("No game ids found in games.js")
 if len(ids) != len(set(ids)):
     raise SystemExit("Duplicate game ids in games.js")
+overlap = [i for i in RETIRED if i in ids]
+if overlap:
+    raise SystemExit("Retired ids still listed in games.js: " + ", ".join(overlap))
+if len(RETIRED) != len(set(RETIRED)):
+    raise SystemExit("Duplicate retired game ids")
+ids = ids + RETIRED
 
 quoted = ", ".join(f"'{i}'" for i in ids)
 checks = " && ".join(f"within(g.get('{i}', 0), 0, 30)" for i in ids)
@@ -30,7 +44,7 @@ account_checks = " && ".join(
 
 rules = f"""rules_version = '2';
 // Little Guy Arcade: one public document per player, and a private one for players with an account. Names are positions in fixed word lists, so nobody can post text.
-// Game id lists are generated from games.js by games/tools/build-rules.py. Do not edit those lists by hand.
+// Game id lists are generated from games.js and RETIRED in games/tools/build-rules.py. Do not edit those lists by hand.
 service cloud.firestore {{
   match /databases/{{database}}/documents {{
     function within(v, low, high) {{ return v is int && v >= low && v <= high; }}

@@ -30,7 +30,7 @@ An account carries stars and saved games. The public `players` document holds th
 
 1. Host it on jvea03.github.io, so the arcade can read its save.
 2. Put a 4:3 picture (1200x900, `.webp`, one big character, no text) in `games/art/`, name it in `art`, and add an entry to `games.js` with a short `id`, its category in `cat` (one of `CATS`, at the top of the list), the date it was `added` (`YYYY-MM-DD`, puts it in New), `find` (words people might search for) a `stars()` that returns 0 to 30, and `keep`, which says where its save is (see `saves.js`).
-3. Run `python3 games/tools/build-rules.py` so `firestore.rules` picks up the new `id`, then publish those rules before the page. If the page has to go first, give the game `unranked: true` in `games.js`: its stars count in the player's browser but are left out of the leaderboard and play counts. Remove that line once the rules are published. Or, once the `id` is in `firestore.rules`, use `fresh: true` instead: its stars count from the moment the rules are published, and until then the arcade posts the player's other stars without them.
+3. Run `python3 games/tools/build-rules.py` so `firestore.rules` picks up the new `id`, then publish those rules before the page. If the page has to go first, give the game `unranked: true` in `games.js`: its stars count in the player's browser but are left out of the leaderboard and play counts. Remove that line once the rules are published. Or, once the `id` is in `firestore.rules`, use `fresh: true` instead: its stars count from the moment the rules are published, and until then the arcade posts the player's other stars without them. If a game is taken off the arcade, leave its `id` in `RETIRED` in `build-rules.py` so old player documents that still hold that key can keep saving.
 4. If the cover art changed, run `python3 games/tools/build-images.py` to refresh `art/w400` and `art/w800`.
 
 A Godot web game keeps its save in the browser's database, not localStorage. Give its entry a `load()` that uses `godotSave`, like Pickle Brawl's.
@@ -80,7 +80,7 @@ The arcade stays free. A paid Teacher Pack unlocks classroom tools in the learni
 4. Checkout is stubbed in `games/teacher-pack.js`. Paste a payment link into `checkoutUrl` when you have one. Leave `priceLabel` as the placeholder until you choose a price.
 5. Local testing: open a page on localhost with `?teacherMock=1`. That mock never runs on the live site.
 
-Included games: Team Oliver's Classroom Adventure, Cheese Moon Rocket, The Last Wordsmith, and Keycap Carnival. Team Oliver and Cheese Moon Rocket are published from their own repositories. After changing those games, copy the same teacher files there.
+Included games: Team Oliver's Classroom Adventure, Cheese Moon Rocket, and The Last Wordsmith. Team Oliver and Cheese Moon Rocket are published from their own repositories. After changing those games, copy the same teacher files there.
 
 ## Update Windup Showdown
 
