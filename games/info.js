@@ -8,12 +8,6 @@
   // `corner` is for games drawn on a canvas whose menus a page cannot reach: a small round button over the game, on the right unless it says `left`.
   const WHERE = {
     'hotel-nope': paused, 'grudgewood': paused, 'ember-camp': paused, 'windup-showdown': paused, 'haymaker-hall': paused, 'gumboot-commandos': paused, 'hunt-and-peck': paused,
-    'doodle-grid': [{ in: '#home .row', cls: '' }],
-    'keycap-carnival': [{ in: '#home', cls: '' }],
-    'picnic-solitaire': [{ in: '#menu', cls: '' }],
-    'little-mahjong': [{ in: '#menu', cls: '' }],
-    'daily-sudoku': [{ in: '#home .row', cls: '' }],
-    'snack-merge': [{ in: '#home .bar', cls: '' }],
     'kettle-corps': sheet, 'thunder-tugs': sheet, 'capes-of-comet-bay': sheet, 'drive-in-doomsday': sheet, 'bearhelm': sheet, 'gnarly-gnomes': sheet,
     'holdout-highway': [{ after: '#sheet #mus', cls: 'alt' }],
     'fern-fixes-it': [{ after: '#bmus' }, { after: '[data-a=music]' }],

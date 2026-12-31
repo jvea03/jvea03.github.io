@@ -14,6 +14,9 @@
 
   // ---------- stars ----------
   // Games marked `unranked` are not in the published database rules yet: their stars stay in this browser.
+  // Retired ids stay in firestore.rules so old documents can still save. They are not in GAMES, so they
+  // do not appear on tiles, the star total, the leaderboard list or Most popular.
+  const KNOWN = new Set(GAMES.map(g => g.id));
   const RANKED = GAMES.filter(g => !g.unranked);
   const phoneOk = g => g.phone !== false;
   let phoneOnly = false;
@@ -159,12 +162,12 @@
     // 403 means the rules for `accounts` are not published yet. Ranked stars still follow the player.
     const [pub, own] = await Promise.all([get('players', ['404']), get('accounts', ['404', '403'])]);
     const map = (d, k) => d.fields && d.fields[k] && d.fields[k].mapValue.fields || {}, g = {}, open = pub.fields || {};
-    for (const d of [pub, own]) for (const [id, v] of Object.entries(map(d, 'g'))) g[id] = Math.max(g[id] || 0, clamp(num(v)));
+    for (const d of [pub, own]) for (const [id, v] of Object.entries(map(d, 'g'))) if (KNOWN.has(id)) g[id] = Math.max(g[id] || 0, clamp(num(v)));
     return { g, stars: num(open.stars), closed: own.status === '403', kept: map(own, 'g'), saves: map(own, 'v'), at: own.updateTime, name: open.a ? { a: num(open.a), b: num(open.b), n: num(open.n) } : null };
   }
   // Takes the best of both sides, so two devices never lower each other's stars.
   function absorb(got) {
-    for (const id in got.g) cloud[id] = Math.max(clamp(cloud[id]), got.g[id]);
+    for (const id in got.g) if (KNOWN.has(id)) cloud[id] = Math.max(clamp(cloud[id]), got.g[id]);
     put('lga-cloud', cloud); count();
   }
   const load = list => Promise.race([Promise.all(list.map(g => g.load && g.load())), new Promise(r => setTimeout(r, 1000))]);
