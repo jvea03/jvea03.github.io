@@ -4,7 +4,7 @@
 //   foes     grunt saber lobber shield rocket roller nest tank hut:troops   (add :height to stand one on a platform)   umbrella copter diver
 //   things   plat@x:height:length  pit@x:length  wall  crate@x:item  barrel  cap@x:item (a captive)  boot@x:height (the golden gumboot)  tub  check
 //   fights   lock@x:grunt*3,saber*2 holds the camera until that wave is beaten. boss starts the boss.
-//   items    H rattler, S blunderbuss, R fireworks, F hot sauce, B bombs, + heart, $ treasure
+//   items    H M249, S M870 shotgun, R RPG-7, F flamethrower, B grenades, + heart, $ treasure
 const MISSIONS = [
   { name: 'Sandy Landing', theme: 'beach', boss: 'crab', bossName: 'The Pinchinator',
     tips: [[70, 'move'], [330, 'fire'], [700, 'jump'], [1010, 'bomb'], [1330, 'up'], [2160, 'tub']],

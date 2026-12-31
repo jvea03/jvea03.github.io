@@ -38,7 +38,7 @@ const Boss = (() => {
   function step(G, b) {
     b.t++; if (b.flash) b.flash--; if (b.hp <= 0) { if (b.t % 9 === 0 && G.won < 100) say(G, 'boom', b.x + (rnd(G) - .5) * 90, b.y - rnd(G) * 80, { r: 30 }); return; }
     const p = nearest(G, b.x, b.y); if (!p) return; const hot = b.hp < b.max * .45 ? 1 : 0, pace = [1.3, 1, .85][G.diff] * (hot ? .8 : 1);
-    // a crate now and then, so nobody is stuck with the pea popper
+    // a crate now and then, so nobody is stuck with the pistol
     G.gift = (G.gift || 0) + 1; if (G.gift % 780 === 300) { const x = L(G) + 50 + rnd(G) * (G.vw * .45); G.props.push({ k: 'crate', x, y: G.cam.y - 4, hp: 1, w: 10, h: 19, fall: true, item: ['H', 'R', '+', 'S', 'F', 'B'][Math.floor(G.gift / 780) % 6] }); }
     KIND[b.k](G, b, p, hot, pace); if (b.k === 'ship') for (const s of alive(G)) s.x = Math.min(s.x, E(G) - 116);
     if (b.st !== 'enter') for (const q of parts(G, b)) if (q.touch) for (const s of alive(G)) if (meet([q.b[0] + 5, q.b[1] + 6, q.b[2] - 5, q.b[3]], box(s))) { hurt(G, s, b.x); if (b.k !== 'drill') s.x = clamp(s.x + sign(s.x - b.x) * 2, L(G) + 9, E(G) - 9); }

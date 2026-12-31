@@ -5,8 +5,8 @@ const Sim = (() => {
   const H = 240, BASE = 196, PIT = 9999, GRAV = .24;
   const DIFF = [{ hearts: 5, slow: 1.45, bolt: .85 }, { hearts: 3, slow: 1, bolt: 1 }, { hearts: 1, slow: .8, bolt: 1.2 }];
   const GUNS = {
-    P: { name: 'Pea Popper', cd: 9, dmg: 1 }, H: { name: 'Rattler', cd: 5, dmg: 1, ammo: 150 }, S: { name: 'Blunderbuss', cd: 26, dmg: 9, ammo: 20 },
-    R: { name: 'Fireworks', cd: 19, dmg: 4, ammo: 25 }, F: { name: 'Hot Sauce', cd: 11, dmg: 3, ammo: 35 },
+    P: { name: 'M1911', cd: 9, dmg: 1 }, H: { name: 'M249', cd: 5, dmg: 1, ammo: 150 }, S: { name: 'M870 Shotgun', cd: 26, dmg: 9, ammo: 20 },
+    R: { name: 'RPG-7', cd: 19, dmg: 4, ammo: 25 }, F: { name: 'Flamethrower', cd: 11, dmg: 3, ammo: 35 },
   };
   // hp, half width, height, points
   const FOES = {

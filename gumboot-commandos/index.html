@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Gumboot Commandos</title>
-<meta name="description" content="Run, gun and kick your way through a walrus army. Six pixel-art missions, six giant bosses and a bathtub tank, alone or with a friend. Free in your browser.">
-<meta name="theme-color" content="#1b1430">
+<meta name="description" content="Fight through a walrus army with an M249, an RPG-7 and a flamethrower. Six pixel-art missions, six giant war machines and an armoured bathtub, alone or with a friend. Free in your browser.">
+<meta name="theme-color" content="#14120f">
 <link rel="icon" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&display=swap">
 <style>
-:root{--ink:#1b1430;--red:#e8343f;--yel:#ffd23f;--cream:#fff3d6;--green:#2f7a4a}
+:root{--ink:#14120f;--red:#8c2a20;--yel:#e0a93a;--cream:#d8cfb4;--green:#3a3f2a}
 *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--ink);color:var(--cream);font:400 22px/1.15 "Jersey 15",ui-monospace,monospace;font-synthesis:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 #stage{position:absolute;container-type:size;overflow:hidden}
@@ -19,33 +19,34 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid #7fe0f0;outline-offset:2px}
 h1,h2,b{font-weight:400}h1,h2{line-height:1}
 .cta,.plain{display:block;width:100%;min-height:46px;padding:10px 16px;border:4px solid var(--ink);background:var(--yel);color:var(--ink);font-size:27px;line-height:1;box-shadow:0 5px 0 var(--ink)}
-.cta:hover{background:#ffe27a}.plain{background:var(--cream);font-size:23px}.plain:hover{background:#fff}.cta:active,.plain:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.cta:hover{background:#f0c060}.plain{background:var(--cream);font-size:23px}.plain:hover{background:#ebe4cc}.cta:active,.plain:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 #menu{position:fixed;inset:0 auto 0 0;width:min(400px,100%);overflow:auto;display:flex;flex-direction:column;justify-content:safe center;gap:13px;padding:18px 26px 22px max(26px,env(safe-area-inset-left));background:var(--green);border-right:6px solid var(--ink)}
 .back{color:var(--cream);display:flex;align-items:center;min-height:40px;width:fit-content}
 #menu h1{font-size:88px;line-height:.72;color:var(--yel);text-shadow:4px 0 0 var(--ink),-4px 0 0 var(--ink),0 4px 0 var(--ink),0 -4px 0 var(--ink),4px 4px 0 var(--ink),-4px 4px 0 var(--ink),4px -4px 0 var(--ink),-4px -4px 0 var(--ink),0 9px 0 var(--ink)}
 #menu h1 span{display:block;font-size:71px;line-height:.8;color:var(--cream)}
-.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:4px solid var(--ink)}.opts button{min-height:44px;padding:4px;background:#24603b;font-size:21px;line-height:.9}.opts button+button{border-left:4px solid var(--ink)}.opts [aria-pressed=true]{background:var(--cream);color:var(--ink)}.opts small{display:block;font-size:18px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:4px solid var(--ink)}.opts button{min-height:44px;padding:4px;background:#2a2e1f;font-size:21px;line-height:.9}.opts button+button{border-left:4px solid var(--ink)}.opts [aria-pressed=true]{background:var(--cream);color:var(--ink)}.opts small{display:block;font-size:18px}
 .who{grid-template-columns:1fr 1fr}.who button{display:flex;align-items:center;justify-content:center;gap:8px}.who canvas{width:46px;height:50px;image-rendering:pixelated}
 #menu .how{font-size:20px}.how b,#coach b{color:var(--yel)}#total{color:var(--yel)}
+#menu,.sheet>div{background-image:repeating-linear-gradient(115deg,#0000 0 46px,#0000001f 46px 92px)}
 body.touch .mouse,body:not(.touch) .fingers{display:none!important}
 #hud{position:absolute;inset:0;pointer-events:none;font-size:clamp(15px,4cqh,32px);line-height:1.15;text-shadow:.1em 0 0 var(--ink),-.1em 0 0 var(--ink),0 .1em 0 var(--ink),0 -.1em 0 var(--ink),.1em .1em 0 var(--ink),-.1em .1em 0 var(--ink)}#hud button{pointer-events:auto}
-.p{position:absolute;top:2cqh;left:max(2cqh,env(safe-area-inset-left))}.p1{left:auto;right:calc(4cqh + 46px)}.p1 .hearts,.p1 .arms,.p1 .row1{justify-content:flex-end}.p.out{opacity:.45}.row1,.arms{display:flex;gap:.8em;align-items:baseline}.sc{font-size:1.4em}.hearts{display:flex;gap:.2em;margin:.2em 0}.hearts svg{width:1.35em;display:block;fill:#5a4a5e;overflow:visible;stroke:var(--ink);stroke-width:2;paint-order:stroke}.hearts .on svg{fill:#ff4f5f}
+.p{position:absolute;top:2cqh;left:max(2cqh,env(safe-area-inset-left))}.p1{left:auto;right:calc(4cqh + 46px)}.p1 .hearts,.p1 .arms,.p1 .row1{justify-content:flex-end}.p.out{opacity:.45}.row1,.arms{display:flex;gap:.8em;align-items:baseline}.sc{font-size:1.4em}.hearts{display:flex;gap:.2em;margin:.2em 0}.hearts svg{width:1.35em;display:block;fill:#5a4a5e;overflow:visible;stroke:var(--ink);stroke-width:2;paint-order:stroke}.hearts .on svg{fill:#c8302c}
 .sheet small{font-size:.85em;opacity:.8}.arms b,#found b{color:var(--yel)}.gH{color:#9fd4ff}.gS{color:#ffd98a}.gR{color:#ff9f9f}.gF{color:#ffb07a}
 #found{position:absolute;top:2cqh;right:calc(4cqh + 46px);display:flex;gap:1em}.duo #found{right:auto;left:50%;transform:translateX(-50%)}.gold{color:var(--yel)}
 #tPause{position:absolute;top:2cqh;right:max(2cqh,env(safe-area-inset-right));width:44px;height:44px;background:var(--cream);border:4px solid var(--ink)}#tPause i{display:block;width:14px;height:16px;margin:auto;border:solid var(--ink);border-width:0 5px}
-#boss{position:absolute;left:50%;top:9.5cqh;transform:translateX(-50%);width:min(46cqw,520px);text-align:center}#boss div{height:1em;margin-top:.2em;border:.2em solid var(--ink);background:#5a2434;overflow:hidden}#boss i{display:block;height:100%;background:var(--red);box-shadow:inset 0 .22em 0 #ff8a7a;transform-origin:0 0}.duo #boss{top:15cqh}
+#boss{position:absolute;left:50%;top:9.5cqh;transform:translateX(-50%);width:min(46cqw,520px);text-align:center}#boss div{height:1em;margin-top:.2em;border:.2em solid var(--ink);background:#2c1c18;overflow:hidden}#boss i{display:block;height:100%;background:var(--red);box-shadow:inset 0 .22em 0 #c4604a;transform-origin:0 0}.duo #boss{top:15cqh}
 #banner{position:absolute;left:0;right:0;top:34cqh;padding:2.4cqh 0 3cqh;background:var(--red);border:solid var(--ink);border-width:1.2cqh 0;text-align:center;animation:in 2.6s steps(26) both}#bTop{font-size:7cqh}#bName{display:block;font-size:clamp(24px,13cqh,11cqw);line-height:1;color:var(--yel);padding:0 2cqw;text-wrap:balance}@keyframes in{0%{transform:translateX(-100%)}10%,88%{transform:none}100%{transform:translateX(100%)}}
 #coach{position:absolute;left:50%;top:21cqh;transform:translateX(-50%);width:max-content;max-width:min(680px,60cqw);padding:.5em 1em;background:var(--ink);border:3px solid var(--cream);text-align:center;text-shadow:none;font-size:clamp(17px,4.2cqh,30px)}
 #touch{position:fixed;inset:var(--under) 0 0;pointer-events:none;--u:calc(clamp(58px,17vmin,88px)*var(--big,1));--b:max(14px,env(safe-area-inset-bottom));--s:max(16px,env(safe-area-inset-left),env(safe-area-inset-right))}
-#dpad{position:absolute;left:var(--s);bottom:var(--b);width:calc(var(--u)*2.2);height:calc(var(--u)*2.2);pointer-events:auto;touch-action:none}#dpad::before,#dpad::after{content:"";position:absolute;background:#fff3d6b8;border:4px solid var(--ink)}#dpad::before{inset:33% 0}#dpad::after{inset:0 33%}#dpad i{position:absolute;z-index:1;width:0;height:0;border:calc(var(--u)*.14) solid transparent}
+#dpad{position:absolute;left:var(--s);bottom:var(--b);width:calc(var(--u)*2.2);height:calc(var(--u)*2.2);pointer-events:auto;touch-action:none}#dpad::before,#dpad::after{content:"";position:absolute;background:#d8cfb4a8;border:4px solid var(--ink)}#dpad::before{inset:33% 0}#dpad::after{inset:0 33%}#dpad i{position:absolute;z-index:1;width:0;height:0;border:calc(var(--u)*.14) solid transparent}
 #dpad .a{left:3%;top:50%;translate:0 -50%;border-right-color:var(--ink)}#dpad .b{right:3%;top:50%;translate:0 -50%;border-left-color:var(--ink)}#dpad .c{top:3%;left:50%;translate:-50% 0;border-bottom-color:var(--ink)}#dpad .e{bottom:3%;left:50%;translate:-50% 0;border-top-color:var(--ink)}#dpad.l .a{border-right-color:var(--red)}#dpad.r .b{border-left-color:var(--red)}#dpad.u .c{border-bottom-color:var(--red)}#dpad.d .e{border-top-color:var(--red)}
-.key{position:absolute;width:var(--u);height:var(--u);display:grid;place-items:center;pointer-events:auto;touch-action:none;border:4px solid var(--ink);background:#fff3d6c8;color:var(--ink);font-size:23px}.key.held{background:var(--yel)}.k1{right:calc(var(--s) + var(--u)*1.12);bottom:var(--b)}.k2{right:var(--s);bottom:calc(var(--b) + var(--u)*.45)}.k3{right:calc(var(--s) + var(--u)*1.12);bottom:calc(var(--b) + var(--u)*1.14)}
+.key{position:absolute;width:var(--u);height:var(--u);display:grid;place-items:center;pointer-events:auto;touch-action:none;border:4px solid var(--ink);background:#d8cfb4b8;color:var(--ink);font-size:23px}.key.held{background:var(--yel)}.k1{right:calc(var(--s) + var(--u)*1.12);bottom:var(--b)}.k2{right:var(--s);bottom:calc(var(--b) + var(--u)*.45)}.k3{right:calc(var(--s) + var(--u)*1.12);bottom:calc(var(--b) + var(--u)*1.14)}
 body.touch #duo{display:none}body.tall #touch{--u:calc(clamp(70px,21vw,120px)*var(--big,1));--b:max(26px,6vh)}
-.sheet{position:fixed;inset:0;display:grid;place-items:center;overflow:auto;padding:14px;background:#1b1430b8}.sheet>div{width:min(460px,100%);max-height:100%;overflow:auto;padding:20px 22px 24px;background:var(--green);border:6px solid var(--ink)}.sheet h2{font-size:46px;color:var(--yel);text-shadow:0 4px 0 var(--ink);margin-bottom:10px}
+.sheet{position:fixed;inset:0;display:grid;place-items:center;overflow:auto;padding:14px;background:#14120fc4}.sheet>div{width:min(460px,100%);max-height:100%;overflow:auto;padding:20px 22px 24px;background:var(--green);border:6px solid var(--ink)}.sheet h2{font-size:46px;color:var(--yel);text-shadow:0 4px 0 var(--ink);margin-bottom:10px}
 .sheet label{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:42px}.sheet input[type=range]{width:55%;accent-color:var(--yel)}.sheet input[type=checkbox]{width:26px;height:26px;accent-color:var(--yel)}.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}.row .plain{flex:1 1 40%}.sheet .cta{margin-top:14px}
 #list>div{width:min(880px,100%)}#list header{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:12px}#list header h2{margin:0}#list header .plain{width:auto}#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
-.mission{display:grid;text-align:left;border:4px solid var(--ink);background:var(--cream);color:var(--ink);padding:0}.mission canvas{width:100%;image-rendering:pixelated;border-bottom:4px solid var(--ink)}.mission span{padding:6px 10px 0}.mission .ms{padding:4px 10px 10px;display:flex;gap:5px;min-height:38px;align-items:center;font-size:20px}.mn{font-size:25px}.mission:not(:disabled):hover{background:#fff}.mission:disabled{cursor:default;background:#c9c2b4}
-.star{width:22px;height:22px;fill:#a89a8a}.star.on{fill:#f0a800}#oList{list-style:none;padding:0;margin-top:14px}#oList li{display:flex;align-items:center;gap:12px;min-height:36px}#oList .star{width:26px;height:26px;fill:#1d4a2e}#oList .star.on{fill:var(--yel)}#oList b{margin-left:auto;padding:1px 9px;background:var(--red)}
+.mission{display:grid;text-align:left;border:4px solid var(--ink);background:var(--cream);color:var(--ink);padding:0}.mission canvas{width:100%;image-rendering:pixelated;border-bottom:4px solid var(--ink)}.mission span{padding:6px 10px 0}.mission .ms{padding:4px 10px 10px;display:flex;gap:5px;min-height:38px;align-items:center;font-size:20px}.mn{font-size:25px}.mission:not(:disabled):hover{background:#ebe4cc}.mission:disabled{cursor:default;background:#c9c2b4}
+.star{width:22px;height:22px;fill:#a89a8a}.star.on{fill:#f0a800}#oList{list-style:none;padding:0;margin-top:14px}#oList li{display:flex;align-items:center;gap:12px;min-height:36px}#oList .star{width:26px;height:26px;fill:#23261a}#oList .star.on{fill:var(--yel)}#oList b{margin-left:auto;padding:1px 9px;background:var(--red)}
 @media(max-height:560px){#menu{gap:8px;padding-top:8px;padding-bottom:12px;justify-content:flex-start;width:min(430px,54%)}#menu h1{font-size:58px}#menu h1 span{font-size:47px}#menu .how{display:none}.back{min-height:32px}.who canvas{width:33px;height:36px}}
 body.tall #menu{inset:auto 0 0;width:100%;height:max(56%,calc(100% - 100vw*.667));border:solid var(--ink);border-width:6px 0 0;justify-content:flex-start;gap:11px}
 @media(prefers-reduced-motion:reduce){#banner{animation:none}}
@@ -62,7 +63,7 @@ body.tall #menu{inset:auto 0 0;width:100%;height:max(56%,calc(100% - 100vw*.667)
     <div id="coach" role="status" hidden></div>
   </div>
 </div>
-<div id="touch" hidden><div id="dpad"><i class="a"></i><i class="b"></i><i class="c"></i><i class="e"></i></div><div class="key k1" data-k="fire">Fire</div><div class="key k2" data-k="jump">Jump</div><div class="key k3" data-k="bomb">Bomb</div></div>
+<div id="touch" hidden><div id="dpad"><i class="a"></i><i class="b"></i><i class="c"></i><i class="e"></i></div><div class="key k1" data-k="fire">Fire</div><div class="key k2" data-k="jump">Jump</div><div class="key k3" data-k="bomb">Frag</div></div>
 <main id="menu">
   <a class="back" href="/games/">Back to the arcade</a>
   <h1>Gumboot<span>Commandos</span></h1>
@@ -72,7 +73,7 @@ body.tall #menu{inset:auto 0 0;width:100%;height:max(56%,calc(100% - 100vw*.667)
   <div class="row" style="margin:0"><button class="plain" id="pick" hidden>Missions</button><button class="plain" id="duo">Two players</button></div>
   <div class="opts who" role="group" aria-label="Commando"><button data-hero="duck"><canvas id="pDuck" width="46" height="50"></canvas>Dabble</button><button data-hero="hog"><canvas id="pHog" width="46" height="50"></canvas>Thistle</button></div>
   <div class="opts" role="group" aria-label="Difficulty"><button data-diff="0">Easy<small>5 hearts</small></button><button data-diff="1">Normal<small>3 hearts</small></button><button data-diff="2">Hard<small>1 heart</small></button></div>
-  <p class="how mouse"><b>Arrows</b> run, aim and duck. <b>Z</b> fires, <b>X</b> jumps, <b>C</b> throws a bomb. <b>Esc</b> pauses. Controllers work too.</p>
+  <p class="how mouse"><b>Arrows</b> run, aim and duck. <b>Z</b> fires, <b>X</b> jumps, <b>C</b> throws a grenade. <b>Esc</b> pauses. Controllers work too.</p>
 </main>
 <div class="sheet" id="list" hidden><div><header><h2 id="lHead">Pick a mission</h2><button class="plain" id="close">Close</button></header><div id="cards"></div></div></div>
 <div class="sheet" id="pause" hidden><div>
@@ -89,13 +90,13 @@ body.tall #menu{inset:auto 0 0;width:100%;height:max(56%,calc(100% - 100vw*.667)
   <button class="cta" id="next"></button>
   <div class="row"><button class="plain" id="again"></button><button class="plain" id="home">Title screen</button></div>
 </div></div>
-<script src="levels.js?v=1"></script>
-<script src="sim.js?v=1"></script>
-<script src="bosses.js?v=1"></script>
-<script src="art.js?v=1"></script>
-<script src="bossart.js?v=1"></script>
-<script src="scenery.js?v=1"></script>
-<script src="view.js?v=1"></script>
-<script src="game.js?v=1"></script>
+<script src="levels.js?v=2"></script>
+<script src="sim.js?v=2"></script>
+<script src="bosses.js?v=2"></script>
+<script src="art.js?v=2"></script>
+<script src="bossart.js?v=2"></script>
+<script src="scenery.js?v=2"></script>
+<script src="view.js?v=2"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>

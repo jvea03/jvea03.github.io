@@ -275,7 +275,7 @@ const GAMES = [
     stars() { return Math.min(30, Object.keys(json('lga-fairy-tale-beatdown').g || {}).length); } },
   { id: 'gumboot', cat: 'action', name: 'Gumboot Commandos', url: '/gumboot-commandos/', art: 'gumboot', unranked: true,
     keep: ['gumboot-commandos-1'],
-    added: '2026-12-31', find: 'run and gun shooter shoot soldier army arcade retro pixel two player co-op coop duck hedgehog walrus tank boss bosses platform commando',
+    added: '2026-12-31', find: 'run and gun shooter shoot soldier army arcade retro pixel two player co-op coop duck hedgehog walrus tank boss bosses platform commando war gritty machine gun shotgun rpg flamethrower grenade',
     how: 'Phone, tablet, keyboard or controller',
     earn: '5 stars in each of the 6 missions: finish it, free 3 captives, free all 5, find the golden gumboot and never lose a life.',
     stars() { const s = json('gumboot-commandos-1').st; return Array.isArray(s) ? Math.min(30, s.slice(0, 6).reduce((n, b) => n + [0, 1, 2, 3, 4].filter(i => b >> i & 1).length, 0)) : 0; } },
