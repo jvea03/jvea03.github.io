@@ -68,6 +68,8 @@ Play counts are open to anyone, so they can be pushed up on purpose. Treat them 
 
 Saves live in the player's browser, so a determined player can edit them. The rules cap every game at 30 stars, but cannot prove a win.
 
+The private account document can hold up to 80 game ids in `g` and `v`. That cap used to be 40. Publish the updated rules before the arcade grows past 40 games.
+
 ## Teacher Pack
 
 The arcade stays free. A paid Teacher Pack unlocks classroom tools in the learning games and in The Last Wordsmith. Free play does not change unless a teacher starts a class session.

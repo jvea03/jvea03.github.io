@@ -39,7 +39,7 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
 </style>
 <script src="/games/analytics.js" defer></script>
 </head>
-<body data-help="Tap two free tiles with the same picture. A tile is free when nothing covers it and one side is open.">
+<body data-help="Tap two free tiles with the same picture. Clear a layout to unlock the next one. There are 24 layouts." data-scene="mahjong" data-song="meadow">
 <div id="lga-stage">
 <div id="app">
   <div class="top"><a href="/games/">Back to the arcade</a><strong>Little Mahjong</strong></div>
@@ -49,25 +49,29 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
     <button id="shuffle" type="button">Shuffle</button>
     <button id="turtle" type="button">Turtle board</button>
     <button id="tower" type="button">Tower board</button>
+    <button id="daily" type="button">Daily layout</button>
   </div>
   <p id="status" role="status"></p>
-  <p>Tiles left: <b id="left">36</b></p>
+  <p><b id="layoutName">Turtle</b> · Tiles left: <b id="left">36</b></p>
+  <div class="bar" id="layouts" aria-label="Layouts"></div>
   <div id="board" aria-label="Mahjong board"></div>
   <div id="menu">
     <h1>Little Mahjong</h1>
     <p>Wins: <b id="wins">0</b>. A tile is free when nothing sits on it and its left or right side is open.</p>
   </div>
 </div>
+<script src="layouts.js"></script>
 <script src="game.js"></script>
 </div>
 <section id="lga-about">
 <img src="/games/art/mahjong.webp" alt="Little Mahjong cover art" width="1200" height="900">
 <h1>Little Mahjong</h1>
-<p>Little Mahjong is mahjong solitaire, also called tile matching or Shanghai solitaire. Tiles show picnic pictures instead of traditional suits. Match two free tiles with the same picture until the little turtle board is clear. The board is smaller than a full mahjong set so it fits a phone.</p>
+<p>Little Mahjong is mahjong solitaire, also called tile matching or Shanghai solitaire. Tiles show picnic pictures instead of traditional suits. Match two free tiles with the same picture until the board is clear. There are 24 layouts, from a little turtle up to a grand turtle, and clearing one unlocks the next.</p>
 <p><strong>How to play:</strong> Tap a free tile, then tap another free tile with the same picture. A tile is free when no tile covers it and at least one side is open. Hint highlights a pair. Shuffle mixes the tiles that are left.</p>
 <p><a href="https://jvea03.github.io/games/">Back to the Little Guy Arcade</a></p>
 </section>
 <script src="/games/playkit.js"></script>
+<script src="/games/scenes.js"></script>
 <script src="/games/polish.js"></script>
 </body>
 </html>

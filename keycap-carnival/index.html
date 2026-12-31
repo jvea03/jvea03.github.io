@@ -39,14 +39,15 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
 </style>
 <script src="/games/analytics.js" defer></script>
 </head>
-<body data-help="Type each falling word before it lands. Clear a level to unlock the next keyboard row.">
+<body data-help="Type each word before it lands. Worlds add balloon pops, word parades and rhythm keys. Clear a world to unlock a hat." data-scene="keycap" data-song="carnival">
 <div id="lga-stage">
 <div id="app">
   <div class="top"><a href="/games/">Back to the arcade</a><strong>Keycap Carnival</strong></div>
   <section class="card" id="home">
     <h1>Keycap Carnival</h1>
-    <p>Type the falling snacks before they hit the ground. Start on the home row, then unlock the top row, bottom row, numbers and the full keyboard.</p>
+    <p>Type the falling snacks before they hit the ground. Five worlds add balloon pops, word parades and rhythm keys. Clear a world to unlock a hat.</p>
     <p>Best: <b id="best">0 WPM · 0%</b></p>
+    <p>Hats: <b id="hats">Clear a world to unlock a hat.</b></p>
     <div class="levels" id="levels"></div>
   </section>
   <section class="card" id="play" hidden>
@@ -63,6 +64,7 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
     <div class="row"><button class="go" id="again" type="button">Back to levels</button></div>
   </section>
 </div>
+<script src="levels.js"></script>
 <script src="game.js"></script>
 <script src="/games/config.js" defer></script>
 <script src="/games/teacher-pack.js" defer></script>
@@ -72,11 +74,12 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
 <section id="lga-about">
 <img src="/games/art/keycap.webp" alt="Keycap Carnival cover art" width="1200" height="900">
 <h1>Keycap Carnival</h1>
-<p>Keycap Carnival is a typing game for kids. Words fall like carnival snacks, and you type them before they drop. Levels start with the home row, then add the top row, bottom row, numbers and the full keyboard. Each round shows words per minute and accuracy.</p>
+<p>Keycap Carnival is a typing game for kids. Words fall like carnival snacks, and you type them before they drop. Five worlds cover the home row, top row, bottom row, numbers and the full keyboard, with falling words, balloon pops, word parades and rhythm keys. Each round shows words per minute and accuracy.</p>
 <p><strong>How to play:</strong> Use a keyboard, or tap the on-screen keys on a phone or tablet. Type the letters in order. Clear a level with at least 80% accuracy to unlock the next one. Teachers with the Teacher Pack can start a class session with a custom word list.</p>
 <p><a href="https://jvea03.github.io/games/">Back to the Little Guy Arcade</a></p>
 </section>
 <script src="/games/playkit.js"></script>
+<script src="/games/scenes.js"></script>
 <script src="/games/polish.js"></script>
 </body>
 </html>

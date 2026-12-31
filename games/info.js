@@ -13,7 +13,7 @@
     'picnic-solitaire': [{ in: '#menu', cls: '' }],
     'little-mahjong': [{ in: '#menu', cls: '' }],
     'daily-sudoku': [{ in: '#home .row', cls: '' }],
-    'snack-merge': [{ in: '.card .bar', cls: '' }],
+    'snack-merge': [{ in: '#home .bar', cls: '' }],
     'kettle-corps': sheet, 'thunder-tugs': sheet, 'capes-of-comet-bay': sheet, 'drive-in-doomsday': sheet, 'bearhelm': sheet, 'gnarly-gnomes': sheet,
     'holdout-highway': [{ after: '#sheet #mus', cls: 'alt' }],
     'fern-fixes-it': [{ after: '#bmus' }, { after: '[data-a=music]' }],

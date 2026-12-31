@@ -1,10 +1,15 @@
 (() => {
   if (!window.PlayKit) return;
-  const key = 'lga-play-' + (location.pathname.split('/')[1] || 'game');
+  const folder = location.pathname.split('/')[1] || 'game';
+  const key = 'lga-play-' + folder;
   const set = PlayKit.settings(key);
   const help = document.body.dataset.help || 'Read the how to play notes, then start.';
+  const scene = document.body.dataset.scene || 'doodle';
+  const song = document.body.dataset.song || 'meadow';
   const app = document.getElementById('app') || document.getElementById('lga-stage');
   if (!app) return;
+  PlayKit.audio.theme(song);
+  if (window.PlayScenes) PlayScenes.mount(scene);
 
   const title = document.createElement('section');
   title.id = 'pk-title';
@@ -45,7 +50,7 @@
   const closePause = () => { pause.hidden = true; PlayKit.audio.music(true, set.get()); };
   document.getElementById('pk-pause-btn').onclick = openPause;
   document.getElementById('pk-resume').onclick = closePause;
-  document.getElementById('pk-quit').onclick = () => { closePause(); title.hidden = false; };
+  document.getElementById('pk-quit').onclick = () => { closePause(); title.hidden = false; PlayKit.audio.music(false); };
   document.getElementById('pk-how').onclick = () => how.showModal();
   document.getElementById('pk-start').onclick = () => {
     PlayKit.wake();
@@ -62,6 +67,13 @@
   window.PlayPolish = {
     settings: set,
     sound(name) { PlayKit.audio.play(name, set.get()); },
-    win() { PlayKit.audio.play('win', set.get()); PlayKit.burst(innerWidth / 2, innerHeight / 3, '#ffc72e'); },
+    win() {
+      PlayKit.audio.play('win', set.get());
+      PlayKit.burst(innerWidth / 2, innerHeight / 3, '#ffc72e', 22);
+      PlayKit.toast('You did it!');
+    },
+    lose() { PlayKit.audio.play('lose', set.get()); PlayKit.shake(); },
+    bump() { PlayKit.shake(); },
+    burst: PlayKit.burst,
   };
 })();

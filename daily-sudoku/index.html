@@ -39,27 +39,34 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
 </style>
 <script src="/games/analytics.js" defer></script>
 </head>
-<body data-help="Fill every row, column and box with 1 to 9. Today's puzzle is the same for everyone.">
+<body data-help="Fill every row, column and box with 1 to 9. Play today's puzzle, or work through 60 campaign puzzles in four chapters." data-scene="sudoku" data-song="study">
 <div id="lga-stage">
 <div id="app">
   <div class="top"><a href="/games/">Back to the arcade</a><strong>Daily Sudoku</strong></div>
   <section class="card" id="home">
     <h1>Daily Sudoku</h1>
     <p>Everyone gets the same sudoku today. The puzzle is built from the date on your device, and it has one solution.</p>
-    <p>Puzzle <b id="dailyNo"></b> · <span id="tier"></span> · Streak <b id="streak">0</b></p>
+    <p>Puzzle <b id="dailyNo"></b> · <span id="tier"></span> · Streak <b id="streak">0</b> · Campaign <b id="campN">0/60</b></p>
     <div class="row">
       <button class="go" id="playDaily" type="button">Play today's sudoku</button>
+      <button id="playCampaign" type="button">Campaign</button>
       <button id="easy" type="button">Easy</button>
       <button id="medium" type="button">Medium</button>
       <button id="hard" type="button">Hard</button>
     </div>
   </section>
+  <section class="card" id="campaign" hidden>
+    <h2>Campaign</h2>
+    <p>Four chapters, 15 puzzles each. Clear a puzzle to open the next.</p>
+    <div id="campList"></div>
+    <div class="row"><button id="campHome" type="button">Home</button></div>
+  </section>
   <section class="card" id="play" hidden>
     <h2 id="titlePlay">Daily Sudoku</h2>
-    <p>Time <b id="clock">0:00</b> · Mistakes <b id="mistakes">0</b></p>
+    <p>Time <b id="clock">0:00</b> · Mistakes <b id="mistakes">0</b> · Hints <b id="hints">0</b></p>
     <div id="grid" role="grid" aria-label="Sudoku grid"></div>
     <div class="pad" id="pad"><button id="erase" type="button">Erase</button></div>
-    <div class="row"><button id="pencil" type="button" aria-pressed="false">Pencil notes</button><button id="homeBtn" type="button">Home</button></div>
+    <div class="row"><button id="pencil" type="button" aria-pressed="false">Pencil notes</button><button id="hint" type="button">Hint</button><button id="homeBtn" type="button">Home</button></div>
   </section>
   <section class="card" id="over" hidden>
     <h2>Sudoku done</h2>
@@ -73,6 +80,7 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
   </section>
 </div>
 <script src="puzzle.js"></script>
+<script src="campaign.js"></script>
 <script src="game.js"></script>
 </div>
 <section id="lga-about">
@@ -83,6 +91,7 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
 <p><a href="https://jvea03.github.io/games/">Back to the Little Guy Arcade</a></p>
 </section>
 <script src="/games/playkit.js"></script>
+<script src="/games/scenes.js"></script>
 <script src="/games/polish.js"></script>
 </body>
 </html>

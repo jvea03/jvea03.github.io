@@ -39,14 +39,25 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
 </style>
 <script src="/games/analytics.js" defer></script>
 </head>
-<body data-help="Swipe or use arrows. Two matching snacks merge into the next picnic snack.">
+<body data-help="Swipe or use arrows. Two matching snacks merge. Clear picnic goals, try challenges, and unlock snack skins." data-scene="snack" data-song="meadow">
 <div id="lga-stage">
 <div id="app">
   <div class="top"><a href="/games/">Back to the arcade</a><strong>Snack Merge</strong></div>
-  <section class="card">
+  <section class="card" id="home">
     <h1>Snack Merge</h1>
-    <p>Score <b id="score">0</b> · Best <b id="best">0</b></p>
-    <div class="bar"><button class="go" id="new" type="button">New picnic</button><button id="undo" type="button">Undo</button></div>
+    <p>Best <b id="best">0</b>. Clear 20 picnic goals, then try the challenges.</p>
+    <div class="bar"><button class="go" id="endless" type="button">Endless picnic</button></div>
+    <h2>Goals</h2>
+    <div class="bar" id="levels"></div>
+    <h2>Challenges</h2>
+    <div class="bar" id="challenges"></div>
+    <h2>Skins</h2>
+    <div class="bar" id="skins"></div>
+  </section>
+  <section class="card" id="play" hidden>
+    <h1>Snack Merge</h1>
+    <p>Score <b id="score">0</b> · Best <b id="bestPlay">0</b> · Left <b id="clock">∞</b></p>
+    <div class="bar"><button class="go" id="new" type="button">New picnic</button><button id="undo" type="button">Undo</button><button id="homeBtn" type="button">Home</button></div>
     <div id="board" aria-label="Snack board"></div>
     <div class="pad">
       <span></span><button id="up" type="button" aria-label="Move up">Up</button><span></span>
@@ -57,6 +68,7 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
     <p id="status" role="status"></p>
   </section>
 </div>
+<script src="levels.js"></script>
 <script src="game.js"></script>
 </div>
 <section id="lga-about">
@@ -67,6 +79,7 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
 <p><a href="https://jvea03.github.io/games/">Back to the Little Guy Arcade</a></p>
 </section>
 <script src="/games/playkit.js"></script>
+<script src="/games/scenes.js"></script>
 <script src="/games/polish.js"></script>
 </body>
 </html>

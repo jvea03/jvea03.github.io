@@ -4,7 +4,7 @@
 :root{color-scheme:light;--ink:#14233f;--paper:#fff8e4;--sky:#7ad0ff;--sun:#ffc72e;--pink:#ff5d8f;--good:#1b6b3a}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{margin:0;min-height:100%;background:linear-gradient(#7ad0ff,#ffe08a);color:var(--ink);font:700 16px/1.4 Nunito,system-ui,sans-serif}
+html,body{margin:0;min-height:100%;background:transparent;color:var(--ink);font:700 16px/1.4 Nunito,system-ui,sans-serif}
 h1,h2{font-family:"Titan One",Nunito,sans-serif;font-weight:400;margin:0;line-height:1.05}
 button,a.btn{font:900 16px/1.2 Nunito,sans-serif;color:var(--ink);background:#fff;border:0;border-radius:14px;min-height:44px;padding:10px 14px;cursor:pointer;box-shadow:0 4px 0 #14233f55}
 button:focus-visible,a:focus-visible{outline:4px solid #e23744;outline-offset:2px}
@@ -20,6 +20,8 @@ button.go{background:var(--sun)}
 #stage{position:relative;height:min(42vh,280px);background:#16324f;border-radius:18px;overflow:hidden;margin-top:8px}
 .drop{position:absolute;transform:translateX(-50%);background:#fff;color:#14233f;border-radius:12px;padding:6px 10px;font-weight:900;font-size:22px;box-shadow:0 3px 0 #0004}
 .drop b{color:#c2185b}
+.drop.balloon{background:#ff5d8f;color:#fff;border-radius:50%;width:84px;height:84px;display:grid;place-items:center;padding:0}
+.beat{position:absolute;left:50%;top:12px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#ffc72e}
 #hud{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
 #prompt{font-size:28px;letter-spacing:.08em;text-align:center;margin:8px 0}
 #typed{color:#1a5fae}

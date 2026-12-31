@@ -39,7 +39,7 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
 </style>
 <script src="/games/analytics.js" defer></script>
 </head>
-<body data-help="Fill squares from the number clues. Mark empty squares with an x. Finish the daily doodle to share a spoiler-free result.">
+<body data-help="Fill squares from the number clues. Mark empty squares with an x. Play the daily doodle, or work through picture packs from 5 by 5 up to 15 by 15." data-scene="doodle" data-song="meadow">
 <div id="lga-stage">
 <div id="app">
   <div class="top">
@@ -50,11 +50,18 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
     <h1>Doodle Grid</h1>
     <p>A daily picture puzzle. Read the numbers, fill the squares, and find the hidden doodle. Everyone gets the same puzzle today.</p>
     <p>Puzzle <b id="dailyNo"></b> · <span id="dailyDate"></span></p>
-    <div class="stats"><span>Streak <b id="streak">0</b></span><span>Solved <b id="solvedN">0</b></span></div>
+    <div class="stats"><span>Streak <b id="streak">0</b></span><span>Daily solved <b id="solvedN">0</b></span><span>Pictures <b id="campN">0/48</b></span></div>
     <div class="row">
       <button class="go" id="playDaily" type="button">Play today's doodle</button>
+      <button id="playCampaign" type="button">Picture packs</button>
       <button id="playPractice" type="button">Practice puzzle</button>
     </div>
+  </section>
+  <section class="card" id="packs" hidden>
+    <h2>Picture packs</h2>
+    <p>Clear a pack to open the next one. Sizes grow from 5 by 5 to 15 by 15.</p>
+    <div id="packList"></div>
+    <div class="row"><button id="packHome" type="button">Home</button></div>
   </section>
   <section id="play" hidden>
     <div class="card">
@@ -84,16 +91,18 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
   </section>
 </div>
 <script src="puzzle.js"></script>
+<script src="pictures.js"></script>
 <script src="game.js"></script>
 </div>
 <section id="lga-about">
 <img src="/games/art/doodle.webp" alt="Doodle Grid cover art" width="1200" height="900">
 <h1>Doodle Grid</h1>
-<p>Doodle Grid is a daily nonogram, also called a picross or picture puzzle. The numbers beside each row and column tell you how many squares to fill. Finish the grid to reveal a hidden doodle. The puzzle is built from today's date on your device, so everyone gets the same one without an account or a server.</p>
+<p>Doodle Grid is a daily nonogram, also called a picross or picture puzzle. The numbers beside each row and column tell you how many squares to fill. Finish the grid to reveal a hidden doodle. The daily puzzle is built from today's date on your device, so everyone gets the same one without an account or a server. Picture packs add 48 more doodles, from 5 by 5 up to 15 by 15.</p>
 <p><strong>How to play:</strong> Tap a square to fill it, or switch to Mark empty to put an × on a square you know is blank. Arrow keys move, Space fills, and X switches modes. A hint fills one correct square. When you finish the daily puzzle you can copy a spoiler-free result that shows hints, mistakes and time, not the picture.</p>
 <p><a href="https://jvea03.github.io/games/">Back to the Little Guy Arcade</a></p>
 </section>
 <script src="/games/playkit.js"></script>
+<script src="/games/scenes.js"></script>
 <script src="/games/polish.js"></script>
 </body>
 </html>
