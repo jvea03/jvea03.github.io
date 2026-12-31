@@ -38,6 +38,12 @@ const fallenSaves = () => new Promise(done => {
 // The arcade's sections, in order. Each game names one in `cat`; a game without one goes under More games.
 const CATS = { action: 'Action', adventure: 'Adventure', jump: 'Jump and run', racing: 'Racing', sports: 'Sports', fight: 'Fighting', arcade: 'Arcade', puzzle: 'Puzzle and strategy', word: 'Word games', learn: 'Learning' };
 const GAMES = [
+  { id: 'doodle', cat: 'puzzle', name: 'Doodle Grid', url: '/doodle-grid/', art: 'doodle', fresh: true,
+    keep: ['doodle-grid-1'],
+    added: '2026-12-31', find: 'daily puzzle nonogram picross picture logic grid doodle crossword numbers clues share streak',
+    how: 'Phone, tablet, mouse or keyboard',
+    earn: '1 star for each of the first 20 daily puzzles you solve, 2 for a 3-day streak, 3 for a 7-day streak and 5 for a 14-day streak.',
+    stars() { const s = json('doodle-grid-1'), n = Object.keys(s.solved || {}).length, k = +s.streak || 0; return Math.min(20, n) + (k >= 3 ? 2 : 0) + (k >= 7 ? 3 : 0) + (k >= 14 ? 5 : 0); } },
   { id: 'launch', cat: 'racing', name: 'Launch Legends', url: '/launch-legends/', art: 'launch', fresh: true,
     keep: { godot: 'Launch Legends' },
     added: '2026-12-29', find: 'car cars driving racing race stunt stunts jump flip ramp slingshot truck monster kart garage upgrade 3d',
