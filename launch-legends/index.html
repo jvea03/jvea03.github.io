@@ -1,12 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html class="lga-seo" lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Launch Legends</title>
-<meta name="description" content="Load a slingshot, launch your car and drive, jump and flip through six giant worlds. A 3D driving game, free in your browser.">
-<link rel="canonical" href="https://jvea03.github.io/launch-legends/">
-
 <meta name="theme-color" content="#101a33">
 <link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
@@ -22,8 +18,36 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-ac
 @media(orientation:portrait) and (max-width:600px) and (pointer:coarse){#turn{display:flex}}
 </style>
 <script src="/games/info.js" defer></script>
+<title>Launch Legends: 3D Stunt Driving | Free Online Game</title>
+<meta name="description" content="Load a slingshot, launch your car and drive, jump and flip through six giant worlds. Earn medals in this free 3D stunt driving game in your browser.">
+<link rel="canonical" href="https://jvea03.github.io/launch-legends/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Launch Legends: 3D Stunt Driving | Free Online Game">
+<meta property="og:description" content="Load a slingshot, launch your car and drive, jump and flip through six giant worlds. Earn medals in this free 3D stunt driving game in your browser.">
+<meta property="og:url" content="https://jvea03.github.io/launch-legends/">
+<meta property="og:image" content="https://jvea03.github.io/games/art/launch.webp">
+<meta property="og:image:alt" content="Launch Legends cover art">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="900">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Launch Legends: 3D Stunt Driving | Free Online Game">
+<meta name="twitter:description" content="Load a slingshot, launch your car and drive, jump and flip through six giant worlds. Earn medals in this free 3D stunt driving game in your browser.">
+<meta name="twitter:image" content="https://jvea03.github.io/games/art/launch.webp">
+<meta name="twitter:image:alt" content="Launch Legends cover art">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Launch Legends","description":"Load a slingshot, launch your car and drive, jump and flip through six giant worlds. Earn medals in this free 3D stunt driving game in your browser.","url":"https://jvea03.github.io/launch-legends/","image":"https://jvea03.github.io/games/art/launch.webp","genre":"Racing","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","publisher":{"@type":"Organization","name":"The Little Guy Games"},"isAccessibleForFree":true,"playMode":"SinglePlayer"}</script>
+<style id="lga-landing-css">
+html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:hidden!important;overflow-y:auto!important}
+#lga-stage{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;transform:translateZ(0)}
+#lga-about{box-sizing:border-box;max-width:760px;margin:0 auto;padding:20px 16px 32px;font:600 16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#14233f;background:#fff8e4}
+#lga-about h1,#lga-about h2{margin:0 0 8px;font-size:1.35rem;line-height:1.2}
+#lga-about p{margin:0 0 10px}
+#lga-about img{display:block;width:min(280px,100%);height:auto;border-radius:12px;margin:0 0 12px}
+#lga-about a{color:#1a5fae}
+</style>
 </head>
 <body>
+<div id="lga-stage">
+
 <canvas id="canvas">This browser cannot show the game.</canvas>
 <div id="status"><h1><span>Launch</span>Legends</h1><div id="bar"><i></i></div><div id="notice" role="status">Loading</div><a href="/games/">Back to the arcade</a></div>
 <div id="turn"><svg viewBox="0 0 48 48" fill="none" stroke="#ffc52e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="19" width="36" height="21" rx="4"/><path d="M12 12a16 16 0 0 1 24 0M36 5v7h-7"/></svg>Turn your phone sideways to drive.</div>
@@ -47,6 +71,14 @@ else new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensure
   .then(() => status.remove(), e => fail('The game could not start. Check your connection and reload the page. (' + (e && e.message || e) + ')'));
 addEventListener('contextmenu', e => e.preventDefault());
 </script>
+</div><!--lga-stage-->
+<section id="lga-about">
+<img src="https://jvea03.github.io/games/art/launch.webp" alt="Launch Legends cover art" width="1200" height="900">
+<h2>Launch Legends</h2>
+<p>Launch Legends is a 3D driving game. You load a slingshot, launch a car, then drive, jump and flip through six giant worlds. Earn coins to buy and upgrade vehicles, and chase medals on each map.</p>
+<p><strong>How to play:</strong> Play on a phone or tablet held sideways, or with a keyboard or controller. Hold the device sideways on a phone.</p>
+<p><a href="https://jvea03.github.io/games/">Back to the Little Guy Arcade</a></p>
+</section>
 </body>
 </html>
 
