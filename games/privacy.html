@@ -15,13 +15,14 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://jvea03.github.io/games/privacy.html">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; font-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com; connect-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com; base-uri 'self'; form-action 'self'">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/nunito-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/titan-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="arcade.css?v=6">
+<script src="analytics.js" defer></script>
 </head>
 <body>
   <header class="band top">
@@ -48,6 +49,9 @@
 
       <h2>Play counts</h2>
       <p>We count how many times each ranked game is opened, but not who opened it. The count is one shared number per game.</p>
+
+      <h2>Google Analytics</h2>
+      <p>The arcade and the games hosted with it use Google Analytics for anonymous, aggregate usage statistics, such as page views and which games are opened. Ad personalization and Google signals are turned off. Analytics is not sent a username, email or player id. Google’s privacy policy is at <a href="https://policies.google.com/privacy">policies.google.com/privacy</a>.</p>
 
       <h2>Fonts</h2>
       <p>The arcade pages load Nunito and Titan One from this site. They are not requested from Google Fonts.</p>

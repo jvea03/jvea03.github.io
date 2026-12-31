@@ -1,18 +1,43 @@
 <!doctype html>
-<html lang="en">
+<html class="lga-seo" lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#35304f">
-<title>Scrapyard Showdown</title>
-<meta name="description" content="Build a ridiculous battle vehicle from junk and bonk your way to victory in a 3D demolition derby.">
-<link rel="canonical" href="https://jvea03.github.io/scrapyard-showdown/">
-
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23ffc72e'/><circle cx='16' cy='16' r='6' fill='%2335304f'/></svg>">
 <link rel="stylesheet" href="style.css">
 <script src="/games/info.js" defer></script>
+<title>Scrapyard Showdown: Demolition Derby | Free Online Game</title>
+<meta name="description" content="Build a battle vehicle from junk and smash rivals in a 3D demolition derby. Ram sides, grab wrenches and survive the rust storm. Free online.">
+<link rel="canonical" href="https://jvea03.github.io/scrapyard-showdown/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Scrapyard Showdown: Demolition Derby | Free Online Game">
+<meta property="og:description" content="Build a battle vehicle from junk and smash rivals in a 3D demolition derby. Ram sides, grab wrenches and survive the rust storm. Free online.">
+<meta property="og:url" content="https://jvea03.github.io/scrapyard-showdown/">
+<meta property="og:image" content="https://jvea03.github.io/games/art/scrapyard.webp">
+<meta property="og:image:alt" content="Scrapyard Showdown cover art">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="900">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Scrapyard Showdown: Demolition Derby | Free Online Game">
+<meta name="twitter:description" content="Build a battle vehicle from junk and smash rivals in a 3D demolition derby. Ram sides, grab wrenches and survive the rust storm. Free online.">
+<meta name="twitter:image" content="https://jvea03.github.io/games/art/scrapyard.webp">
+<meta name="twitter:image:alt" content="Scrapyard Showdown cover art">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Scrapyard Showdown","description":"Build a battle vehicle from junk and smash rivals in a 3D demolition derby. Ram sides, grab wrenches and survive the rust storm. Free online.","url":"https://jvea03.github.io/scrapyard-showdown/","image":"https://jvea03.github.io/games/art/scrapyard.webp","genre":"Racing","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","publisher":{"@type":"Organization","name":"The Little Guy Games"},"isAccessibleForFree":true,"playMode":"SinglePlayer"}</script>
+<style id="lga-landing-css">
+html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:hidden!important;overflow-y:auto!important}
+#lga-stage{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;transform:translateZ(0)}
+#lga-about{box-sizing:border-box;max-width:760px;margin:0 auto;padding:20px 16px 32px;font:600 16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#14233f;background:#fff8e4}
+#lga-about h1,#lga-about h2{margin:0 0 8px;font-size:1.35rem;line-height:1.2}
+#lga-about p{margin:0 0 10px}
+#lga-about img{display:block;width:min(280px,100%);height:auto;border-radius:12px;margin:0 0 12px}
+#lga-about a{color:#1a5fae}
+</style>
+<script src="/games/analytics.js" defer></script>
 </head>
 <body>
+<div id="lga-stage">
+
 <canvas id="view" aria-label="Scrapyard Showdown"></canvas>
 
 <div id="hud" hidden>
@@ -38,9 +63,9 @@
   </div>
   <!-- Attack buttons: always on screen, for mouse, finger, or just to see what is ready. -->
   <div id="acts">
-    <button class="act" id="t-fire" tabindex="-1" aria-label="Front weapon"><img alt=""><s></s><em></em><kbd>E</kbd><span></span></button>
-    <button class="act" id="t-rear" tabindex="-1" aria-label="Rear weapon"><img alt=""><s></s><em></em><kbd>Q</kbd><span></span></button>
-    <button class="act" id="t-ability" tabindex="-1" aria-label="Special"><img alt=""><s></s><em></em><kbd>Shift</kbd><span></span></button>
+    <button class="act" id="t-fire" tabindex="-1" aria-label="Front weapon"><img alt="Scrapyard Showdown"><s></s><em></em><kbd>E</kbd><span></span></button>
+    <button class="act" id="t-rear" tabindex="-1" aria-label="Rear weapon"><img alt="Scrapyard Showdown"><s></s><em></em><kbd>Q</kbd><span></span></button>
+    <button class="act" id="t-ability" tabindex="-1" aria-label="Special"><img alt="Scrapyard Showdown"><s></s><em></em><kbd>Shift</kbd><span></span></button>
     <button class="act" id="t-brake" tabindex="-1" aria-label="Handbrake"><i></i><kbd>Space</kbd><span>Drift</span></button>
   </div>
   <div id="bossbar" hidden><b id="bossname"></b><div><i id="bossfill"></i></div></div>
@@ -72,5 +97,13 @@
 <script src="js/garage.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/main.js"></script>
+</div><!--lga-stage-->
+<section id="lga-about">
+<img src="https://jvea03.github.io/games/art/scrapyard.webp" alt="Scrapyard Showdown cover art" width="1200" height="900">
+<h1>Scrapyard Showdown</h1>
+<p>Scrapyard Showdown is a 3D demolition derby. Build a battle vehicle from junk in the garage, then ram rivals, fly off ramps and win derbies. Hit with your nose into their side. Late in a derby the rust storm closes in, so stay inside it.</p>
+<p><strong>How to play:</strong> On a keyboard, drive with W A S D or arrows, hold Space for the handbrake, use E and Q for weapons, Shift for special, R to unstick and C for the camera. On a phone, turn sideways: left thumb drives, right thumb uses the attack buttons.</p>
+<p><a href="https://jvea03.github.io/games/">Back to the Little Guy Arcade</a></p>
+</section>
 </body>
 </html>

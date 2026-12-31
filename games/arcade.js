@@ -393,6 +393,7 @@
     const a = e.target.closest('a[data-game]'), g = a && GAMES.find(x => x.id === a.dataset.game);
     if (!g) return;
     played(g);
+    if (typeof gtag === 'function') gtag('event', 'game_open', { game_id: g.id, transport_type: 'beacon' });
     // A game opened before its save has arrived would start a new one, so wait a moment for it.
     if (settling && player && player.login && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); go(g.url); }
   });
@@ -487,8 +488,12 @@
   }
   $('which').append(new Option('All games', 'all'), ...RANKED.map(g => new Option(g.name, g.id)));
   $('which').onchange = e => { boardId = e.target.value; $('rows').replaceChildren(); board(); };
-  $('alldev').onclick = () => { phoneOnly = false; draw(); };
-  $('phonedev').onclick = () => { phoneOnly = true; draw(); };
+  $('alldev').onclick = () => { phoneOnly = false; draw(); if (typeof gtag === 'function') gtag('event', 'category_filter', { filter: 'all' }); };
+  $('phonedev').onclick = () => { phoneOnly = true; draw(); if (typeof gtag === 'function') gtag('event', 'category_filter', { filter: 'phone' }); };
+  $('jump').addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#cat-"]');
+    if (a && typeof gtag === 'function') gtag('event', 'category_filter', { filter: a.getAttribute('href').slice(5) });
+  });
 
   let draft;
   const show = () => { $('draft').textContent = nameOf(draft); $('oops').textContent = ''; };
