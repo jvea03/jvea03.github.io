@@ -11,8 +11,6 @@ import json
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
-
 ROOT = Path(__file__).resolve().parents[2]
 GAMES = ROOT / "games"
 OUT = GAMES / "og"
@@ -20,18 +18,43 @@ MANIFEST = GAMES / "games.json"
 W, H = 1200, 630
 
 
+def jpeg_size(path: Path):
+    data = path.read_bytes()
+    if data[:2] != b"\xff\xd8":
+        raise ValueError(f"{path.name} is not a JPEG")
+    i = 2
+    while i < len(data) - 8:
+        if data[i] != 0xFF:
+            i += 1
+            continue
+        marker = data[i + 1]
+        if marker in (0xC0, 0xC1, 0xC2):
+            height = int.from_bytes(data[i + 5:i + 7], "big")
+            width = int.from_bytes(data[i + 7:i + 9], "big")
+            return width, height
+        if marker in (0xD8, 0xD9) or marker == 0x01 or 0xD0 <= marker <= 0xD7:
+            i += 2
+            continue
+        length = int.from_bytes(data[i + 2:i + 4], "big")
+        i += 2 + length
+    raise ValueError(f"Could not read size of {path.name}")
+
+
 def font(size, bold=True):
+    from PIL import ImageFont
     path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
     return ImageFont.truetype(path, size)
 
 
-def cover_image(cover: str) -> Image.Image:
+def cover_image(cover: str):
+    from PIL import Image
     src = GAMES / "art" / f"{cover}.webp"
     im = Image.open(src).convert("RGB")
     return im
 
 
-def fit_cover(im: Image.Image, box):
+def fit_cover(im, box):
+    from PIL import Image
     tw, th = box
     scale = max(tw / im.width, th / im.height)
     nw, nh = int(im.width * scale), int(im.height * scale)
@@ -57,7 +80,8 @@ def wrap(draw, text, fnt, width):
     return lines[:3]
 
 
-def paint(title: str, cover: Image.Image | None, subtitle: str) -> Image.Image:
+def paint(title: str, cover, subtitle: str):
+    from PIL import Image, ImageDraw, ImageFilter
     canvas = Image.new("RGB", (W, H), "#5fbafa")
     draw = ImageDraw.Draw(canvas)
     for y in range(H):
@@ -117,14 +141,13 @@ def main():
             if not dest.exists():
                 missing.append(str(dest.relative_to(ROOT)))
                 continue
-            im = Image.open(dest)
-            if im.size != (W, H):
-                missing.append(f"{dest.name} is {im.size}, expected {(W, H)}")
+            size = jpeg_size(dest)
+            if size != (W, H):
+                missing.append(f"{dest.name} is {size}, expected {(W, H)}")
             continue
-        if dest.exists():
-            im = Image.open(dest)
-            if im.size == (W, H):
-                continue
+        if dest.exists() and jpeg_size(dest) == (W, H):
+            continue
+        from PIL import Image
         art = cover_image(cover) if cover else Image.open(GAMES / "art" / "share.jpg").convert("RGB")
         paint(title, art if cover else art, subtitle).save(dest, "JPEG", quality=82, optimize=True, progressive=True)
         print(dest.relative_to(ROOT))
