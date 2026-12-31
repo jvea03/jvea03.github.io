@@ -36,7 +36,7 @@ const fallenSaves = () => new Promise(done => {
   } catch { done([]); }
 });
 // The arcade's sections, in order. Each game names one in `cat`; a game without one goes under More games.
-const CATS = { action: 'Action', adventure: 'Adventure', jump: 'Jump and run', racing: 'Racing', sports: 'Sports', fight: 'Fighting', arcade: 'Arcade', puzzle: 'Puzzle and strategy', learn: 'Learning' };
+const CATS = { action: 'Action', adventure: 'Adventure', jump: 'Jump and run', racing: 'Racing', sports: 'Sports', fight: 'Fighting', arcade: 'Arcade', puzzle: 'Puzzle and strategy', word: 'Word games', learn: 'Learning' };
 const GAMES = [
   { id: 'launch', cat: 'racing', name: 'Launch Legends', url: '/launch-legends/', art: 'launch', fresh: true,
     keep: { godot: 'Launch Legends' },
@@ -180,7 +180,7 @@ const GAMES = [
     how: 'Phone, tablet or keyboard',
     earn: '1 star for each of the 30 levels you finish.',
     stars() { return Object.keys(json('lga-midnight-museum').g || {}).filter(k => /^L\d+$/.test(k)).length; } },
-  { id: 'wordsmith', cat: 'puzzle', name: 'The Last Wordsmith', url: '/the-last-wordsmith/', art: 'wordsmith', fresh: true,
+  { id: 'wordsmith', cat: 'word', name: 'The Last Wordsmith', url: '/the-last-wordsmith/', art: 'wordsmith', fresh: true,
     keep: ['the-last-wordsmith-save', 'lga-the-last-wordsmith'],
     added: '2026-12-29', find: 'word words letters spelling rpg fantasy magic spell adventure story boss dungeon paper book',
     how: 'Phone, tablet or keyboard',
