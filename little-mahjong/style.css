@@ -1,0 +1,24 @@
+@font-face{font-family:Nunito;src:url("/games/fonts/nunito-700.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Nunito;src:url("/games/fonts/nunito-900.woff2") format("woff2");font-weight:900;font-display:swap}
+@font-face{font-family:"Titan One";src:url("/games/fonts/titan-one.woff2") format("woff2");font-weight:400;font-display:swap}
+:root{color-scheme:light;--ink:#14233f;--paper:#fff8e4;--felt:#1f7a4d;--sun:#ffc72e}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;background:var(--felt);color:#fff;font:700 16px/1.4 Nunito,system-ui,sans-serif}
+h1,h2{font-family:"Titan One",Nunito,sans-serif;font-weight:400;margin:0}
+button{font:900 15px/1.2 Nunito,sans-serif;color:var(--ink);background:#fff;border:0;border-radius:12px;min-height:44px;padding:8px 12px;cursor:pointer}
+button:focus-visible,.tile:focus-visible{outline:3px solid #ffc72e;outline-offset:2px}
+button.go{background:var(--sun)}
+#lga-stage #app{min-height:100%;height:100%;overflow:auto;padding:8px}
+.top{display:flex;justify-content:space-between;gap:8px}
+.top a{color:#fff;font-weight:900}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#board{position:relative;width:min(100%,460px);height:300px;margin:8px auto;touch-action:manipulation}
+.tile{position:absolute;width:48px;height:58px;border:2px solid #14233f;border-radius:8px;background:#fff8e4;color:var(--ink);font-size:24px;display:grid;place-items:center;box-shadow:2px 3px 0 #0d3d28;padding:0;min-height:0}
+.tile.free{box-shadow:2px 3px 0 #0d3d28,0 0 0 2px #ffc72e}
+.tile.sel{background:#ffe08a}
+.tile.gone{visibility:hidden}
+#menu{background:var(--paper);color:var(--ink);border-radius:18px;padding:14px;margin-top:8px}
+#status{min-height:1.3em}
+@media (max-width:430px){#board{width:100%}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
