@@ -56,9 +56,9 @@ The words come from `earn` and `how` in `games.js`. Boot Brawl, Clobberball, Lau
 These steps are in the Firebase and Google Cloud consoles. The site keeps working if they are left undone, except that the new rules must be published with the matching deploy.
 
 1. Firestore Database > Rules: paste `games/firestore.rules` and publish. Do this before or together with the site deploy. The new rules expect every ranked game id, a write timestamp `u`, and smaller save documents.
-2. App Check: register the web app with reCAPTCHA v3, copy the site key into `appCheckSiteKey` in `games/config.js`, and copy the Firebase app id into `appId`. Until both are set, App Check stays off.
-3. After App Check is confirmed working, turn on enforcement for Authentication and Cloud Firestore.
-4. Google Cloud > APIs & Services > Credentials: restrict the browser API key to `jvea03.github.io/*` and the Identity Toolkit, Token Service, Firestore and App Check APIs.
+2. App Check is registered with the reCAPTCHA Enterprise provider (Google Cloud Fraud Defense). The site key and app id are already in `games/config.js`. If a token cannot be fetched, requests still go out without it, because enforcement is off.
+3. After App Check metrics look good, turn on enforcement for Authentication and Cloud Firestore.
+4. Google Cloud > APIs & Services > Credentials: restrict the browser API key to `jvea03.github.io/*` and the Identity Toolkit, Token Service, Firestore, App Check and reCAPTCHA Enterprise APIs.
 5. Set a budget and usage alerts on the Firebase / Google Cloud project so a burst of writes is noticed.
 
 ## Limits

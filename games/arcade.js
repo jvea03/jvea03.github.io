@@ -46,14 +46,14 @@
   let player = json('lga-player');   // { a, b, n, uid, refresh }, and with an account `login` (what they log in with) `user` (their username) and `mail` (an email that waits to be confirmed)
   if (!player.uid) player = null;
   let token = '', until = 0, moved = '';   // moved: this browser was logged out while that email was waiting
-  // App Check stays off until config.js has both a site key and an app id, so the live site keeps working before that setup.
+  // App Check uses reCAPTCHA Enterprise (Google Cloud Fraud Defense). Enforcement is off, so a failed token fetch still lets the request go out.
   let appCheck = '', appCheckUntil = 0, appCheckWait = null;
   const appCheckOn = !!(cfg.appCheckSiteKey && cfg.appId);
   function loadRecaptcha() {
-    if (window.grecaptcha) return Promise.resolve();
+    if (window.grecaptcha && grecaptcha.enterprise) return Promise.resolve();
     return new Promise((ok, no) => {
       const s = document.createElement('script');
-      s.src = 'https://www.google.com/recaptcha/api.js?render=' + encodeURIComponent(cfg.appCheckSiteKey);
+      s.src = 'https://www.google.com/recaptcha/enterprise.js?render=' + encodeURIComponent(cfg.appCheckSiteKey);
       s.onload = ok; s.onerror = no; document.head.append(s);
     });
   }
@@ -62,16 +62,21 @@
     if (appCheck && Date.now() < appCheckUntil) return appCheck;
     if (appCheckWait) return appCheckWait;
     appCheckWait = (async () => {
-      await loadRecaptcha();
-      await new Promise(r => grecaptcha.ready(r));
-      const recaptcha = await grecaptcha.execute(cfg.appCheckSiteKey, { action: 'arcade' });
-      const d = await (await fetch(`https://firebaseappcheck.googleapis.com/v1/projects/${cfg.projectId}/apps/${cfg.appId}:exchangeRecaptchaV3Token`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ recaptcha_v3_token: recaptcha }),
-      })).json();
-      appCheck = d.token || '';
-      appCheckUntil = Date.now() + 50 * 60 * 1000;
-      return appCheck;
+      try {
+        await loadRecaptcha();
+        await new Promise(r => grecaptcha.enterprise.ready(r));
+        const recaptcha = await grecaptcha.enterprise.execute(cfg.appCheckSiteKey, { action: 'arcade' });
+        const r = await fetch(`https://firebaseappcheck.googleapis.com/v1/projects/${cfg.projectId}/apps/${cfg.appId}:exchangeRecaptchaEnterpriseToken?key=${cfg.apiKey}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ recaptchaEnterpriseToken: recaptcha }),
+        });
+        const d = await r.json();
+        if (!r.ok || !d.token) return '';
+        appCheck = d.token;
+        const ttl = /^(\d+)s$/.exec(d.ttl || '');
+        appCheckUntil = Date.now() + Math.max(60, (ttl ? +ttl[1] : 1800) - 60) * 1000;
+        return appCheck;
+      } catch { return ''; }
     })().finally(() => { appCheckWait = null; });
     return appCheckWait;
   }
