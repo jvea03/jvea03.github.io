@@ -37,6 +37,7 @@ let emu;
 if (!process.env.FIRESTORE_EMULATOR_HOST) {
   emu = spawn('npx', ['firebase', 'emulators:start', '--only', 'firestore,auth', '--project', 'little-guy-arcade'], { cwd: ROOT, stdio: 'pipe' });
   await waitFor('http://127.0.0.1:8080/');
+  await waitFor('http://127.0.0.1:9099/');
 }
 
 const browser = await puppeteer.launch({ executablePath: chrome, args: ['--no-sandbox', '--disable-gpu'], headless: true });
@@ -103,7 +104,17 @@ try {
   await page.click('#join');
   await page.waitForSelector('#pick[open]');
   await page.click('#use');
-  await page.waitForFunction(() => document.getElementById('who') && document.getElementById('who').textContent !== 'Your stars', { timeout: 15000 });
+  await page.waitForFunction(() => {
+    const who = document.getElementById('who');
+    const oops = document.getElementById('oops');
+    return (who && who.textContent !== 'Your stars') || (oops && oops.textContent);
+  }, { timeout: 20000 });
+  const joinState = await page.evaluate(() => ({
+    who: document.getElementById('who').textContent,
+    oops: document.getElementById('oops').textContent,
+    player: localStorage.getItem('lga-player'),
+  }));
+  if (joinState.who === 'Your stars') throw new Error('join failed: ' + (joinState.oops || 'no player name') + ' ' + joinState.player);
   const uid = await page.evaluate(() => JSON.parse(localStorage.getItem('lga-player')).uid);
   const score = await fetch(`http://127.0.0.1:8080/v1/projects/little-guy-arcade/databases/(default)/documents/players/${uid}/scores/hotel`);
   if (!score.ok) {

@@ -59,7 +59,10 @@
   async function getToken() {
     if (token && Date.now() < until) return token;
     if (wait) return wait;
-    wait = fetchToken().finally(() => { wait = null; });
+    wait = Promise.race([
+      fetchToken(),
+      new Promise(resolve => setTimeout(() => resolve(''), 4000)),
+    ]).finally(() => { wait = null; });
     return wait;
   }
 
