@@ -14,7 +14,8 @@ const SORRY = {
   cart: ['Your dinner has arrived.', 'Room service apologises to the trolley.'], plate: ['You asked for a side plate.', 'Please return the plate when you are done.'],
   bite: ['That door is staff only. It ate the staff.', 'Wrong room. Right menu.'], water: ['You are now machine washed.', 'Towels are extra.'],
   anvil: ['No running means no running.', 'The lifeguard has excellent aim.'], pile: ['Your laundry is ready. It was ready for you.'],
-  twin: ['You really should talk to yourself more.', 'You have met you. It did not go well.'], bags: ['Your luggage has arrived.', 'We found your bags.'], bill: ['Payment received.', 'Late checkout fee: you.'],
+  twin: ['You really should talk to yourself more.', 'You have met you. It did not go well.'], bags: ['Your luggage has arrived.', 'We found your bags.'], barrel: ['A fine vintage. It rolled over you.', 'Please do not hug the barrels.'], ball: ['That was the decoration. It is very heavy.', 'Time flies. So do you.'], icicle: ['The ice machine is working again.', 'You ordered something cold.'],
+  bill: ['Payment received.', 'Late checkout fee: you.'],
 };
 const say = (a, b = '') => { $('n1').textContent = a; $('n2').textContent = b; $('note').classList.add('on'); }, hush = () => $('note').classList.remove('on');
 
@@ -42,7 +43,7 @@ function music() {
   while (beat < ac.currentTime + .25) {
     const w = beat - ac.currentTime, i = tick % 16, ch = CHORDS[(tick / 16 | 0) % 4], sad = room >= 20 ? .944 : 1;
     if ([0, 6, 8, 14].includes(i)) tone(ch[4] * sad * (i === 8 ? 1.5 : 1), ch[4] * sad, .3, 'triangle', .75, w, band); if ([0, 3, 6, 10, 12].includes(i)) ch.slice(0, 4).forEach(f => tone(f * sad, f * sad, .16, 'triangle', .13, w, band)); hiss(7000, .03, i % 4 ? .07 : .15, w, band, 'highpass');
-    const m = TUNE[(i + (tick / 64 | 0) % 2 * 3) % 16]; if (m && (tick / 16 | 0) % 8 > 1) tone(ch[m - 1] * 2 * sad, ch[m - 1] * 2 * sad, .3, 'sine', .3, w, band); tick++; beat += .125 - (room / 5 | 0) * .004;
+    const m = TUNE[(i + (tick / 64 | 0) % 2 * 3) % 16]; if (m && (tick / 16 | 0) % 8 > 1) tone(ch[m - 1] * 2 * sad, ch[m - 1] * 2 * sad, .3, 'sine', .3, w, band); tick++; beat += .125 - Math.min(7, room / 15) * .004;
   }
 }
 
@@ -113,7 +114,7 @@ const pause = () => { if (state === 'play') { show('pause'); $('resume').focus({
 function play(n) { wake(); SFX.bell(); through(() => { enter(n); show('play'); }); if (document.activeElement) document.activeElement.blur(); }
 function lift() {
   $('list').replaceChildren(...View.THEMES.map((t, f) => { const d = document.createElement('div'), h = document.createElement('h3'); d.className = 'storey'; h.textContent = t.name; d.append(h); for (let i = f * 5; i < f * 5 + 5; i++) { const b = document.createElement('button'); b.textContent = View.num(i); b.disabled = i > save.u; b.className = save.s[i] ? 'done' : ''; b.setAttribute('aria-label', `Room ${View.num(i)}, ${i > save.u ? 'locked' : ROOMS[i].n + (save.s[i] ? ', finished' : '')}`); b.onclick = () => play(i); d.append(b); } return d; }));
-  $('lift').hidden = false;
+  $('lift').hidden = false; $('list').querySelectorAll('button')[save.u].scrollIntoView({ block: 'center' });
 }
 $('go').onclick = () => play(nextRoom()); $('map').onclick = $('pick').onclick = $('again').onclick = lift; $('close').onclick = () => { $('lift').hidden = true; };
 $('tPause').onclick = pause; $('resume').onclick = resume; $('quit').onclick = $('home').onclick = () => through(() => show('menu'));
