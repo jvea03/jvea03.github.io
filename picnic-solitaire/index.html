@@ -9,6 +9,7 @@
 <link rel="preload" href="/games/fonts/nunito-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/games/fonts/titan-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/games/playkit.css">
 <script src="/games/info.js" defer></script>
 <title>Picnic Solitaire: Klondike Card Game | Free Online Game</title>
 <meta name="description" content="Play classic Klondike solitaire on a picnic blanket. Stack strawberry, lemon, blueberry and leaf cards, draw one or three, and fill four baskets. Free online.">
@@ -38,7 +39,7 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
 </style>
 <script src="/games/analytics.js" defer></script>
 </head>
-<body>
+<body data-help="Pick Klondike, FreeCell, Pyramid or TriPeaks. Daily deals, stats and unlockable picnic themes keep a longer game going." data-scene="picnic" data-song="meadow">
 <div id="lga-stage">
 <div id="app">
   <div class="top"><a href="/games/">Back to the arcade</a><strong>Picnic Solitaire</strong></div>
@@ -48,8 +49,14 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
     <button id="undo" type="button">Undo</button>
     <button id="auto" type="button">Send aces up</button>
     <button id="peek" type="button">Picnic peek</button>
+    <button id="freecell" type="button">FreeCell</button>
+    <button id="pyramid" type="button">Pyramid</button>
+    <button id="tripeaks" type="button">TriPeaks</button>
+    <button id="daily" type="button">Daily deal</button>
   </div>
   <p id="status" role="status"></p>
+  <p id="stats"></p>
+  <div class="bar" id="themes" aria-label="Picnic themes"></div>
   <div class="table" id="toprow" aria-label="Stock, waste and baskets"></div>
   <div class="table" id="tableau" aria-label="Tableau" style="margin-top:10px"></div>
   <div id="menu">
@@ -62,9 +69,12 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
 <section id="lga-about">
 <img src="/games/art/picnic.webp" alt="Picnic Solitaire cover art" width="1200" height="900">
 <h1>Picnic Solitaire</h1>
-<p>Picnic Solitaire is Klondike solitaire with a picnic twist. The four suits are strawberry, lemon, blueberry and leaf. Build the seven columns downward in alternating colors, and send cards of one suit up to the baskets from ace to king. Draw one card or three. Once each deal you can use Picnic peek to look at one hidden card.</p>
+<p>Picnic Solitaire is a picnic card table with four games: Klondike, FreeCell, Pyramid and TriPeaks. The four suits are strawberry, lemon, blueberry and leaf. Daily deals, win stats and unlockable table themes give the game a longer picnic.</p>
 <p><strong>How to play:</strong> Tap a face-up card, then tap the column or basket it can move to. Tap the stock to draw. Undo takes back a move. Works with touch, mouse and keyboard focus on a phone or computer.</p>
 <p><a href="https://jvea03.github.io/games/">Back to the Little Guy Arcade</a></p>
 </section>
+<script src="/games/playkit.js"></script>
+<script src="/games/scenes.js"></script>
+<script src="/games/polish.js"></script>
 </body>
 </html>

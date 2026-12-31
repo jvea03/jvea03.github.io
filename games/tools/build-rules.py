@@ -53,9 +53,9 @@ service cloud.firestore {{
     function validAccount(d) {{
       return d.keys().hasOnly(['g', 'v', 'u']) && d.keys().hasAll(['g', 'v', 'u'])
         && stamped(d)
-        && d.g is map && d.g.size() <= 40 && d.g.keys().hasOnly(gameIds())
+        && d.g is map && d.g.size() <= 80 && d.g.keys().hasOnly(gameIds())
         && {account_checks}
-        && d.v is map && d.v.size() <= 40 && d.v.keys().hasOnly(gameIds());
+        && d.v is map && d.v.size() <= 80 && d.v.keys().hasOnly(gameIds());
     }}
     match /players/{{uid}} {{
       allow get: if true;

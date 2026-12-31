@@ -37,9 +37,10 @@
     return out.length ? out : [0];
   }
   function gridClues(grid) {
+    const n = grid.length;
     const rows = grid.map(cluesOf);
     const cols = [];
-    for (let c = 0; c < SIZE; c++) cols.push(cluesOf(grid.map(r => r[c])));
+    for (let c = 0; c < n; c++) cols.push(cluesOf(grid.map(r => r[c])));
     return { rows, cols };
   }
 

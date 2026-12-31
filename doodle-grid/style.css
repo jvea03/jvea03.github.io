@@ -4,7 +4,7 @@
 :root{color-scheme:light;--ink:#14233f;--paper:#fff8e4;--sky:#6fc3fb;--teal:#1aa6a6;--fill:#1a7f8a;--mark:#e23744;--sun:#ffc72e;--good:#1b6b3a}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{margin:0;min-height:100%;background:var(--sky);color:var(--ink);font:700 16px/1.4 Nunito,system-ui,sans-serif}
+html,body{margin:0;min-height:100%;background:transparent;color:var(--ink);font:700 16px/1.4 Nunito,system-ui,sans-serif}
 body{display:flex;flex-direction:column}
 h1,h2{font-family:"Titan One",Nunito,sans-serif;font-weight:400;margin:0;line-height:1.05}
 button,a.btn{font:900 16px/1.2 Nunito,sans-serif;color:var(--ink);background:#fff;border:0;border-radius:14px;min-height:44px;padding:10px 14px;cursor:pointer;box-shadow:0 4px 0 #14233f55;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
@@ -22,7 +22,7 @@ button[aria-pressed=true]{background:var(--sun)}
 #play{display:flex;flex-direction:column;align-items:center;gap:8px}
 #play .card{overflow-x:auto}
 .board{display:grid;gap:4px;background:#0f5f6a;padding:8px;border-radius:16px;touch-action:manipulation;width:max-content;max-width:100%;margin:0 auto}
-.clue{min-width:64px;min-height:28px;display:flex;align-items:center;justify-content:flex-end;color:#fff;font-size:14px;font-weight:900;padding:2px 6px;letter-spacing:.04em}
+.clue{min-width:54px;min-height:22px;display:flex;align-items:center;justify-content:flex-end;color:#fff;font-size:11px;font-weight:900;padding:2px 4px;letter-spacing:0;white-space:nowrap}
 .clue.col{flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;line-height:1.05;font-size:12px}
 .clue span.done{opacity:.45;text-decoration:line-through}
 .cell{width:34px;height:34px;border:0;border-radius:6px;background:#fff;box-shadow:none;padding:0;min-height:0}
@@ -30,6 +30,9 @@ button[aria-pressed=true]{background:var(--sun)}
 .cell.fill{background:var(--fill)}
 .cell.mark{background:#ffe0e4;color:var(--mark);font-size:20px}
 .cell.hint{outline:3px solid var(--sun)}
+.pack{margin-top:12px;padding-top:8px;border-top:2px solid #14233f22}
+.pack button{margin:4px 4px 0 0}
+#packList{max-height:52vh;overflow:auto}
 .tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 #status{min-height:1.4em;text-align:center}
 #shareBox{white-space:pre-wrap;background:#fff;border-radius:12px;padding:10px;margin-top:8px}

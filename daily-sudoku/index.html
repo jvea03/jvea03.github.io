@@ -1,0 +1,97 @@
+<!doctype html>
+<html class="lga-seo" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6fc3fb">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com; connect-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com; base-uri 'self'; form-action 'self'">
+<link rel="icon" href="/favicon.png">
+<link rel="preload" href="/games/fonts/nunito-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/games/fonts/titan-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/games/playkit.css">
+<script src="/games/info.js" defer></script>
+<title>Daily Sudoku: Free Number Puzzle | Play Online Today</title>
+<meta name="description" content="Play today's sudoku, the same number puzzle for everyone. Easy, medium and hard tiers, a unique solution, and a spoiler-free result you can share. Free online.">
+<link rel="canonical" href="https://jvea03.github.io/daily-sudoku/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Daily Sudoku: Free Number Puzzle | Play Online Today">
+<meta property="og:description" content="Play today's sudoku, the same number puzzle for everyone. Easy, medium and hard tiers, a unique solution, and a spoiler-free result you can share. Free online.">
+<meta property="og:url" content="https://jvea03.github.io/daily-sudoku/">
+<meta property="og:image" content="https://jvea03.github.io/games/art/sudoku.webp">
+<meta property="og:image:alt" content="Daily Sudoku cover art">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="900">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Daily Sudoku: Free Number Puzzle | Play Online Today">
+<meta name="twitter:description" content="Play today's sudoku, the same number puzzle for everyone. Easy, medium and hard tiers, a unique solution, and a spoiler-free result you can share. Free online.">
+<meta name="twitter:image" content="https://jvea03.github.io/games/art/sudoku.webp">
+<meta name="twitter:image:alt" content="Daily Sudoku cover art">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Daily Sudoku","description":"Play today's sudoku, the same number puzzle for everyone. Easy, medium and hard tiers, a unique solution, and a spoiler-free result you can share. Free online.","url":"https://jvea03.github.io/daily-sudoku/","image":"https://jvea03.github.io/games/art/sudoku.webp","genre":"Puzzle","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","publisher":{"@type":"Organization","name":"The Little Guy Games"},"isAccessibleForFree":true,"playMode":"SinglePlayer"}</script>
+<style id="lga-landing-css">
+html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:hidden!important;overflow-y:auto!important}
+#lga-stage{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;transform:translateZ(0)}
+#lga-about{box-sizing:border-box;max-width:760px;margin:0 auto;padding:20px 16px 32px;font:600 16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#14233f;background:#fff8e4}
+#lga-about h1,#lga-about h2{margin:0 0 8px;font-size:1.35rem;line-height:1.2}
+#lga-about p{margin:0 0 10px}
+#lga-about img{display:block;width:min(280px,100%);height:auto;border-radius:12px;margin:0 0 12px}
+#lga-about a{color:#1a5fae}
+</style>
+<script src="/games/analytics.js" defer></script>
+</head>
+<body data-help="Fill every row, column and box with 1 to 9. Play today's puzzle, or work through 60 campaign puzzles in four chapters." data-scene="sudoku" data-song="study">
+<div id="lga-stage">
+<div id="app">
+  <div class="top"><a href="/games/">Back to the arcade</a><strong>Daily Sudoku</strong></div>
+  <section class="card" id="home">
+    <h1>Daily Sudoku</h1>
+    <p>Everyone gets the same sudoku today. The puzzle is built from the date on your device, and it has one solution.</p>
+    <p>Puzzle <b id="dailyNo"></b> · <span id="tier"></span> · Streak <b id="streak">0</b> · Campaign <b id="campN">0/60</b></p>
+    <div class="row">
+      <button class="go" id="playDaily" type="button">Play today's sudoku</button>
+      <button id="playCampaign" type="button">Campaign</button>
+      <button id="easy" type="button">Easy</button>
+      <button id="medium" type="button">Medium</button>
+      <button id="hard" type="button">Hard</button>
+    </div>
+  </section>
+  <section class="card" id="campaign" hidden>
+    <h2>Campaign</h2>
+    <p>Four chapters, 15 puzzles each. Clear a puzzle to open the next.</p>
+    <div id="campList"></div>
+    <div class="row"><button id="campHome" type="button">Home</button></div>
+  </section>
+  <section class="card" id="play" hidden>
+    <h2 id="titlePlay">Daily Sudoku</h2>
+    <p>Time <b id="clock">0:00</b> · Mistakes <b id="mistakes">0</b> · Hints <b id="hints">0</b></p>
+    <div id="grid" role="grid" aria-label="Sudoku grid"></div>
+    <div class="pad" id="pad"><button id="erase" type="button">Erase</button></div>
+    <div class="row"><button id="pencil" type="button" aria-pressed="false">Pencil notes</button><button id="hint" type="button">Hint</button><button id="homeBtn" type="button">Home</button></div>
+  </section>
+  <section class="card" id="over" hidden>
+    <h2>Sudoku done</h2>
+    <p id="overText"></p>
+    <div class="row">
+      <button class="go" id="shareBtn" type="button">Share result</button>
+      <button id="again" type="button">Home</button>
+    </div>
+    <p id="statusOver" role="status"></p>
+    <pre id="shareBox" hidden></pre>
+  </section>
+</div>
+<script src="puzzle.js"></script>
+<script src="campaign.js"></script>
+<script src="game.js"></script>
+</div>
+<section id="lga-about">
+<img src="/games/art/sudoku.webp" alt="Daily Sudoku cover art" width="1200" height="900">
+<h1>Daily Sudoku</h1>
+<p>Daily Sudoku is a free 9 by 9 number puzzle. Fill every row, column and 3 by 3 box with the numbers 1 to 9. Today's puzzle is the same for everyone and is made from the local date, with exactly one solution. Weekdays and weekends use different difficulty tiers, and you can also play easy, medium or hard.</p>
+<p><strong>How to play:</strong> Tap a square, then tap a number. Use a keyboard number keys or the pad on a phone. Arrow keys move. When the daily puzzle is finished you can copy a spoiler-free result with the time and mistakes, not the solution.</p>
+<p><a href="https://jvea03.github.io/games/">Back to the Little Guy Arcade</a></p>
+</section>
+<script src="/games/playkit.js"></script>
+<script src="/games/scenes.js"></script>
+<script src="/games/polish.js"></script>
+</body>
+</html>
