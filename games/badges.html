@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Badges · Little Guy Arcade</title>
+<meta name="description" content="Badges and the weekly challenge for Little Guy Arcade. Earn stars across games to unlock them.">
+<meta name="theme-color" content="#6fc3fb">
+<link rel="canonical" href="https://jvea03.github.io/games/badges.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Badges · Little Guy Arcade">
+<meta property="og:description" content="Badges and the weekly challenge for Little Guy Arcade. Earn stars across games to unlock them.">
+<meta property="og:image" content="https://jvea03.github.io/games/og/arcade.jpg">
+<meta property="og:image:alt" content="Little Guy Arcade share preview">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://jvea03.github.io/games/badges.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; font-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com; connect-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com; worker-src 'self'; base-uri 'self'; form-action 'self'">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/nunito-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/titan-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="arcade.css?v=8">
+<script src="analytics.js" defer></script>
+<script src="games.js?v=26" defer></script>
+<script src="kit/littleguy.js" defer></script>
+<script src="badges-page.js" defer></script>
+</head>
+<body>
+  <header class="band top">
+    <a href="./"><img src="art/logo-208.webp" srcset="art/logo-104.webp 104w, art/logo-208.webp 208w, art/logo.webp 300w" sizes="(max-width: 360px) 56px, (max-width: 760px) 72px, 104px" alt="The Little Guy Games" width="104" height="133"></a>
+    <div>
+      <h1>Little Guy Arcade</h1>
+      <p>Badges</p>
+    </div>
+  </header>
+  <main class="band legal">
+    <h1>Badges and this week's challenge</h1>
+    <article>
+      <p>Badges come from the stars already saved in this browser. Nothing extra is stored on the leaderboard.</p>
+      <section aria-labelledby="week-title">
+        <h2 id="week-title">This week's challenge</h2>
+        <p id="week-copy"></p>
+        <ul id="week-list" class="badge-list"></ul>
+      </section>
+      <section aria-labelledby="badge-title">
+        <h2 id="badge-title">Your badges</h2>
+        <ul id="badge-list" class="badge-list"></ul>
+      </section>
+      <p><a href="./">Back to the arcade</a></p>
+    </article>
+  </main>
+  <footer class="band">
+    <p>© 2026 The Little Guy Games · <a href="./">Arcade</a> · <a href="privacy.html">Privacy</a></p>
+  </footer>
+</body>
+</html>

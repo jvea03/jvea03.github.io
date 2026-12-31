@@ -47,6 +47,9 @@ Measurement ID `G-K7VKBV6KKN`, property `572110440`. Every event includes `game_
 | `game_pause` / `game_resume` | Kit pause helper |
 | `game_mute` | Kit mute helper |
 | `category_filter` | Arcade filters, unchanged |
+| `badge_earned` | A cross-game badge is earned |
+| `challenge_progress` | Weekly challenge progress changes |
+| `rate_game` | A signed-in player votes or unvotes |
 
 No username, email or player id is sent.
 

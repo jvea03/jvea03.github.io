@@ -43,7 +43,16 @@ for href in re.findall(r'href="(/[^"]+/)"', index):
     }:
         errors.append(f"broken arcade link {href}")
 
-for page in [GAMES / "index.html", GAMES / "privacy.html", GAMES / "teachers.html"]:
+for g in data["games"]:
+    if g.get("status") != "live":
+        continue
+    og = GAMES / "og" / f"{g['id']}.jpg"
+    if not og.exists():
+        errors.append(f"missing og image for {g['id']}")
+if not (GAMES / "og" / "arcade.jpg").exists():
+    errors.append("missing arcade og image")
+
+for page in [GAMES / "index.html", GAMES / "privacy.html", GAMES / "teachers.html", GAMES / "badges.html"]:
     text = page.read_text()
     for src in re.findall(r'(?:src|href)="([^"]+)"', text):
         if src.startswith(("http", "mailto:", "#", "data:")):

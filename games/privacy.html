@@ -10,18 +10,18 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Privacy · Little Guy Arcade">
 <meta property="og:description" content="What Little Guy Arcade stores in your browser, on the leaderboard and in an account.">
-<meta property="og:image" content="https://jvea03.github.io/games/art/share.jpg">
-<meta property="og:image:alt" content="Little Guy Arcade cover art">
+<meta property="og:image" content="https://jvea03.github.io/games/og/arcade.jpg">
+<meta property="og:image:alt" content="Little Guy Arcade share preview">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://jvea03.github.io/games/privacy.html">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; font-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com; connect-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; font-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com; connect-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com; worker-src 'self'; base-uri 'self'; form-action 'self'">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/nunito-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/titan-one.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="arcade.css?v=7">
+<link rel="stylesheet" href="arcade.css?v=8">
 <script src="analytics.js" defer></script>
 </head>
 <body>
@@ -38,7 +38,8 @@
       <p>This page describes what the arcade stores, based on what the site actually does. It is not a full legal policy.</p>
 
       <h2>In this browser</h2>
-      <p>Stars are saved in this browser. Each game also keeps its own save on this device. Sound and graphics settings stay on the device that set them.</p>
+      <p>Stars are saved in this browser. Each game also keeps its own save on this device. Sound and graphics settings stay on the device that set them. The arcade also keeps a short local list of games you opened, so Continue playing works while signed out, and it remembers which badges this browser has already celebrated.</p>
+      <p>A service worker can store the arcade pages, cover pictures and some small games on this device so they open offline. It does not store Firebase or Google Analytics requests.</p>
 
       <h2>Leaderboard</h2>
       <p>If you join the leaderboard, we store the name you picked, your stars and a random player number. The name is chosen from fixed word lists. Other players see that picked name and your stars. We never ask for your real name. Each game’s stars are stored as their own record so a board can be listed per game.</p>
@@ -52,7 +53,10 @@
       <p>Class lists, difficulty, time limits, student nicknames and class results stay in the teacher’s or classroom browser unless the teacher copies a class link. A class link carries the lesson settings, not student names or emails. Students do not make accounts and are not asked for emails.</p>
 
       <h2>Play counts</h2>
-      <p>We count how many times each ranked game is opened, but not who opened it. The count is one shared number per game.</p>
+      <p>We count how many times each ranked game is opened, but not who opened it. The count is one shared number per game, plus a count for the current week.</p>
+
+      <h2>Ratings</h2>
+      <p>If you join the leaderboard or log in, you can give a game a thumbs-up. We store that vote with your player number. Other players see only the total count, not who voted. Signed-out players can see the counts and cannot vote. There is no written review.</p>
 
       <h2>Google Analytics</h2>
       <p>The arcade and the games hosted with it use Google Analytics for anonymous, aggregate usage statistics, such as page views, which games are opened, stars earned and time played. Each of those events includes the game id. Ad personalization and Google signals are turned off. Analytics is not sent a username, email or player id. Google’s privacy policy is at <a href="https://policies.google.com/privacy">policies.google.com/privacy</a>.</p>
