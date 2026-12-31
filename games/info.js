@@ -7,7 +7,7 @@
   // `in` adds the button at the end of an element, `after` right behind one. `cls` is the game's own button style, `css` places it.
   // `corner` is for games drawn on a canvas whose menus a page cannot reach: a small round button over the game, on the right unless it says `left`.
   const WHERE = {
-    'hotel-nope': paused, 'grudgewood': paused, 'ember-camp': paused, 'windup-showdown': paused, 'haymaker-hall': paused, 'gumboot-commandos': paused,
+    'hotel-nope': paused, 'grudgewood': paused, 'ember-camp': paused, 'windup-showdown': paused, 'haymaker-hall': paused, 'gumboot-commandos': paused, 'hunt-and-peck': paused,
     'doodle-grid': [{ in: '#home .row', cls: '' }],
     'keycap-carnival': [{ in: '#home', cls: '' }],
     'picnic-solitaire': [{ in: '#menu', cls: '' }],
