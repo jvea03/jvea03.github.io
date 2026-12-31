@@ -17,6 +17,7 @@
     'midnight-museum': [{ in: '#paused .stack' }],
     'marble-puttaway': [{ after: '#pause .sound', cls: 'btn plain' }],
     'fairy-tale-beatdown': [{ in: '#pause .row:has([data-do=shake])', cls: 'tag' }, { in: '#options .row:has([data-do=shake])', cls: 'tag' }],
+    'billys-wordslide': [{ in: '#pauserow', cls: 'btn dim small' }],
     'little-legends': [{ in: '#screen [data-toggles]', cls: 'btn' }],
     'scrapyard-showdown': [{ in: '.form .row:has([data-act=full])', cls: 'btn' }],
     'the-last-wordsmith': [{ in: '[data-settings]', cls: 'btn' }],

@@ -273,4 +273,10 @@ const GAMES = [
     how: 'Phone, tablet, keyboard or controller',
     earn: '1 star for each fighter’s story you finish, and 13 more for tricky goals in the star book.',
     stars() { return Math.min(30, Object.keys(json('lga-fairy-tale-beatdown').g || {}).length); } },
+  { id: 'billy', cat: 'puzzle', name: "Billy's Wordslide", url: '/billys-wordslide/', art: 'billy', unranked: true,
+    keep: ['lga-billys-wordslide'],
+    added: '2026-12-30', find: 'word words letters spelling falling tiles blocks goat mountain wordslide landslide arcade survival relaxed time attack high score vocabulary',
+    how: 'Phone, tablet, mouse or keyboard',
+    earn: '3 stars for each of the 10 word goals: long words, landslides, high scores and lasting to level 10.',
+    stars() { return Math.min(30, Object.keys(json('lga-billys-wordslide').g || {}).length * 3); } },
 ];

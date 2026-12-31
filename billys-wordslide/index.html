@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#150b33">
+<title>Billy's Wordslide</title>
+<meta name="description" content="Spell words with falling letters. Long words set off landslides.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="/games/info.js" defer></script>
+</head>
+<body class="port">
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<main id="game" hidden>
+  <section id="hud">
+    <div id="perch" aria-hidden="true"></div>
+    <div id="scorebox"><small id="modename"></small><b id="score" aria-label="Score"></b><small id="best"></small></div>
+    <div id="levelbox"><b id="lv"></b><div class="bar"><i id="lvbar"></i></div><small id="lvnote"></small></div>
+    <button id="pausebtn" class="round" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+    <p id="say" role="status"></p>
+  </section>
+  <section id="well" aria-label="Letter board"></section>
+  <section id="dock">
+    <p id="hint" aria-live="polite"></p>
+    <div id="chips" aria-label="Your word"></div>
+    <div id="acts"><button id="clear" class="btn dim">Clear</button><button id="send" class="btn go">Send word</button></div>
+  </section>
+  <aside id="ladder" aria-label="What each word length does"></aside>
+</main>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="lesson" hidden><p id="lessontext"></p><button id="skip" class="btn dim small">Skip</button></div>
+
+<section id="menu" class="veil clear">
+  <div class="stack">
+    <h1 id="logo" aria-label="Billy's Wordslide"></h1>
+    <div id="modes"></div>
+    <div class="row" id="menurow"><button class="btn dim small" data-do="lesson">How to play</button><button class="btn dim small" data-do="stars" id="starbtn"></button><span class="toggles"></span></div>
+    <a class="home" href="/games/">‹ Back to the arcade</a>
+  </div>
+</section>
+
+<section id="pause" class="veil" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-label="Paused">
+    <h2 data-g="Paused"></h2><p id="pausenote"></p>
+    <ul class="legend"><li><img data-tile="a,gold" alt=""><span><b>Gold</b> ×2 points</span></li><li><img data-tile="?,wild" alt=""><span><b>Star</b> any letter</span></li><li><img data-tile="n,ice" alt=""><span><b>Ice</b> 3s freeze</span></li></ul>
+    <button class="btn go" data-do="resume">Keep playing</button>
+    <div class="row"><button class="btn dim small" data-do="restart">Restart</button><button class="btn dim small" data-do="finish">End run</button></div>
+    <div class="row"><span class="toggles"></span></div>
+    <div class="row" id="pauserow"></div>
+    <a class="home" href="/games/">‹ Back to the arcade</a>
+  </div>
+</section>
+
+<section id="ready" class="veil" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-label="Special tiles">
+    <h2 data-g="Watch for these"></h2>
+    <ul class="kinds">
+      <li><img data-tile="a,gold" alt=""><span><b>Gold</b> doubles the points for your word.</span></li>
+      <li><img data-tile="?,wild" alt=""><span><b>Star</b> can be any letter you need.</span></li>
+      <li><img data-tile="n,ice" alt=""><span><b>Ice</b> stops new letters for 3 seconds.</span></li>
+    </ul>
+    <p>Letters pile up. If a column goes over the red line, the run ends. <b>Quick little words, or one big landslide? Your call.</b></p>
+    <button class="btn go" data-do="afterlesson">Let's go</button>
+  </div>
+</section>
+
+<section id="end" class="veil" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-label="Run over">
+    <h2 id="endtitle"></h2><p id="endquip"></p>
+    <div id="endscore"></div><div id="endcompare" class="bar" aria-hidden="true"><i></i></div><p id="endbest"></p><p id="endgoals"></p>
+    <dl id="endstats"></dl>
+    <button class="btn go" data-do="again">Play again</button>
+    <div class="row"><button class="btn dim small" data-do="menu">Menu</button><a class="btn dim small" href="/games/">Arcade</a></div>
+  </div>
+</section>
+
+<section id="stars" class="veil" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-label="Stars">
+    <h2 data-g="Stars"></h2><p>Each goal is worth 3 arcade stars. Goals work in any mode unless they name one.</p><ul id="goals"></ul>
+    <button class="btn go" data-do="closestars">Done</button>
+  </div>
+</section>
+
+<script src="js/dictionary.js"></script>
+<script src="js/words.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/art.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/lines.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
