@@ -18,7 +18,7 @@ Players pick a username and a password, and may add an email. Firebase logs in w
 
  You can delete an account under Authentication > Users, and its documents, named after its User UID, under Firestore's `players`, `accounts` and `saves`.
 
-An account carries stars and saved games. The public `players` document holds the player name and ranked stars. The private `accounts` document holds the stars of every game, `unranked` ones included, and the version of each saved game. `saves/<uid>/games/<id>` holds the saves. Until step 2 is done only the ranked stars follow the player.
+An account carries stars and saved games. The public `players` document holds the player name and ranked stars. Each game’s public stars live in `players/<uid>/scores/<id>`, so a leaderboard can be listed per game. The private `accounts/<uid>/games/<id>` document holds that game’s stars and save version. `saves/<uid>/games/<id>` holds the saves. Older accounts still have stars in the `g` and `v` maps; the arcade copies those into the per-game documents on sign-in and then marks the account migrated. Until that happens it still reads the old maps.
 
 - Saves sync when the arcade page opens or the player comes back to it, not while a game is open. A game opened from a direct link uses whatever this browser has.
 - `keep` in `games.js` says where a game's save is, and `saves.js` packs it and puts it back. Sound and graphics settings kept under their own key stay on each device.
@@ -29,9 +29,10 @@ An account carries stars and saved games. The public `players` document holds th
 ## Add a game
 
 1. Host it on jvea03.github.io, so the arcade can read its save.
-2. Put a 4:3 picture (1200x900, `.webp`, one big character, no text) in `games/art/`, name it in `art`, and add an entry to `games.js` with a short `id`, its category in `cat` (one of `CATS`, at the top of the list), the date it was `added` (`YYYY-MM-DD`, puts it in New), `find` (words people might search for) a `stars()` that returns 0 to 30, and `keep`, which says where its save is (see `saves.js`).
-3. Run `python3 games/tools/build-rules.py` so `firestore.rules` picks up the new `id`, then publish those rules before the page. If the page has to go first, give the game `unranked: true` in `games.js`: its stars count in the player's browser but are left out of the leaderboard and play counts. Remove that line once the rules are published. Or, once the `id` is in `firestore.rules`, use `fresh: true` instead: its stars count from the moment the rules are published, and until then the arcade posts the player's other stars without them. If a game is taken off the arcade, leave its `id` in `RETIRED` in `build-rules.py` so old player documents that still hold that key can keep saving.
-4. If the cover art changed, run `python3 games/tools/build-images.py` to refresh `art/w400` and `art/w800`.
+2. Put a 4:3 picture (1200x900, `.webp`, one big character, no text) in `games/art/`. If the cover art changed, run `python3 games/tools/build-images.py` to refresh `art/w400` and `art/w800`.
+3. Add the game to `games/games.json` (id, title, category, description, cover, url, phone, tags, added, status) and add its `stars()` and `keep` to `games/stars.js`.
+4. Run `python3 games/tools/build.py` and commit the generated `games.js`, arcade grid, sitemap and landing SEO. Firestore rules accept any well-formed id, so a new game does not need a rules edit.
+5. Put `<script src="/games/kit/littleguy.js" defer></script>` on the game page. See `games/kit/README.md`.
 
 A Godot web game keeps its save in the browser's database, not localStorage. Give its entry a `load()` that uses `godotSave`, like Pickle Brawl's.
 
@@ -55,7 +56,7 @@ The words come from `earn` and `how` in `games.js`. Boot Brawl, Clobberball, Lau
 
 These steps are in the Firebase and Google Cloud consoles. The site keeps working if they are left undone, except that the new rules must be published with the matching deploy.
 
-1. Firestore Database > Rules: paste `games/firestore.rules` and publish. Do this before or together with the site deploy. The new rules expect every ranked game id, a write timestamp `u`, and smaller save documents.
+1. Firestore Database > Rules: paste `games/firestore.rules` and publish. Also create the collection-group index in `firestore.indexes.json` (`scores`: `game` ascending, `stars` descending). The site client works if the rules go live before or after the site update: it writes the new per-game documents when the new rules are published, and falls back to the old maps if they are not. Prefer publishing the new rules first, then the site, so the first sign-in can migrate. Do not deploy rules from CI; the owner deploys after merge.
 2. App Check is registered with the reCAPTCHA Enterprise provider (Google Cloud Fraud Defense). The site key and app id are already in `games/config.js`. If a token cannot be fetched, requests still go out without it, because enforcement is off.
 3. After App Check metrics look good, turn on enforcement for Authentication and Cloud Firestore.
 4. Google Cloud > APIs & Services > Credentials: restrict the browser API key to `jvea03.github.io/*` and the Identity Toolkit, Token Service, Firestore, App Check and reCAPTCHA Enterprise APIs.
@@ -68,7 +69,7 @@ Play counts are open to anyone, so they can be pushed up on purpose. Treat them 
 
 Saves live in the player's browser, so a determined player can edit them. The rules cap every game at 30 stars, but cannot prove a win.
 
-The private account document can hold up to 80 game ids in `g` and `v`. That cap used to be 40. Publish the updated rules before the arcade grows past 40 games.
+The old account maps still cap at 80 ids, and only for games that already existed when this format shipped. New games use per-game documents and are not limited by that cap.
 
 ## Teacher Pack
 

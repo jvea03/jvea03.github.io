@@ -45,13 +45,19 @@
 
   // ---------- online: Firebase over plain fetch, only after a player joins or logs in ----------
   const cfg = window.ARCADE || {}, online = !!(cfg.projectId && cfg.apiKey);
-  const docs = `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents`;
+  const emu = !!cfg.emulator;
+  const docs = emu
+    ? `http://${cfg.storeHost || '127.0.0.1:8080'}/v1/projects/${cfg.projectId}/databases/(default)/documents`
+    : `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents`;
+  const idBase = emu ? `http://${cfg.authHost || '127.0.0.1:9099'}/identitytoolkit.googleapis.com` : 'https://identitytoolkit.googleapis.com';
+  const tokBase = emu ? `http://${cfg.authHost || '127.0.0.1:9099'}/securetoken.googleapis.com` : 'https://securetoken.googleapis.com';
+  const RETIRED = new Set(['doodle', 'keycap', 'picnic', 'mahjong', 'sudoku', 'snack']);
   let player = json('lga-player');   // { a, b, n, uid, refresh }, and with an account `login` (what they log in with) `user` (their username) and `mail` (an email that waits to be confirmed)
   if (!player.uid) player = null;
   let token = '', until = 0, moved = '';   // moved: this browser was logged out while that email was waiting
   // App Check uses reCAPTCHA Enterprise (Google Cloud Fraud Defense). Enforcement is off, so a failed token fetch still lets the request go out.
   let appCheck = '', appCheckUntil = 0, appCheckWait = null;
-  const appCheckOn = !!(cfg.appCheckSiteKey && cfg.appId);
+  const appCheckOn = !emu && !!(cfg.appCheckSiteKey && cfg.appId);
   function loadRecaptcha() {
     if (window.grecaptcha && grecaptcha.enterprise) return Promise.resolve();
     return new Promise((ok, no) => {
@@ -99,7 +105,7 @@
     if (token && Date.now() < until) return;
     const who = player;
     let d;
-    try { d = await call(`https://securetoken.googleapis.com/v1/token?key=${cfg.apiKey}`, { grant_type: 'refresh_token', refresh_token: who.refresh }); } catch (e) {
+    try { d = await call(`${tokBase}/v1/token?key=${cfg.apiKey}`, { grant_type: 'refresh_token', refresh_token: who.refresh }); } catch (e) {
       // The account was deleted or switched off somewhere else, so this browser is logged out.
       if (player === who && ['TOKEN_EXPIRED', 'USER_NOT_FOUND', 'USER_DISABLED', 'INVALID_REFRESH_TOKEN'].includes(e.code)) { moved = who.mail || ''; signedOut(); }
       throw e;
@@ -113,16 +119,27 @@
     if (!online || !player) return;
     await auth();
     const bearer = { Authorization: 'Bearer ' + token };
-    const post = async list => {
+    const postLegacy = async list => {
       const g = {};
       for (const x of list) if (best[x.id]) g[x.id] = int(best[x.id]);
       await call(`${docs}/players/${player.uid}`, { fields: { a: int(player.a), b: int(player.b), n: int(player.n), stars: int(ranked(list)), g: { mapValue: { fields: g } }, u: int(Date.now()) } }, bearer, 'PATCH');
-      put('lga-sent', ranked(list));
     };
-    try { await post(RANKED); } catch (e) {
-      if (e.message !== '403' || !RANKED.some(x => x.fresh && best[x.id])) throw e;
-      await post(RANKED.filter(x => !x.fresh));
+    const postScores = async list => {
+      await call(`${docs}/players/${player.uid}`, { fields: { a: int(player.a), b: int(player.b), n: int(player.n), stars: int(ranked(list)), u: int(Date.now()), m: int(1) } }, bearer, 'PATCH');
+      for (const x of list) {
+        if (!best[x.id] || RETIRED.has(x.id)) continue;
+        await call(`${docs}/players/${player.uid}/scores/${x.id}`, { fields: { game: { stringValue: x.id }, stars: int(best[x.id]), a: int(player.a), b: int(player.b), n: int(player.n), u: int(Date.now()) } }, bearer, 'PATCH');
+      }
+    };
+    try { await postScores(RANKED); } catch (e) {
+      // Old rules have no scores collection, and still require the g map.
+      if (e.message !== '403' && e.message !== '404') throw e;
+      try { await postLegacy(RANKED); } catch (e2) {
+        if (e2.message !== '403' || !RANKED.some(x => x.fresh && best[x.id])) throw e2;
+        await postLegacy(RANKED.filter(x => !x.fresh));
+      }
     }
+    put('lga-sent', ranked(RANKED));
     forget();
   }
   async function join(name) {
@@ -136,7 +153,13 @@
   }
   async function leave() {
     await auth();
-    await call(`${docs}/players/${player.uid}`, null, { Authorization: 'Bearer ' + token }, 'DELETE');
+    const head = { Authorization: 'Bearer ' + token };
+    try {
+      const listed = await call(`${docs}/players/${player.uid}/scores?pageSize=100`, null, head, 'GET');
+      const paths = (listed.documents || []).map(doc => doc.name.split('/documents/')[1]);
+      if (paths.length) await call(docs + ':commit', { writes: paths.map(p => ({ delete: `projects/${cfg.projectId}/databases/(default)/documents/${p}` })) }, head);
+    } catch {}
+    await call(`${docs}/players/${player.uid}`, null, head, 'DELETE');
     signedOut();
   }
   function signedOut() {
@@ -148,7 +171,7 @@
   // ---------- accounts: a private username and password that carry stars and saved games to any browser ----------
   // Firebase signs in with emails. An email is optional here, so without one the username becomes an address that cannot exist.
   // With one, the player logs in with the email: finding it from the username would mean letting anybody look emails up.
-  const identity = (what, body) => call(`https://identitytoolkit.googleapis.com/v1/accounts:${what}?key=${cfg.apiKey}`, body);
+  const identity = (what, body) => call(`${idBase}/v1/accounts:${what}?key=${cfg.apiKey}`, body);
   const address = login => login.includes('@') ? login : login + '@players.little-guy-arcade.invalid';
   let synced = { at: 0 }, busy = null, clashes = {}, picks = {}, asked = false;
   const num = v => Number(v && v.integerValue) || 0;
@@ -162,8 +185,49 @@
     // 403 means the rules for `accounts` are not published yet. Ranked stars still follow the player.
     const [pub, own] = await Promise.all([get('players', ['404']), get('accounts', ['404', '403'])]);
     const map = (d, k) => d.fields && d.fields[k] && d.fields[k].mapValue.fields || {}, g = {}, open = pub.fields || {};
+    // Old maps stay a fallback until this account is marked migrated, and if the new collections are not published yet.
     for (const d of [pub, own]) for (const [id, v] of Object.entries(map(d, 'g'))) if (KNOWN.has(id)) g[id] = Math.max(g[id] || 0, clamp(num(v)));
-    return { g, stars: num(open.stars), closed: own.status === '403', kept: map(own, 'g'), saves: map(own, 'v'), at: own.updateTime, name: open.a ? { a: num(open.a), b: num(open.b), n: num(open.n) } : null };
+    let scores = {}, progress = {}, listed = false;
+    try {
+      const listedScores = await call(`${docs}/players/${uid}/scores?pageSize=100`, null, head, 'GET');
+      listed = true;
+      for (const doc of listedScores.documents || []) {
+        const id = doc.name.split('/').pop();
+        if (KNOWN.has(id)) { g[id] = Math.max(g[id] || 0, clamp(num(doc.fields.stars))); scores[id] = doc.fields; }
+      }
+    } catch (e) { if (!['403', '404'].includes(e.message)) throw e; }
+    try {
+      const listedGames = await call(`${docs}/accounts/${uid}/games?pageSize=100`, null, head, 'GET');
+      for (const doc of listedGames.documents || []) progress[doc.name.split('/').pop()] = doc.fields;
+    } catch (e) { if (!['403', '404'].includes(e.message)) throw e; }
+    const saves = { ...map(own, 'v') };
+    for (const [id, fields] of Object.entries(progress)) if (fields.v) saves[id] = fields.v;
+    const migrated = !!(own.fields && own.fields.m && Number(own.fields.m.integerValue) === 1);
+    return { g, stars: num(open.stars), closed: own.status === '403', kept: map(own, 'g'), saves, at: own.updateTime, name: open.a ? { a: num(open.a), b: num(open.b), n: num(open.n) } : null, migrated, listed, legacy: map(pub, 'g'), progress };
+  }
+  async function migrate(who, got) {
+    if (got.closed || got.migrated || !got.listed) return got;
+    const ids = new Set([...Object.keys(got.legacy || {}), ...Object.keys(got.kept || {}), ...Object.keys(got.saves || {})]);
+    if (!ids.size && !Object.keys(got.g).length) {
+      try {
+        await call(`${docs}/accounts/${who.uid}`, { fields: { u: int(Date.now()), m: int(1) } }, bearer(), 'PATCH');
+        got.migrated = true;
+      } catch (e) { if (!['403', '404'].includes(e.message)) throw e; }
+      return got;
+    }
+    try {
+      for (const id of ids) {
+        if (!/^[a-z][a-z0-9-]{1,31}$/.test(id)) continue;
+        const stars = clamp(Math.max(num((got.legacy || {})[id]), num((got.kept || {})[id]), got.g[id] || 0));
+        if (stars) await call(`${docs}/players/${who.uid}/scores/${id}`, { fields: { game: { stringValue: id }, stars: int(stars), a: int(player.a), b: int(player.b), n: int(player.n), u: int(Date.now()) } }, bearer(), 'PATCH');
+        const v = got.saves[id] && got.saves[id].stringValue;
+        if (v) await call(`${docs}/accounts/${who.uid}/games/${id}`, { fields: { n: int(stars), v: { stringValue: v }, u: int(Date.now()) } }, bearer(), 'PATCH');
+      }
+      await new Promise(r => setTimeout(r, 450));
+      await call(`${docs}/accounts/${who.uid}`, { fields: { g: { mapValue: { fields: got.kept || {} } }, v: { mapValue: { fields: got.saves || {} } }, u: int(Date.now()), m: int(1) } }, bearer(), 'PATCH');
+      got.migrated = true;
+    } catch (e) { if (!['403', '404'].includes(e.message)) throw e; }
+    return got;
   }
   // Takes the best of both sides, so two devices never lower each other's stars.
   function absorb(got) {
@@ -216,7 +280,7 @@
     // One write holds the saves and the list of their versions, and only goes through if nobody else wrote since `pull`.
     const name = path => `projects/${cfg.projectId}/databases/(default)/documents/${path}`;
     let queue = up.map(g => ({ g, ...here[g.id] })).filter(x => x.text.length < TOO_BIG);
-    const kept = id => num(got.kept[id]);
+    const kept = id => Math.max(num(got.kept[id]), got.g[id] || 0);
     while (queue.length || GAMES.some(x => best[x.id] > kept(x.id))) {
       let size = 0;
       const now = queue.filter(x => (size += x.text.length) < BATCH);
@@ -224,10 +288,20 @@
       const g = { ...got.kept }, v = { ...got.saves }, t = Date.now();
       for (const x of GAMES) if (best[x.id]) g[x.id] = int(Math.max(best[x.id], kept(x.id)));
       for (const x of now) { x.v = t.toString(36) + Math.random().toString(36).slice(2, 10); v[x.g.id] = { stringValue: x.v }; }
+      const accountFields = got.migrated
+        ? { u: int(Date.now()), m: int(1) }
+        : { g: { mapValue: { fields: g } }, v: { mapValue: { fields: v } }, u: int(Date.now()) };
       const r = await call(docs + ':commit', { writes: [
-        { update: { name: name('accounts/' + who.uid), fields: { g: { mapValue: { fields: g } }, v: { mapValue: { fields: v } }, u: int(Date.now()) } }, currentDocument: got.at ? { updateTime: got.at } : { exists: false } },
+        { update: { name: name('accounts/' + who.uid), fields: accountFields }, currentDocument: got.at ? { updateTime: got.at } : { exists: false } },
         ...now.map(x => ({ update: { name: name(`saves/${who.uid}/games/${x.g.id}`), fields: { d: { stringValue: x.text }, v: { stringValue: x.v }, n: int(x.stars), t: int(t) } } })),
-      ] }, bearer());
+        ...now.map(x => ({ update: { name: name(`accounts/${who.uid}/games/${x.g.id}`), fields: { n: int(x.stars), v: { stringValue: x.v }, u: int(Date.now()) } } })),
+      ] }, bearer()).catch(async e => {
+        if (e.message !== '403' && e.message !== '404') throw e;
+        return call(docs + ':commit', { writes: [
+          { update: { name: name('accounts/' + who.uid), fields: { g: { mapValue: { fields: g } }, v: { mapValue: { fields: v } }, u: int(Date.now()) } }, currentDocument: got.at ? { updateTime: got.at } : { exists: false } },
+          ...now.map(x => ({ update: { name: name(`saves/${who.uid}/games/${x.g.id}`), fields: { d: { stringValue: x.text }, v: { stringValue: x.v }, n: int(x.stars), t: int(t) } } })),
+        ] }, bearer());
+      });
       same(who);
       got.kept = g; got.saves = v; got.at = r.writeResults[0].updateTime || r.commitTime;
       for (const x of now) { base.games[x.g.id] = { v: x.v, print: x.print, stars: x.stars }; delete picks[x.g.id]; }
@@ -242,7 +316,9 @@
     const mark = () => total + JSON.stringify(Object.entries(here).map(([id, x]) => id + x.print).sort());
     if (!Object.keys(picks).length && Date.now() - synced.at < 6e4 && synced.mark === mark()) return;
     await auth();
-    const got = await pull(who.uid, bearer());
+    let got = await pull(who.uid, bearer());
+    same(who);
+    got = await migrate(who, got);
     same(who);
     if (got.name) { Object.assign(player, got.name); put('lga-player', player); }
     absorb(got);
@@ -320,7 +396,16 @@
     const got = await pull(who.uid, head);
     if (got.closed) throw new Error('account unreadable');
     const paths = ['players/' + who.uid];
-    if (own.status !== '404') paths.push('accounts/' + who.uid, ...Object.keys((own.fields && own.fields.v && own.fields.v.mapValue.fields) || {}).map(id => `saves/${who.uid}/games/${id}`));
+    const saveIds = new Set(Object.keys((own.fields && own.fields.v && own.fields.v.mapValue.fields) || {}));
+    try {
+      const listed = await call(`${docs}/accounts/${who.uid}/games?pageSize=100`, null, head, 'GET');
+      for (const doc of listed.documents || []) saveIds.add(doc.name.split('/').pop());
+    } catch {}
+    try {
+      const listed = await call(`${docs}/players/${who.uid}/scores?pageSize=100`, null, head, 'GET');
+      for (const doc of listed.documents || []) paths.push(`players/${who.uid}/scores/${doc.name.split('/').pop()}`);
+    } catch {}
+    if (own.status !== '404') paths.push('accounts/' + who.uid, ...[...saveIds].flatMap(id => [`saves/${who.uid}/games/${id}`, `accounts/${who.uid}/games/${id}`]));
     await call(docs + ':commit', { writes: paths.map(p => ({ delete: `projects/${cfg.projectId}/databases/(default)/documents/${p}` })) }, head);
     await identity('delete', { idToken: d.idToken });
     try { localStorage.removeItem('lga-sync'); } catch {}
@@ -333,13 +418,32 @@
   const forget = () => { for (const k in cache) delete cache[k]; };
   async function top(id) {
     if (cache[id] && Date.now() - cache[id].at < 3e5) return cache[id].rows;
-    const path = id === 'all' ? 'stars' : 'g.' + id;
-    const r = await call(docs + ':runQuery', { structuredQuery: { from: [{ collectionId: 'players' }], orderBy: [{ field: { fieldPath: path }, direction: 'DESCENDING' }], limit: TOP } });
     const num = v => Number(v && v.integerValue) || 0;
-    const rows = r.filter(x => x.document).map(({ document: d }) => ({
-      uid: d.name.split('/').pop(), a: num(d.fields.a), b: num(d.fields.b), n: num(d.fields.n),
-      stars: id === 'all' ? num(d.fields.stars) : num(d.fields.g.mapValue.fields[id]),
-    }));
+    let rows;
+    if (id === 'all') {
+      const r = await call(docs + ':runQuery', { structuredQuery: { from: [{ collectionId: 'players' }], orderBy: [{ field: { fieldPath: 'stars' }, direction: 'DESCENDING' }], limit: TOP } });
+      rows = r.filter(x => x.document).map(({ document: d }) => ({
+        uid: d.name.split('/').pop(), a: num(d.fields.a), b: num(d.fields.b), n: num(d.fields.n), stars: num(d.fields.stars),
+      }));
+    } else {
+      try {
+        const r = await call(docs + ':runQuery', { structuredQuery: {
+          from: [{ collectionId: 'scores', allDescendants: true }],
+          where: { fieldFilter: { field: { fieldPath: 'game' }, op: 'EQUAL', value: { stringValue: id } } },
+          orderBy: [{ field: { fieldPath: 'stars' }, direction: 'DESCENDING' }],
+          limit: TOP,
+        } });
+        rows = r.filter(x => x.document).map(({ document: d }) => ({
+          uid: d.name.split('/').slice(-3)[0], a: num(d.fields.a), b: num(d.fields.b), n: num(d.fields.n), stars: num(d.fields.stars),
+        }));
+      } catch {
+        const r = await call(docs + ':runQuery', { structuredQuery: { from: [{ collectionId: 'players' }], orderBy: [{ field: { fieldPath: 'g.' + id }, direction: 'DESCENDING' }], limit: TOP } });
+        rows = r.filter(x => x.document).map(({ document: d }) => ({
+          uid: d.name.split('/').pop(), a: num(d.fields.a), b: num(d.fields.b), n: num(d.fields.n),
+          stars: num(d.fields.g && d.fields.g.mapValue && d.fields.g.mapValue.fields && d.fields.g.mapValue.fields[id]),
+        }));
+      }
+    }
     cache[id] = { at: Date.now(), rows };
     return rows;
   }
@@ -396,7 +500,8 @@
     const a = e.target.closest('a[data-game]'), g = a && GAMES.find(x => x.id === a.dataset.game);
     if (!g) return;
     played(g);
-    if (typeof gtag === 'function') gtag('event', 'game_open', { game_id: g.id, transport_type: 'beacon' });
+    if (window.LittleGuy) LittleGuy.event('game_open', { game_id: g.id });
+    else if (typeof gtag === 'function') gtag('event', 'game_open', { game_id: g.id, transport_type: 'beacon' });
     // A game opened before its save has arrived would start a new one, so wait a moment for it.
     if (settling && player && player.login && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); go(g.url); }
   });

@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+"""Legacy helper. firestore.rules now accepts any well-formed game id, so adding a game does not rebuild the rules.
+
+Kept so old notes that mention this script still find a file. Running it checks the rules file and exits.
+"""
+from pathlib import Path
+RULES = Path(__file__).resolve().parents[1] / "firestore.rules"
+text = RULES.read_text()
+if "gameId(id)" not in text or "legacyIds()" not in text:
+    raise SystemExit("firestore.rules is missing the well-formed game id check")
+print(f"{RULES} already accepts any well-formed game id. No rebuild needed.")
+raise SystemExit(0)
+
 """Rebuild games/firestore.rules from the game ids in games.js.
 
 Run from the repo root after adding, renaming or retiring a game:
