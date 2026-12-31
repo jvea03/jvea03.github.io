@@ -267,4 +267,10 @@ const GAMES = [
     how: 'Phone, tablet, mouse or keyboard',
     earn: '1 star for each of the 30 courses you finish.',
     stars() { return Math.min(30, Object.keys(json('lga-marble-puttaway').g || {}).filter(k => /^L\d+$/.test(k)).length); } },
+  { id: 'fairytale', cat: 'action', name: 'Fairy Tale Beatdown', url: '/fairy-tale-beatdown/', art: 'fairytale', unranked: true,
+    keep: ['lga-fairy-tale-beatdown'],
+    added: '2026-12-30', find: 'fighting fighter fight versus two player story red riding hood wolf humpty dumpty gingerbread queen giant pigs storybook combo',
+    how: 'Phone, tablet, keyboard or controller',
+    earn: '1 star for each fighter’s story you finish, and 13 more for tricky goals in the star book.',
+    stars() { return Math.min(30, Object.keys(json('lga-fairy-tale-beatdown').g || {}).length); } },
 ];

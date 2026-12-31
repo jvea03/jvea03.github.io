@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#2a1830">
+<title>Fairy Tale Beatdown</title>
+<meta name="description" content="Storybook characters settle their differences in a pop-up book brawl.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 7c5-2 9-2 13 1 4-3 8-3 13-1v19c-5-2-9-2-13 1-4-3-8-3-13-1z' fill='%23fff4e0' stroke='%232a1830' stroke-width='2.5'/%3E%3Cpath d='M16 11l2 4 4 .5-3 3 .8 4.3L16 20.700l-3.800 2.100.8-4.300-3-3 4-.5z' fill='%23ef4a4a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="/games/info.js" defer></script>
+</head>
+<body>
+<canvas id="stage" aria-label="Fairy Tale Beatdown fight"></canvas>
+<div id="toast" role="status" hidden></div>
+<div id="busy" hidden>Cutting out the paper&hellip;</div>
+<div id="load">Opening the book&hellip;</div>
+
+<div id="touch" hidden>
+  <div class="zone"><div class="stick"><i></i></div></div>
+  <div class="pads">
+    <button data-b="ult" class="ult" aria-label="Ultimate">&#9733;</button>
+    <button data-b="block" class="block">Block</button><button data-b="special" class="special">Special</button>
+    <button data-b="grab" class="grab">Slam</button><button data-b="heavy" class="heavy">Heavy</button><button data-b="light" class="light">Light</button>
+  </div>
+</div>
+<button id="pauseBtn" data-do="pause" hidden aria-label="Pause">&#10073;&#10073;</button>
+<div id="lab" hidden><button data-do="dummy"></button><button data-do="full"></button><button data-do="boxes"></button><button data-do="reset">Reset</button></div>
+
+<section id="title" class="screen" hidden>
+  <a class="tag home" href="/games/">&lsaquo; Arcade</a>
+  <div class="tags"><button class="tag gold" id="starTag" data-do="stars"></button><button class="tag" data-do="sound"></button><button class="tag" data-do="music"></button></div>
+  <h1><span>Fairy Tale</span><b>Beatdown</b></h1>
+  <div class="menu">
+    <button class="btn main wide" id="hidden" data-do="hidden" hidden>The hidden chapter</button>
+    <button class="btn main" data-do="tale">Story</button><button class="btn" data-do="solo">Quick fight</button>
+    <button class="btn" data-do="duo">Two players</button><button class="btn" data-do="lab">Practice</button>
+    <button class="btn" data-do="stars">Star book</button><button class="btn" data-do="options">Controls</button>
+    <button class="btn wide" data-do="how">How to play</button>
+  </div>
+</section>
+
+<section id="select" class="screen sheet" hidden>
+  <div class="ring">
+    <h2 id="selHead"></h2>
+    <div class="who left"><canvas></canvas><b></b><small></small></div>
+    <div id="roster"></div>
+    <div class="who right"><canvas></canvas><b></b><small></small></div>
+    <p class="note" id="selNote"></p>
+    <div class="row"><button class="btn small" data-do="title">Back</button><button class="btn main" id="selGo" data-do="go">Choose</button></div>
+  </div>
+</section>
+
+<section id="setup" class="screen sheet" hidden>
+  <div class="panel wide">
+    <h2 id="setHead"></h2><p class="note" id="setLine"></p>
+    <div id="places" role="group" aria-label="Where"></div>
+    <div class="row"><div class="row levels" id="levels" role="group" aria-label="Difficulty"></div><button class="tag" id="haz" data-do="hazards"></button></div>
+    <div class="row"><button class="btn small" data-do="repick">Back</button><button class="btn" id="setCont" data-do="cont" hidden></button><button class="btn main" id="setGo" data-do="set">Fight!</button></div>
+  </div>
+</section>
+
+<section id="chapter" class="screen sheet" hidden>
+  <div class="panel page">
+    <h3 id="chNo"></h3><h2 id="chHead"></h2><canvas id="chArt"></canvas>
+    <p class="tell" id="chLine"></p><p class="scrawl" id="chNote"></p>
+    <div class="row"><button class="btn small" data-do="title">Save and leave</button><button class="btn main" data-do="meet">Turn the page</button></div>
+  </div>
+</section>
+
+<section id="talk" class="screen" hidden>
+  <button class="tag skip" data-do="skip">Skip</button>
+  <button id="talkBox" data-do="next"><b id="talkName"></b><span id="talkText"></span><i>&#9654;</i></button>
+</section>
+
+<section id="ending" class="screen sheet" hidden>
+  <div class="panel page">
+    <h2 id="endHead"></h2><canvas id="endArt"></canvas>
+    <p class="tell" id="endLine"></p><div id="endGot"></div>
+    <div class="row"><button class="btn main" data-do="endnext">The end</button></div>
+  </div>
+</section>
+
+<section id="unlock" class="screen sheet" hidden>
+  <div class="panel page">
+    <h3>Somebody new has turned up</h3><canvas id="newArt"></canvas><h2 id="newHead"></h2>
+    <p class="tell" id="newLine"></p><p class="note" id="newBlurb"></p>
+    <div class="row"><button class="btn main" data-do="endnext">Lovely</button></div>
+  </div>
+</section>
+
+<section id="stars" class="screen sheet" hidden>
+  <div class="panel wide">
+    <h2 id="starHead"></h2><p class="note" id="records"></p><div id="goals"></div>
+    <div class="row"><button class="btn main" data-do="title">Close the book</button></div>
+  </div>
+</section>
+
+<section id="options" class="screen sheet" hidden>
+  <div class="panel wide">
+    <h2>Controls and sound</h2>
+    <div class="row"><button class="tag" data-do="sound"></button><button class="tag" data-do="music"></button><button class="tag" data-do="vibrate"></button><button class="tag" data-do="shake"></button></div>
+    <p class="note">Press one to change it. Esc keeps the old one.</p>
+    <div id="binds"></div>
+    <div class="row"><button class="btn small" data-do="resetkeys">Put them all back</button><button class="btn main" data-do="back">Done</button></div>
+  </div>
+</section>
+
+<section id="how" class="screen sheet" hidden>
+  <div class="panel wide">
+    <h2>How to play</h2>
+    <p>Empty the other health bar. First to win two chapters wins.</p>
+    <div class="keys"></div>
+    <ul class="tips">
+      <li><b>Combo:</b> light, light, heavy, special. Each hit flows into the next if it lands.</li>
+      <li><b>Special</b> alone does one move. Hold toward your rival and press it for the other.</li>
+      <li><b>Crouch + heavy</b> knocks them off their feet.</li>
+      <li><b>Block</b> stops hits and wind, but not a <b>slam</b>. A quick light attack beats a grab, and pressing slam the moment you're caught breaks you free.</li>
+      <li><b>Tap forward twice</b> for a quick step in, or <b>back twice</b> to hop away.</li>
+      <li>Fill the bar under your health for one <b>Happy Ending</b>: your ultimate attack.</li>
+    </ul>
+    <div class="moves"></div>
+    <div class="row"><button class="btn main" data-do="back">Got it</button></div>
+  </div>
+</section>
+
+<section id="pause" class="screen sheet" hidden>
+  <div class="panel">
+    <h2>Bookmark placed</h2><p class="note" id="pauseNote"></p>
+    <button class="btn main" data-do="resume">Keep fighting</button>
+    <button class="btn" data-do="again">Start this fight over</button>
+    <button class="btn" data-do="how">Moves</button>
+    <button class="btn" data-do="options">Controls</button>
+    <button class="btn" id="pauseChange" data-do="change">Change fighters</button>
+    <div class="row"><button class="tag" data-do="sound"></button><button class="tag" data-do="music"></button><button class="tag" data-do="vibrate"></button><button class="tag" data-do="shake"></button></div>
+    <div class="row"><button class="btn small" data-do="title">Quit to title</button><a class="btn small" href="/games/">Arcade</a></div>
+  </div>
+</section>
+
+<section id="result" class="screen low" hidden>
+  <div class="panel">
+    <h2 id="resHead"></h2><p id="resLine"></p>
+    <div class="row"><button class="btn main" id="resGo" data-do="again">Rematch</button><button class="btn" id="resChange" data-do="change">Change fighters</button><button class="btn small" data-do="title">Title</button></div>
+  </div>
+</section>
+
+<script src="js/fighters.js"></script>
+<script src="js/fighters2.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/cpu.js"></script>
+<script src="js/art.js"></script>
+<script src="js/art2.js"></script>
+<script src="js/puppets.js"></script>
+<script src="js/puppets2.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/arenas.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/input.js"></script>
+<script src="js/story.js"></script>
+<script src="js/book.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
