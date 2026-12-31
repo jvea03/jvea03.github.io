@@ -57,5 +57,11 @@ service cloud.firestore {
       allow update: if game in gameIds() && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1
         && request.resource.data.n <= 10000000;
     }
+    // Teacher Pack. A signed-in teacher may read only their own document. Clients cannot grant a pack.
+    // Writes are reserved for the Firebase console, Admin SDK, or a future payment webhook.
+    match /entitlements/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
   }
 }
