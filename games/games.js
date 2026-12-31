@@ -273,4 +273,10 @@ const GAMES = [
     how: 'Phone, tablet, keyboard or controller',
     earn: '1 star for each fighter’s story you finish, and 13 more for tricky goals in the star book.',
     stars() { return Math.min(30, Object.keys(json('lga-fairy-tale-beatdown').g || {}).length); } },
+  { id: 'vaultabulary', cat: 'puzzle', name: 'Vaultabulary', url: '/vaultabulary/', art: 'vaultabulary', unranked: true,
+    keep: ['lga-vaultabulary'],
+    added: '2026-12-30', find: 'word words letters vocabulary riddle riddles clue clues vault lock safe treasure escape room anagram unscramble daily bank tomb laboratory pirate puzzle',
+    how: 'Phone, tablet, mouse or keyboard',
+    earn: '3 stars for each of the 10 goals: open 5 and then all 10 vaults in each world, open a Daily Vault, and open 3 vaults in one Rapid Crack.',
+    stars() { return Math.min(30, Object.keys(json('lga-vaultabulary').g || {}).length * 3); } },
 ];
