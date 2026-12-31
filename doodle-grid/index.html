@@ -1,0 +1,95 @@
+<!doctype html>
+<html class="lga-seo" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6fc3fb">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com; connect-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com; base-uri 'self'; form-action 'self'">
+<link rel="icon" href="/favicon.png">
+<link rel="preload" href="/games/fonts/nunito-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/games/fonts/titan-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="/games/info.js" defer></script>
+<title>Doodle Grid: Daily Nonogram Puzzle | Free Online Game</title>
+<meta name="description" content="Fill squares from the number clues and reveal a hidden doodle. Everyone gets the same daily picture puzzle, then share a spoiler-free result. Free online.">
+<link rel="canonical" href="https://jvea03.github.io/doodle-grid/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Doodle Grid: Daily Nonogram Puzzle | Free Online Game">
+<meta property="og:description" content="Fill squares from the number clues and reveal a hidden doodle. Everyone gets the same daily picture puzzle, then share a spoiler-free result. Free online.">
+<meta property="og:url" content="https://jvea03.github.io/doodle-grid/">
+<meta property="og:image" content="https://jvea03.github.io/games/art/doodle.webp">
+<meta property="og:image:alt" content="Doodle Grid cover art">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="900">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Doodle Grid: Daily Nonogram Puzzle | Free Online Game">
+<meta name="twitter:description" content="Fill squares from the number clues and reveal a hidden doodle. Everyone gets the same daily picture puzzle, then share a spoiler-free result. Free online.">
+<meta name="twitter:image" content="https://jvea03.github.io/games/art/doodle.webp">
+<meta name="twitter:image:alt" content="Doodle Grid cover art">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Doodle Grid","description":"Fill squares from the number clues and reveal a hidden doodle. Everyone gets the same daily picture puzzle, then share a spoiler-free result. Free online.","url":"https://jvea03.github.io/doodle-grid/","image":"https://jvea03.github.io/games/art/doodle.webp","genre":"Puzzle","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","publisher":{"@type":"Organization","name":"The Little Guy Games"},"isAccessibleForFree":true,"playMode":"SinglePlayer"}</script>
+<style id="lga-landing-css">
+html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:hidden!important;overflow-y:auto!important}
+#lga-stage{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;transform:translateZ(0)}
+#lga-about{box-sizing:border-box;max-width:760px;margin:0 auto;padding:20px 16px 32px;font:600 16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#14233f;background:#fff8e4}
+#lga-about h1,#lga-about h2{margin:0 0 8px;font-size:1.35rem;line-height:1.2}
+#lga-about p{margin:0 0 10px}
+#lga-about img{display:block;width:min(280px,100%);height:auto;border-radius:12px;margin:0 0 12px}
+#lga-about a{color:#1a5fae}
+</style>
+<script src="/games/analytics.js" defer></script>
+</head>
+<body>
+<div id="lga-stage">
+<div id="app">
+  <div class="top">
+    <a href="/games/">Back to the arcade</a>
+    <strong>Doodle Grid</strong>
+  </div>
+  <section class="card" id="home">
+    <h1>Doodle Grid</h1>
+    <p>A daily picture puzzle. Read the numbers, fill the squares, and find the hidden doodle. Everyone gets the same puzzle today.</p>
+    <p>Puzzle <b id="dailyNo"></b> · <span id="dailyDate"></span></p>
+    <div class="stats"><span>Streak <b id="streak">0</b></span><span>Solved <b id="solvedN">0</b></span></div>
+    <div class="row">
+      <button class="go" id="playDaily" type="button">Play today's doodle</button>
+      <button id="playPractice" type="button">Practice puzzle</button>
+    </div>
+  </section>
+  <section id="play" hidden>
+    <div class="card">
+      <h2 id="titlePlay">Doodle Grid</h2>
+      <div class="stats"><span>Time <b id="clock">0:00</b></span><span>Mistakes <b id="mistakes">0</b></span><span>Hints <b id="hints">0</b></span></div>
+      <div class="board" id="board" role="grid" aria-label="Puzzle grid"></div>
+      <div class="tools">
+        <button id="modeFill" type="button" aria-pressed="true">Fill</button>
+        <button id="modeMark" type="button" aria-pressed="false">Mark empty</button>
+        <button id="hint" type="button">Hint</button>
+        <button id="homeBtn" type="button">Home</button>
+      </div>
+      <p id="status" role="status"></p>
+    </div>
+  </section>
+  <section class="card" id="over" hidden>
+    <h2 id="overTitle">Solved</h2>
+    <p id="overText"></p>
+    <div id="reveal" style="display:grid;gap:3px;margin:10px 0" aria-hidden="true"></div>
+    <div class="row">
+      <button class="go" id="shareBtn" type="button">Share result</button>
+      <button id="again" type="button">Home</button>
+    </div>
+    <p id="statusOver" role="status"></p>
+    <pre id="shareBox" hidden></pre>
+  </section>
+</div>
+<script src="puzzle.js"></script>
+<script src="game.js"></script>
+</div>
+<section id="lga-about">
+<img src="/games/art/doodle.webp" alt="Doodle Grid cover art" width="1200" height="900">
+<h1>Doodle Grid</h1>
+<p>Doodle Grid is a daily nonogram, also called a picross or picture puzzle. The numbers beside each row and column tell you how many squares to fill. Finish the grid to reveal a hidden doodle. The puzzle is built from today's date on your device, so everyone gets the same one without an account or a server.</p>
+<p><strong>How to play:</strong> Tap a square to fill it, or switch to Mark empty to put an × on a square you know is blank. Arrow keys move, Space fills, and X switches modes. A hint fills one correct square. When you finish the daily puzzle you can copy a spoiler-free result that shows hints, mistakes and time, not the picture.</p>
+<p><a href="https://jvea03.github.io/games/">Back to the Little Guy Arcade</a></p>
+</section>
+</body>
+</html>
