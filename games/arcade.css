@@ -134,6 +134,11 @@ legend { padding: 0 6px; font-weight: 900; }
 .legal p, .legal li { margin-top: 8px; }
 .legal ul { padding-left: 1.2em; list-style: disc; }
 .legal a { color: var(--ink); }
+.teachers label { display: block; margin-top: 12px; }
+.teachers input { width: 100%; height: 48px; margin-top: 4px; padding: 0 14px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; color: var(--ink); font: inherit; }
+.teachers .row { margin-top: 16px; }
+.teachers .hint { font-size: 14px; }
+.pill-link { display: inline-flex; align-items: center; min-height: 46px; padding: 8px 18px; border-radius: 14px; background: #fff; color: var(--ink); text-decoration: none; font-weight: 900; box-shadow: inset 0 0 0 3px var(--ink); }
 
 @media (max-width: 1080px) { .top { flex-wrap: wrap; } .top img { margin-bottom: 0; } .top > div { flex: 1; } #find { order: 1; flex: 1 0 100%; } }
 @media (max-width: 760px) {

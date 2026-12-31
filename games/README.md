@@ -68,6 +68,18 @@ Play counts are open to anyone, so they can be pushed up on purpose. Treat them 
 
 Saves live in the player's browser, so a determined player can edit them. The rules cap every game at 30 stars, but cannot prove a win.
 
+## Teacher Pack
+
+The arcade stays free. A paid Teacher Pack unlocks classroom tools in the learning games and in The Last Wordsmith. Free play does not change unless a teacher starts a class session.
+
+1. Paste `games/firestore.rules` into Firestore Rules and publish. The new `entitlements/{uid}` match lets a signed-in teacher read only their own pack, and denies every client write.
+2. Teachers log in at `/games/teachers.html`. One pack unlocks every included game.
+3. Until payments exist, grant a pack by hand: see `games/tools/grant-teacher-pack.md`.
+4. Checkout is stubbed in `games/teacher-pack.js`. Paste a payment link into `checkoutUrl` when you have one. Leave `priceLabel` as the placeholder until you choose a price.
+5. Local testing: open a page on localhost with `?teacherMock=1`. That mock never runs on the live site.
+
+Included games: Team Oliver's Classroom Adventure, Cheese Moon Rocket, The Last Wordsmith, and Keycap Carnival. Team Oliver and Cheese Moon Rocket are published from their own repositories. After changing those games, copy the same teacher files there.
+
 ## Update Windup Showdown
 
 Its source is the `windup-showdown` folder of the private `browser-games` repository. Copy `index.html`, `toys.js` and `game.js` over `windup-showdown/`. `games.js` reads `w` in its save key `windup-showdown-1`.
