@@ -9,6 +9,7 @@
 <link rel="preload" href="/games/fonts/nunito-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/games/fonts/titan-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/games/playkit.css">
 <script src="/games/info.js" defer></script>
 <title>Doodle Grid: Daily Nonogram Puzzle | Free Online Game</title>
 <meta name="description" content="Fill squares from the number clues and reveal a hidden doodle. Everyone gets the same daily picture puzzle, then share a spoiler-free result. Free online.">
@@ -38,7 +39,7 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
 </style>
 <script src="/games/analytics.js" defer></script>
 </head>
-<body>
+<body data-help="Fill squares from the number clues. Mark empty squares with an x. Finish the daily doodle to share a spoiler-free result.">
 <div id="lga-stage">
 <div id="app">
   <div class="top">
@@ -64,6 +65,7 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
         <button id="modeFill" type="button" aria-pressed="true">Fill</button>
         <button id="modeMark" type="button" aria-pressed="false">Mark empty</button>
         <button id="hint" type="button">Hint</button>
+        <button id="undo" type="button">Undo</button>
         <button id="homeBtn" type="button">Home</button>
       </div>
       <p id="status" role="status"></p>
@@ -91,5 +93,7 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
 <p><strong>How to play:</strong> Tap a square to fill it, or switch to Mark empty to put an × on a square you know is blank. Arrow keys move, Space fills, and X switches modes. A hint fills one correct square. When you finish the daily puzzle you can copy a spoiler-free result that shows hints, mistakes and time, not the picture.</p>
 <p><a href="https://jvea03.github.io/games/">Back to the Little Guy Arcade</a></p>
 </section>
+<script src="/games/playkit.js"></script>
+<script src="/games/polish.js"></script>
 </body>
 </html>

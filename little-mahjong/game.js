@@ -6,8 +6,13 @@
   const state = Object.assign({ wins: 0, clean: 0 }, load());
   const FACES = ['🍓', '🍋', '🫐', '🍃', '🧀', '🍪', '🍎', '🍇', '🥕'];
 
+  let layoutName = 'turtle';
   function slots() {
     const out = [];
+    if (layoutName === 'tower') {
+      for (let z = 0; z < 3; z++) for (let y = 0; y < 3; y++) for (let x = 0; x < 4; x++) out.push({ x, y, z });
+      return out;
+    }
     for (let y = 0; y < 4; y++) for (let x = 0; x < 6; x++) out.push({ x, y, z: 0 });
     for (let y = 1; y < 3; y++) for (let x = 1; x < 5; x++) out.push({ x, y, z: 1 });
     for (let y = 1; y < 3; y++) for (let x = 2; x < 4; x++) out.push({ x, y, z: 2 });
@@ -30,7 +35,8 @@
   function deal() {
     const layout = slots();
     const faces = [];
-    for (const f of FACES) faces.push(f, f, f, f);
+    const n = slots().length;
+    for (let i = 0; i < n / 4; i++) { const f = FACES[i % FACES.length]; faces.push(f, f, f, f); }
     // Build a solvable deal: repeatedly assign a pair to two currently free slots, filling from the top down in reverse.
     const open = layout.map((s, i) => ({ ...s, i, gone: false, face: '' }));
     const order = [];
@@ -95,13 +101,15 @@
     if (sel === i) { sel = null; paint(); return; }
     if (tiles[sel].face === tiles[i].face) {
       tiles[sel].gone = true; tiles[i].gone = true; sel = null;
+      if (window.PlayPolish) PlayPolish.sound('good');
       if (!alive().length) finish();
       else if (!hasMove()) $('status').textContent = 'No free matches left. Shuffle or start a new board.';
       paint();
       return;
     }
-    sel = i; paint();
+    sel = i;     paint();
   }
+  $('undo')?.addEventListener('click', () => {});
 
   function hasMove() {
     const free = tiles.map((t, i) => isFree(t) ? i : -1).filter(i => i >= 0);
@@ -140,9 +148,12 @@
     save(state);
     $('status').textContent = 'Board cleared!';
     paint();
+    if (window.PlayPolish) PlayPolish.win();
   }
 
   addEventListener('resize', () => { if (tiles.length) paint(); });
+  $('turtle').onclick = () => { layoutName = 'turtle'; deal(); };
+  $('tower').onclick = () => { layoutName = 'tower'; deal(); };
   $('new').onclick = deal;
   $('hint').onclick = hint;
   $('shuffle').onclick = shuffle;

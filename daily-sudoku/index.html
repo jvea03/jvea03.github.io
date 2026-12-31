@@ -9,6 +9,7 @@
 <link rel="preload" href="/games/fonts/nunito-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/games/fonts/titan-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/games/playkit.css">
 <script src="/games/info.js" defer></script>
 <title>Daily Sudoku: Free Number Puzzle | Play Online Today</title>
 <meta name="description" content="Play today's sudoku, the same number puzzle for everyone. Easy, medium and hard tiers, a unique solution, and a spoiler-free result you can share. Free online.">
@@ -38,7 +39,7 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
 </style>
 <script src="/games/analytics.js" defer></script>
 </head>
-<body>
+<body data-help="Fill every row, column and box with 1 to 9. Today's puzzle is the same for everyone.">
 <div id="lga-stage">
 <div id="app">
   <div class="top"><a href="/games/">Back to the arcade</a><strong>Daily Sudoku</strong></div>
@@ -58,7 +59,7 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
     <p>Time <b id="clock">0:00</b> · Mistakes <b id="mistakes">0</b></p>
     <div id="grid" role="grid" aria-label="Sudoku grid"></div>
     <div class="pad" id="pad"><button id="erase" type="button">Erase</button></div>
-    <div class="row"><button id="homeBtn" type="button">Home</button></div>
+    <div class="row"><button id="pencil" type="button" aria-pressed="false">Pencil notes</button><button id="homeBtn" type="button">Home</button></div>
   </section>
   <section class="card" id="over" hidden>
     <h2>Sudoku done</h2>
@@ -81,5 +82,7 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
 <p><strong>How to play:</strong> Tap a square, then tap a number. Use a keyboard number keys or the pad on a phone. Arrow keys move. When the daily puzzle is finished you can copy a spoiler-free result with the time and mistakes, not the solution.</p>
 <p><a href="https://jvea03.github.io/games/">Back to the Little Guy Arcade</a></p>
 </section>
+<script src="/games/playkit.js"></script>
+<script src="/games/polish.js"></script>
 </body>
 </html>

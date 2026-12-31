@@ -9,6 +9,7 @@
 <link rel="preload" href="/games/fonts/nunito-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/games/fonts/titan-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/games/playkit.css">
 <script src="/games/info.js" defer></script>
 <title>Snack Merge: 2048 Picnic Puzzle | Free Online Game</title>
 <meta name="description" content="Slide and merge matching picnic snacks, from a crumb up to a picnic parade. A 2048-style merge puzzle for phone or keyboard. Free to play in your browser.">
@@ -38,14 +39,14 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
 </style>
 <script src="/games/analytics.js" defer></script>
 </head>
-<body>
+<body data-help="Swipe or use arrows. Two matching snacks merge into the next picnic snack.">
 <div id="lga-stage">
 <div id="app">
   <div class="top"><a href="/games/">Back to the arcade</a><strong>Snack Merge</strong></div>
   <section class="card">
     <h1>Snack Merge</h1>
     <p>Score <b id="score">0</b> · Best <b id="best">0</b></p>
-    <div class="bar"><button class="go" id="new" type="button">New picnic</button></div>
+    <div class="bar"><button class="go" id="new" type="button">New picnic</button><button id="undo" type="button">Undo</button></div>
     <div id="board" aria-label="Snack board"></div>
     <div class="pad">
       <span></span><button id="up" type="button" aria-label="Move up">Up</button><span></span>
@@ -65,5 +66,7 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
 <p><strong>How to play:</strong> Swipe on a phone, use the arrow buttons, or press the arrow keys. A new snack appears after every move. The game ends when the board is full and no snacks can merge.</p>
 <p><a href="https://jvea03.github.io/games/">Back to the Little Guy Arcade</a></p>
 </section>
+<script src="/games/playkit.js"></script>
+<script src="/games/polish.js"></script>
 </body>
 </html>

@@ -102,7 +102,8 @@
       sel = null; paint(); return;
     }
     sel = null;
-    if (moved) checkWin();
+    if (moved) { if (window.PlayPolish) PlayPolish.sound('good'); checkWin(); }
+    else if (window.PlayPolish) PlayPolish.sound('tap');
     paint();
   }
 
@@ -143,6 +144,7 @@
       if (!undos) state.cleanWins = (state.cleanWins || 0) + 1;
       save(state);
       $('status').textContent = 'Picnic complete! Every basket is full.';
+      if (window.PlayPolish) PlayPolish.win();
       $('wins').textContent = state.wins;
     }
   }

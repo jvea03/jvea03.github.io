@@ -5,7 +5,7 @@
   const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
   const state = Object.assign({ solved: {}, streak: 0, last: '' }, load());
 
-  let puzzle = null, grid = [], sel = 0, mistakes = 0, started = 0, done = false, timer = 0;
+  let puzzle = null, grid = [], sel = 0, mistakes = 0, started = 0, done = false, timer = 0, pencil = false, notes = [];
 
   function show(id) { for (const s of ['home', 'play', 'over']) $(s).hidden = s !== id; }
   function fmt(ms) { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
@@ -23,6 +23,8 @@
   function start(p) {
     puzzle = p;
     grid = p.puzzle.slice();
+    notes = Array.from({ length: 81 }, () => new Set());
+    pencil = false;
     sel = grid.findIndex(v => !v);
     mistakes = 0; started = Date.now(); done = false;
     $('titlePlay').textContent = 'Daily Sudoku #' + p.number + ' · ' + p.difficulty;
@@ -42,7 +44,7 @@
       if (v && !puzzle.puzzle[i] && v !== puzzle.solution[i]) b.classList.add('bad');
       if (i % 9 === 2 || i % 9 === 5) b.classList.add('boxr');
       if (Math.floor(i / 9) === 2 || Math.floor(i / 9) === 5) b.classList.add('boxb');
-      b.textContent = v || '';
+      b.textContent = v || (notes[i] && notes[i].size ? [...notes[i]].join('') : '');
       b.setAttribute('aria-label', `Row ${Math.floor(i / 9) + 1} column ${(i % 9) + 1}${v ? ', ' + v : ', empty'}`);
       b.onclick = () => { sel = i; draw(); };
       box.append(b);
@@ -52,8 +54,11 @@
 
   function put(n) {
     if (done || puzzle.puzzle[sel]) return;
+    if (pencil && n) { if (notes[sel].has(n)) notes[sel].delete(n); else notes[sel].add(n); draw(); return; }
     grid[sel] = n;
+    notes[sel].clear();
     if (n && n !== puzzle.solution[sel]) mistakes++;
+    if (window.PlayPolish) PlayPolish.sound(n && n !== puzzle.solution[sel] ? 'bad' : 'tap');
     draw();
     if (grid.every((v, i) => v === puzzle.solution[i])) finish();
   }
@@ -73,6 +78,7 @@
     $('overText').textContent = `Time ${fmt(elapsed)}. Mistakes ${mistakes}. ${puzzle.difficulty}.`;
     $('shareBox').hidden = true;
     show('over');
+    if (window.PlayPolish) PlayPolish.win();
   }
 
   function shareText() {
@@ -107,6 +113,7 @@
     $('pad').append(b);
   }
   $('erase').onclick = () => put(0);
+  $('pencil').onclick = () => { pencil = !pencil; $('pencil').setAttribute('aria-pressed', pencil ? 'true' : 'false'); };
   $('homeBtn').onclick = paintHome;
   $('again').onclick = paintHome;
   $('shareBtn').onclick = share;

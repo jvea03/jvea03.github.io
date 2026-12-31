@@ -68,10 +68,11 @@
     }
     if (next.join(',') === before) return;
     board = next; score += gained; spawn();
+    if (window.PlayPolish) PlayPolish.sound(gained ? 'good' : 'tap');
     const top = Math.max(...board);
     state.best = Math.max(state.best || 0, score);
     state.bestTile = Math.max(state.bestTile || 0, top);
-    if (top >= 11 && !won) { won = true; state.wins = (state.wins || 0) + 1; $('status').textContent = 'Picnic parade! Keep going for a higher score.'; }
+    if (top >= 11 && !won) { won = true; state.wins = (state.wins || 0) + 1; $('status').textContent = 'Picnic parade! Keep going for a higher score.'; if (window.PlayPolish) PlayPolish.win(); }
     if (!canMove()) { over = true; $('status').textContent = 'No more merges. Score ' + score + '.'; }
     save(state); paint();
   }
@@ -109,6 +110,10 @@
     const map = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
     if (map[e.key]) { e.preventDefault(); move(map[e.key]); }
   });
+  let prev = null;
+  const move0 = move;
+  move = function(dir) { prev = { board: board.slice(), score }; move0(dir); };
+  $('undo').onclick = () => { if (!prev) return; board = prev.board.slice(); score = prev.score; over = false; paint(); };
   $('new').onclick = start;
   $('left').onclick = () => move('left');
   $('right').onclick = () => move('right');

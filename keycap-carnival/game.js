@@ -130,6 +130,7 @@
     const want = d.word[d.typed];
     if (ch === want) {
       d.typed++; correct++;
+      if (window.PlayPolish) PlayPolish.sound('tap');
       if (d.typed >= d.word.length) {
         score += 10 + d.word.length;
         drops.shift();
@@ -137,7 +138,7 @@
         if (idx >= words.length && !drops.length) return end(true);
         if (!drops.length) spawn();
       }
-    } else wrong++;
+    } else { wrong++; if (window.PlayPolish) PlayPolish.sound('bad'); }
     hud();
     drawDrops();
     highlight(ch);
@@ -164,6 +165,7 @@
     $('overTitle').textContent = won ? 'Carnival clear!' : 'The snacks got away';
     $('overText').textContent = `${wpm} WPM · ${acc}% accuracy · score ${score}`;
     show('over');
+    if (won && window.PlayPolish) PlayPolish.win();
   }
 
   addEventListener('keydown', e => {

@@ -96,6 +96,7 @@
     else marks[r][c] = cur === 2 ? 0 : 2;
     if (marks[r][c] === 1 && puzzle.grid[r][c] !== 1) mistakes++;
     if (marks[r][c] === 2 && puzzle.grid[r][c] === 1) mistakes++;
+    if (window.PlayPolish) PlayPolish.sound(marks[r][c] ? 'tap' : 'flip');
     draw();
     checkWin();
     remember();
@@ -135,6 +136,7 @@
     $('shareBox').hidden = true;
     show('over');
     drawReveal();
+    if (window.PlayPolish) PlayPolish.win();
   }
 
   function drawReveal() {
@@ -205,6 +207,11 @@
   $('playPractice').onclick = () => start(DoodlePuzzle.practice((state.practice || 0) + 1));
   $('modeFill').onclick = () => { mode = 'fill'; $('modeFill').setAttribute('aria-pressed', 'true'); $('modeMark').setAttribute('aria-pressed', 'false'); };
   $('modeMark').onclick = () => { mode = 'mark'; $('modeFill').setAttribute('aria-pressed', 'false'); $('modeMark').setAttribute('aria-pressed', 'true'); };
+  const undos = [];
+  const rememberMove = () => undos.push(marks.map(r => r.slice()));
+  $('undo').onclick = () => { const prev = undos.pop(); if (prev) { marks = prev; draw(); } };
+  const tap0 = tap;
+  tap = function(r, c) { rememberMove(); tap0(r, c); };
   $('hint').onclick = hint;
   $('homeBtn').onclick = paintHome;
   $('again').onclick = paintHome;
