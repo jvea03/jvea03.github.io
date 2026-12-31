@@ -78,7 +78,7 @@ The arcade stays free. A paid Teacher Pack unlocks classroom tools in the learni
 4. Checkout is stubbed in `games/teacher-pack.js`. Paste a payment link into `checkoutUrl` when you have one. Leave `priceLabel` as the placeholder until you choose a price.
 5. Local testing: open a page on localhost with `?teacherMock=1`. That mock never runs on the live site.
 
-Included games: Team Oliver's Classroom Adventure, Cheese Moon Rocket, and The Last Wordsmith. Team Oliver and Cheese Moon Rocket are published from their own repositories. After changing those games, copy the same teacher files there.
+Included games: Team Oliver's Classroom Adventure, Cheese Moon Rocket, The Last Wordsmith, and Keycap Carnival. Team Oliver and Cheese Moon Rocket are published from their own repositories. After changing those games, copy the same teacher files there.
 
 ## Update Windup Showdown
 

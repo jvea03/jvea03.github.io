@@ -38,6 +38,12 @@ const fallenSaves = () => new Promise(done => {
 // The arcade's sections, in order. Each game names one in `cat`; a game without one goes under More games.
 const CATS = { action: 'Action', adventure: 'Adventure', jump: 'Jump and run', racing: 'Racing', sports: 'Sports', fight: 'Fighting', arcade: 'Arcade', puzzle: 'Puzzle and strategy', word: 'Word games', learn: 'Learning' };
 const GAMES = [
+  { id: 'keycap', cat: 'learn', name: 'Keycap Carnival', url: '/keycap-carnival/', art: 'keycap', fresh: true,
+    keep: ['keycap-carnival-1'],
+    added: '2026-12-31', find: 'typing type keyboard home row wpm accuracy letters school kids practice tutor keys carnival',
+    how: 'Phone, tablet or keyboard',
+    earn: '4 stars for each of the 6 levels you clear with 80% accuracy, 3 for reaching 20 WPM and 3 for reaching 30 WPM.',
+    stars() { const s = json('keycap-carnival-1'), c = s.cleared || {}; return Math.min(6, Object.keys(c).length) * 4 + ((+s.bestWpm || 0) >= 20 ? 3 : 0) + ((+s.bestWpm || 0) >= 30 ? 3 : 0); } },
   { id: 'doodle', cat: 'puzzle', name: 'Doodle Grid', url: '/doodle-grid/', art: 'doodle', fresh: true,
     keep: ['doodle-grid-1'],
     added: '2026-12-31', find: 'daily puzzle nonogram picross picture logic grid doodle crossword numbers clues share streak',
