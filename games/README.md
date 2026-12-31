@@ -85,6 +85,10 @@ Made by SQuintero760 with Godot (pull request 43). `the-hollow-below/` holds the
 
 Its source is the `haymaker-hall` folder of the private `browser-games` repository. After changing an opponent, run `node haymaker-hall/tools/check.js` there. Copy `index.html`, `sim.js`, `art.js`, `view.js` and `game.js` over `haymaker-hall/`, and raise the `?v=` numbers in `index.html`. `games.js` reads the stars for each fight, `st`, in its save key `haymaker-hall-1`.
 
+## Update Gumboot Commandos
+
+Its source is the `gumboot-commandos` folder of the private `browser-games` repository. After changing a mission or a boss, run `node gumboot-commandos/tools/check.js` there. Copy `index.html` and the eight `.js` files over `gumboot-commandos/`, and raise the `?v=` numbers in `index.html`. `games.js` reads the stars of each mission, `st`, in its save key `gumboot-commandos-1`.
+
 ## Update Hotel Nope
 
 Its source is the `hotel-nope` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `view.js` and `game.js` over `hotel-nope/`. `games.js` reads `s` (rooms finished) in its save key `hotel-nope-1`.
