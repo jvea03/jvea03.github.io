@@ -273,4 +273,10 @@ const GAMES = [
     how: 'Phone, tablet, keyboard or controller',
     earn: '1 star for each fighter’s story you finish, and 13 more for tricky goals in the star book.',
     stars() { return Math.min(30, Object.keys(json('lga-fairy-tale-beatdown').g || {}).length); } },
+  { id: 'monster', cat: 'puzzle', name: 'Monster Dominoes Pop!', url: '/monster-dominoes-pop/', art: 'monster', unranked: true,
+    keep: ['lga-monster-dominoes-pop'],
+    added: '2026-12-30', find: 'monster monsters domino dominoes match matching three tiles board strategy combo daily puzzle time attack high score cute',
+    how: 'Phone, tablet, mouse or keyboard',
+    earn: '3 stars for each of the 10 trophies: combos, big groups, an empty board, high scores and finishing a Daily Puzzle.',
+    stars() { return Math.min(30, Object.keys(json('lga-monster-dominoes-pop').g || {}).length * 3); } },
 ];
