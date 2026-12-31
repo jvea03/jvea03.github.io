@@ -48,7 +48,7 @@ The words come from `earn` and `how` in `games.js`. Boot Brawl, Clobberball, Lau
 
 - **Featured:** the game with `featured: true` in `games.js`. Move that to another game to change it.
 - **New:** the four newest games by `added`, leaving out the featured one.
-- **Categories:** every game sits in the section named by its `cat` in `games.js`. `CATS` holds the section names and their order. A game without one goes under More games.
+- **Categories:** every game sits in the section named by its `cat` in `games.js`. `CATS` holds the section names and their order: Action, Adventure, Jump and run, Racing, Sports, Fighting, Arcade, Puzzle and strategy, Learning. A game without one goes under More games. The first paint of `index.html` lists the same sections, so keep that markup in step when a `cat` changes.
 - **Most popular:** the four most played games. Plays are counted in the database, so this stays hidden until the leaderboards are on and four games have been played.
 
 ## App Check, API keys and alerts
