@@ -547,15 +547,14 @@
   async function loadVotes(id) {
     if (!online) return;
     try {
-      if (emu) throw new Error('list');
       const headers = { 'Content-Type': 'application/json' };
       const tokenCheck = await checkToken();
       if (tokenCheck) headers['X-Firebase-AppCheck'] = tokenCheck;
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 2500);
-      const r = await fetch(docs + ':runAggregationQuery?key=' + cfg.apiKey, { method: 'POST', headers, signal: ctrl.signal, body: JSON.stringify({
+      // The parent collection has to be in the URL. Firestore ignores a parent field in the body.
+      const r = await fetch(`${docs}/ratings/${encodeURIComponent(id)}:runAggregationQuery?key=${cfg.apiKey}`, { method: 'POST', headers, signal: ctrl.signal, body: JSON.stringify({
         structuredAggregationQuery: { aggregations: [{ alias: 'n', count: {} }], structuredQuery: { from: [{ collectionId: 'votes' }] } },
-        parent: `projects/${cfg.projectId}/databases/(default)/documents/ratings/${id}`,
       }) });
       clearTimeout(timer);
       if (!r.ok) throw new Error('agg');

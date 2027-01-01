@@ -43,6 +43,7 @@ if (!process.env.FIRESTORE_EMULATOR_HOST) {
 const browser = await puppeteer.launch({ executablePath: chrome, args: ['--no-sandbox', '--disable-gpu'], headless: true });
 const errors = [];
 const seen = [];
+const firestore4xx = [];
 async function open(path, width) {
   const page = await browser.newPage();
   await page.setViewport({ width, height: 800 });
@@ -53,6 +54,12 @@ async function open(path, width) {
     if (/firestore\.googleapis\.com|identitytoolkit|securetoken|127\.0\.0\.1:8080|127\.0\.0\.1:9099/.test(url)) {
       seen.push({ url, method: req.method(), headers: req.headers() });
     }
+  });
+  page.on('response', res => {
+    const url = res.url();
+    if (res.request().method() === 'OPTIONS') return;
+    if (!/firestore\.googleapis\.com|127\.0\.0\.1:8080/.test(url)) return;
+    if (res.status() >= 400) firestore4xx.push(res.status() + ' ' + url);
   });
   await page.goto(`http://127.0.0.1:${PORT}${path}`, { waitUntil: 'domcontentloaded', timeout: 30000 });
   return page;
@@ -80,6 +87,15 @@ try {
   await desk.waitForSelector('#badge-list-home li');
   const install = await desk.$('#install');
   if (!install) throw new Error('missing install button');
+  await desk.waitForFunction(() => [...performance.getEntriesByType('resource')].some(e => e.name.includes(':runAggregationQuery')), { timeout: 8000 });
+  const signedOut = await desk.evaluate(() => !localStorage.getItem('lga-player'));
+  if (!signedOut) throw new Error('expected a signed-out arcade visit');
+  if (firestore4xx.length) throw new Error('signed-out Firestore 4xx:\n' + firestore4xx.join('\n'));
+  const agg = seen.filter(x => x.url.includes(':runAggregationQuery') && x.method !== 'OPTIONS');
+  if (!agg.length) throw new Error('no rating count query');
+  if (agg.some(x => !/\/ratings\/[a-z][a-z0-9-]{1,31}:runAggregationQuery/.test(x.url))) {
+    throw new Error('rating count query missed the ratings parent: ' + agg.map(x => x.url).join(', '));
+  }
   await desk.close();
 
   const badges = await open('/games/badges.html', 390);
