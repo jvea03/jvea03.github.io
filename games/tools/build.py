@@ -102,6 +102,35 @@ const GAMES = CATALOG.map(meta => {{
 """
 
 
+def day_js(games):
+    rows = [
+        {"id": g["id"], "art": g["cover"], "title": g["title"], "url": g["url"]}
+        for g in games
+    ]
+    payload = json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
+    return f"""// Picks the featured game for the UTC date and starts its cover before the page paints.
+(() => {{
+  const games = {payload};
+  const key = new Date().toISOString().slice(0, 10);
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
+  const g = games[(h >>> 0) % games.length];
+  window.__lgaDayGame = g;
+  if (g && !document.querySelector('link[rel="preload"][as="image"]')) {{
+    const pre = document.createElement('link');
+    pre.rel = 'preload';
+    pre.as = 'image';
+    pre.href = 'art/w800/' + g.art + '.webp';
+    pre.setAttribute('imagesrcset', 'art/w400/' + g.art + '.webp 400w, art/w800/' + g.art + '.webp 800w, art/' + g.art + '.webp 1200w');
+    pre.setAttribute('imagesizes', '(max-width: 760px) 92vw, 560px');
+    document.head.append(pre);
+  }}
+  if (!g || !document.getElementById('featured') || document.getElementById('day-cover')) return;
+  document.write('<img id="day-cover" src="art/w800/' + g.art + '.webp" srcset="art/w400/' + g.art + '.webp 400w, art/w800/' + g.art + '.webp 800w, art/' + g.art + '.webp 1200w" sizes="(max-width: 760px) 92vw, 560px" alt="" width="400" height="300" loading="eager" decoding="async" fetchpriority="high">');
+}})();
+"""
+
+
 def tile(g, featured=False, eager=False):
     art = g["cover"]
     src = f"art/w800/{art}.webp" if featured else f"art/w400/{art}.webp"
@@ -112,10 +141,17 @@ def tile(g, featured=False, eager=False):
     play = '<span class="play">Play</span>' if featured else ""
     scary = '<span class="scary">Scary</span>' if g.get("scary") else ""
     name = html.escape(g["title"])
-    return (
-        f'<a class="{cls}" href="{html.escape(g["url"])}" data-game="{g["id"]}">'
+    # day.js writes today's cover here. The boot image stays available when JavaScript is off.
+    img = (
+        f'<script src="day.js"></script><noscript><img src="{src}" srcset="art/w400/{art}.webp 400w, art/w800/{art}.webp 800w, art/{art}.webp 1200w" '
+        f'sizes="{sizes}" alt="" width="400" height="300" loading="{loading}" decoding="async"{extra}></noscript>'
+        if featured else
         f'<img src="{src}" srcset="art/w400/{art}.webp 400w, art/w800/{art}.webp 800w, art/{art}.webp 1200w" '
         f'sizes="{sizes}" alt="" width="400" height="300" loading="{loading}" decoding="async"{extra}>'
+    )
+    return (
+        f'<a class="{cls}" href="{html.escape(g["url"])}" data-game="{g["id"]}">'
+        f"{img}"
         f"<h3>{name}</h3><span class=\"got\"><svg aria-hidden=\"true\"><use href=\"#star\"/></svg>0/30</span>{play}{scary}</a>"
     )
 
@@ -180,10 +216,10 @@ def generate_index(data, current):
     # Keep the existing CSP hash when the JSON-LD text did not change.
     if not old_ld or old_ld.group(1) != ld_text:
         out = re.sub(r"'sha256-[^']+'", f"'{csp_hash}'", out, count=1)
-    preload = featured["cover"]
+    # day.js inserts the preload for today's cover. A fixed boot preload would race that request.
     out = re.sub(
-        r'<link rel="preload" href="art/w800/[^"]+" as="image"[^>]*>',
-        f'<link rel="preload" href="art/w800/{preload}.webp" as="image" imagesrcset="art/w400/{preload}.webp 400w, art/w800/{preload}.webp 800w, art/{preload}.webp 1200w" imagesizes="(max-width: 760px) 92vw, 560px">',
+        r'\n?<link rel="preload" href="art/w800/[^"]+" as="image"[^>]*>',
+        '',
         out,
         count=1,
     )
@@ -211,7 +247,7 @@ def generate_index(data, current):
         flags=re.S,
     )
     out = re.sub(
-        r"<noscript>.*?</noscript>",
+        r"<noscript><p>JavaScript is off, so stars and search are hidden\..*?</noscript>",
         "<noscript><p>JavaScript is off, so stars and search are hidden. You can still open a game:</p><ul>"
         + noscript
         + "</ul></noscript>",
@@ -223,14 +259,17 @@ def generate_index(data, current):
     out = out.replace('src="games.js?v=25"', 'src="games.js?v=26"')
     out = out.replace('src="arcade.js?v=13"', 'src="arcade.js?v=14"')
     out = out.replace('src="arcade.js?v=14"', 'src="arcade.js?v=15"')
+    out = out.replace('src="arcade.js?v=15"', 'src="arcade.js?v=16"')
     out = out.replace('href="arcade.css?v=7"', 'href="arcade.css?v=8"')
     out = out.replace('href="arcade.css?v=9"', 'href="arcade.css?v=10"')
+    if 'src="day.js"' not in out.split('</head>')[0]:
+        out = out.replace('<link rel="stylesheet" href="arcade.css?v=10">', '<script src="day.js"></script>\n<link rel="stylesheet" href="arcade.css?v=10">', 1)
     out = out.replace('https://jvea03.github.io/games/art/share.jpg', 'https://jvea03.github.io/games/og/arcade.jpg')
     out = out.replace('Little Guy Arcade cover art', 'Little Guy Arcade share preview')
     if 'appcheck.js' not in out:
         out = out.replace('<script src="config.js"></script>', '<script src="config.js"></script>\n  <script src="appcheck.js"></script>')
     if 'kit/littleguy.js' not in out:
-        out = out.replace('<script src="arcade.js?v=15"></script>', '<script src="kit/littleguy.js"></script>\n  <script src="arcade.js?v=15"></script>')
+        out = out.replace('<script src="arcade.js?v=16"></script>', '<script src="kit/littleguy.js"></script>\n  <script src="arcade.js?v=16"></script>')
     if "worker-src 'self'" not in out:
         out = out.replace("base-uri 'self'", "worker-src 'self'; base-uri 'self'")
     return out
@@ -385,6 +424,7 @@ def main():
     changed = []
     games_js = generate_games_js(data)
     write(GAMES / "games.js", games_js, args.check, changed)
+    write(GAMES / "day.js", day_js(live_games(data)), args.check, changed)
     index = generate_index(data, (GAMES / "index.html").read_text())
     write(GAMES / "index.html", index, args.check, changed)
     write(GAMES / "sitemap.xml", generate_sitemap(data), args.check, changed)

@@ -5,7 +5,7 @@
         "http://127.0.0.1:4173/games/",
         "http://127.0.0.1:4173/hotel-nope/"
       ],
-      "numberOfRuns": 1,
+      "numberOfRuns": 3,
       "settings": {
         "formFactor": "mobile",
         "screenEmulation": { "mobile": true, "width": 390, "height": 844, "deviceScaleFactor": 2 },
@@ -15,6 +15,7 @@
       "startServerReadyPattern": "Serving HTTP on"
     },
     "assert": {
+      "aggregationMethod": "median",
       "assertions": {
         "categories:performance": ["error", { "minScore": 0.9 }],
         "categories:accessibility": ["error", { "minScore": 0.95 }],
