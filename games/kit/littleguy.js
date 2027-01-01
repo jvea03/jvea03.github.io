@@ -31,10 +31,6 @@
     const id = (params && params.game_id) || gameIdFromPage();
     const payload = { game_id: id, transport_type: 'beacon', ...(params || {}) };
     if (typeof gtag === 'function') gtag('event', name, payload);
-    else {
-      window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push(['event', name, payload]);
-    }
   }
 
   function loadAnalytics() {
