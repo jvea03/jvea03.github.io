@@ -18,7 +18,7 @@
 
   // Ten arcade goals, 3 arcade stars each. Never rename the keys.
   const GOALS = [['bank5', 'Open 5 vaults in The Bank'], ['bank10', 'Open all 10 in The Bank'], ['tomb5', 'Open 5 vaults in The Tomb'], ['tomb10', 'Open all 10 in The Tomb'], ['lab5', 'Open 5 vaults in The Laboratory'], ['lab10', 'Open all 10 in The Laboratory'], ['hide5', 'Open 5 vaults in The Hideout'], ['hide10', 'Open all 10 in The Hideout'], ['daily1', 'Open a Daily Vault'], ['rapid3', 'Open 3 vaults in one Rapid Crack']];
-  function goals() { ['bank', 'tomb', 'lab', 'hide'].forEach((k, w) => { if (wonIn(w) >= 5) save.g[k + 5] = 1; if (wonIn(w) >= 10) save.g[k + 10] = 1; }); if (save.day.total) save.g.daily1 = 1; if (save.rapid.vaults >= 3) save.g.rapid3 = 1; store(); }
+  function goals() { ['bank', 'tomb', 'lab', 'hide'].forEach((k, w) => { if (wonIn(w) >= 5) save.g[k + 5] = 1; if (wonIn(w) >= 10) save.g[k + 10] = 1; }); if (save.day.total) save.g.daily1 = 1; if (save.rapid.vaults >= 3) save.g.rapid3 = 1; store(); if (window.LittleGuy) LittleGuy.saveStars('vaultabulary', Math.min(30, Object.keys(save.g).length * 3)); }
 
   // ---------- small helpers ----------
   const snd = (n, d) => SND.play(n, d), plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');

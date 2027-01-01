@@ -1,0 +1,170 @@
+<!doctype html>
+<html class="lga-seo" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f7f86">
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Courier+Prime:wght@700&display=swap">
+<style>
+:root{--ink:#2b1a12;--paper:#fffdf4;--teal:#1f7f86;--deep:#155f68;--red:#d8342c;--yolk:#ffc72e;--head:"Alfa Slab One",Rockwell,Georgia,serif;--type:"Courier Prime","Courier New",monospace}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;background:var(--deep);color:var(--ink);font:700 18px/1.35 var(--type)}
+#game{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none}
+#field{position:relative;flex:1;min-height:0;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:4px solid var(--red);outline-offset:3px}
+h1,h2,h3{font-family:var(--head);font-weight:400;line-height:1.05;text-wrap:balance}
+.cta,.plain{display:block;width:100%;min-height:48px;padding:11px 18px;border-radius:8px;border:4px solid var(--ink);background:var(--yolk);font:400 21px/1.1 var(--head);box-shadow:0 5px 0 var(--ink)}
+.cta:hover{background:#ffd75f}.cta:active,.plain:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.plain{background:#fff;font:700 17px/1.1 var(--type)}.plain:hover{background:#fff3dc}
+/* the title: a sheet of paper in the typewriter */
+#menu{position:absolute;z-index:5;inset:0 auto 0 0;width:min(440px,100%);overflow:auto;display:flex;flex-direction:column;justify-content:safe center;gap:13px;padding:20px 30px 24px max(30px,env(safe-area-inset-left));background:var(--paper);border-right:5px solid var(--ink)}
+#menu h1{font-size:clamp(44px,5vw,62px);color:var(--red)}
+#menu .back{display:flex;align-items:center;min-height:44px;width:fit-content;color:var(--deep)}
+.pace{border:0;padding:0}.pace legend{padding:0;margin-bottom:6px}.pace div{display:grid;grid-template-columns:repeat(3,1fr);border:4px solid var(--ink);border-radius:8px;overflow:hidden;background:#fff}
+.pace label{display:grid;place-items:center;min-height:48px;padding:4px;text-align:center;line-height:1.1;cursor:pointer}.pace label+label{border-left:4px solid var(--ink)}.pace small{display:block;font-size:14px}.pace input{position:absolute;opacity:0}.pace label:has(:checked){background:var(--teal);color:#fff}.pace label:has(:focus-visible){outline:4px solid var(--red);outline-offset:-4px}
+/* in play */
+#hud{position:absolute;inset:0;pointer-events:none;--t:max(8px,env(safe-area-inset-top))}#hud button{pointer-events:auto}
+#tPause{position:absolute;left:max(10px,env(safe-area-inset-left));top:var(--t);width:46px;height:46px;border-radius:8px;border:4px solid var(--ink);background:#fff}#tPause i{display:block;width:14px;height:16px;margin:auto;border:solid var(--ink);border-width:0 5px}
+#prog{position:absolute;left:max(66px,calc(env(safe-area-inset-left) + 56px));top:calc(var(--t) + 4px);width:min(34vw,300px)}
+#prog b{display:block;white-space:nowrap;font:400 clamp(14px,2vw,18px)/1.2 var(--head);color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
+#prog div{height:14px;border:3px solid var(--ink);border-radius:7px;background:#fff;overflow:hidden}#prog i{display:block;height:100%;background:var(--yolk);transform-origin:0 0}
+#score{position:absolute;right:max(12px,env(safe-area-inset-right));top:var(--t);text-align:right;font:400 clamp(20px,3vw,28px)/1.1 var(--head);color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}#score small{display:block;font-size:.62em}
+#bCrow,#bSay{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:10px;min-height:46px;padding:6px 14px;border:4px solid var(--ink);border-radius:8px;background:linear-gradient(90deg,var(--yolk) var(--p,0%),#fff var(--p,0%));font:400 16px/1.1 var(--head)}
+#bCrow small{font:700 14px/1 var(--type)}#bCrow.full{animation:nod .5s infinite alternate}@keyframes nod{to{transform:translateY(-5px)}}#bSay{bottom:66px;background:#fff}
+#note{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:max-content;max-width:94%;text-align:center;font:400 clamp(26px,5vw,52px)/1.1 var(--head);color:var(--yolk);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;pointer-events:none}#note small{display:block;margin-top:6px;font-size:.46em;color:#fff;-webkit-text-stroke:6px var(--ink)}
+#lesson{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,92%);padding:14px 22px 18px;text-align:center;background:var(--paper);border:5px solid var(--ink);border-radius:6px}
+#lesson .cap{display:inline-grid;place-items:center;min-width:76px;height:76px;margin:8px 0;padding:0 12px;border:5px solid var(--ink);border-radius:12px;background:var(--c,var(--yolk));font:700 46px/1 var(--type);box-shadow:0 6px 0 var(--ink)}#lesson .plain{width:auto;margin:12px auto 0;pointer-events:auto}#lesson h2{font-size:23px}
+/* keyboard */
+#deck{position:relative;flex:none;padding:6px 6px max(8px,env(safe-area-inset-bottom));background:var(--deep);border-top:5px solid var(--ink);touch-action:none;--u:min(54px,calc((100vw - 20px)/11.6));--h:clamp(34px,6.6vh,50px)}
+#coach{display:flex;align-items:center;justify-content:center;gap:12px;min-height:28px;margin-bottom:4px;color:#fff;font-size:17px;line-height:1.1}
+.hand{display:flex;align-items:flex-end;gap:3px;height:24px}.hand i{width:7px;border-radius:4px 4px 2px 2px;background:#ffffff55}.hand i.on{background:var(--c);box-shadow:0 0 0 2px #fff}
+.krow{display:flex;justify-content:center;gap:4px;margin-top:4px}
+.key{flex:none;width:calc(var(--u) - 4px);height:var(--h);padding:0;border-radius:7px;border-bottom:4px solid #0006;background:var(--c);color:var(--ink);font:700 clamp(17px,2.4vh,22px)/1 var(--type);position:relative}
+.key.dim{background:#3d7f86;color:#cfe6e6}.key.bump::after{content:"";position:absolute;left:35%;right:35%;bottom:4px;height:3px;border-radius:2px;background:var(--ink)}
+.key.next{outline:4px solid #fff;outline-offset:-1px;transform:translateY(-3px);z-index:1}.key.down{transform:translateY(3px);border-bottom-width:1px;filter:brightness(1.25)}.key.bad{background:var(--red);color:#fff}
+.key.wide{width:calc(var(--u)*1.7);font-size:15px}.key.space{width:calc(var(--u)*5.4)}.key.lock{background:#fff}.key.short{width:calc(var(--u)*4)}
+#deck.quiet .key.next{outline:0;transform:none}#deck.quiet .key{background:#eadfca}#deck.off{display:none}
+body.touch .type-only{display:none!important}body:not(.touch) .touch-only{display:none!important}
+/* sheets */
+.sheet{position:absolute;z-index:6;inset:0;overflow:auto;display:grid;place-items:center;padding:14px;background:#0f3d43d9;-webkit-user-select:text;user-select:text}
+.sheet>div{width:min(480px,100%);padding:20px 24px 24px;border-radius:6px;border:5px solid var(--ink);background:var(--paper)}.sheet h2{font-size:31px;color:var(--red);margin-bottom:10px}
+.sheet .cta{margin-top:14px}.row{display:flex;gap:12px;margin-top:14px}
+.sheet .set{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px}input[type=range]{width:46%;height:30px;accent-color:var(--teal)}input[type=checkbox]{flex:none;width:27px;height:27px;accent-color:var(--teal)}
+.wide>div{width:min(900px,100%)}.wide header{display:flex;justify-content:space-between;align-items:center;gap:12px}.wide header h2{margin:0}.wide header .plain{width:auto}.wide header+p{margin-top:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px;margin-top:14px}
+.cards button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:104px;padding:10px 12px;border:4px solid var(--ink);border-radius:8px;background:#fff;text-align:left;line-height:1.15}.cards button:hover:enabled{background:#ffe9a8}.cards button:disabled{background:#e8e1d0;color:#6e6055;cursor:default}
+.cards b{font:400 18px/1.1 var(--head)}.cards span{font-size:15px}.mini{display:flex;margin-top:auto}.mini svg{width:23px;height:23px}
+svg.star{fill:#d9cfba;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}svg.star.on{fill:var(--yolk)}
+#mine{margin-top:18px;padding-top:16px;border-top:4px dashed var(--ink);display:grid;gap:8px}#mine h3{font-size:22px}textarea{width:100%;height:104px;padding:10px;border:4px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);font:700 18px/1.35 var(--type);resize:vertical}#mine .cta{margin:0}
+#stars{list-style:none;padding:0;display:grid;gap:5px;margin:8px 0}#stars li{display:flex;align-items:center;gap:10px}#stars svg{width:32px;height:32px;flex:none}
+.nums{display:flex;gap:22px;margin:10px 0}.nums b{display:block;font:400 32px/1 var(--head);color:var(--deep)}
+#tricky kbd{display:inline-grid;place-items:center;min-width:34px;height:34px;margin:0 3px;padding:0 6px;border:3px solid var(--ink);border-radius:6px;background:var(--c);font:700 20px/1 var(--type)}
+@media(orientation:portrait) and (max-width:900px){.cards{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.cards button{padding:8px}#menu{width:100%;inset:auto 0 0;max-height:72%;border:0;border-top:5px solid var(--ink);justify-content:flex-start;padding:12px 22px 22px;gap:10px}#menu h1{font-size:clamp(38px,11vw,64px)}#menu h1 br{display:none}#deck{--u:calc((100vw - 12px)/10);--h:clamp(42px,6.6vh,58px);padding-left:4px;padding-right:4px}.key.sp{display:none}#coach{font-size:15px;gap:8px}#lesson{top:54%}}
+@media(max-height:500px){#menu{justify-content:flex-start;gap:7px;padding-top:4px}#menu h1{font-size:34px}#menu h1 br{display:none}#menu p{font-size:15px}#deck{--h:32px;padding-top:2px}#deck .krow{margin-top:3px}.key{border-bottom-width:2px}#coach{min-height:22px;margin:0;font-size:14px}.hand{height:18px}.key.space{height:28px}.sheet>div{padding:12px 18px 16px}.sheet h2{font-size:25px;margin-bottom:4px}#lesson{padding:6px 14px 8px}#lesson .cap{height:44px;min-width:50px;font-size:28px;margin:4px 0}#lesson .plain{margin-top:6px;min-height:40px;padding:6px 14px}#lesson h2{font-size:19px}#bSay{bottom:62px}}
+@media(prefers-reduced-motion:reduce){#bCrow.full{animation:none}}
+</style>
+<script src="/games/info.js" defer></script>
+<title>Hunt and Peck: Learn to Touch Type | Free Online Game</title>
+<meta name="description" content="Learn to touch type by helping a hen pelt sneaky foxes with eggs. Ten levels from the home row to full sentences, plus your own spelling words. Free online.">
+<link rel="canonical" href="https://jvea03.github.io/hunt-and-peck/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hunt and Peck: Learn to Touch Type | Free Online Game">
+<meta property="og:description" content="Learn to touch type by helping a hen pelt sneaky foxes with eggs. Ten levels from the home row to full sentences, plus your own spelling words. Free online.">
+<meta property="og:url" content="https://jvea03.github.io/hunt-and-peck/">
+<meta property="og:image" content="https://jvea03.github.io/games/og/peck.jpg">
+<meta property="og:image:alt" content="Hunt and Peck share preview">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hunt and Peck: Learn to Touch Type | Free Online Game">
+<meta name="twitter:description" content="Learn to touch type by helping a hen pelt sneaky foxes with eggs. Ten levels from the home row to full sentences, plus your own spelling words. Free online.">
+<meta name="twitter:image" content="https://jvea03.github.io/games/og/peck.jpg">
+<meta name="twitter:image:alt" content="Hunt and Peck share preview">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Hunt and Peck","description":"Learn to touch type by helping a hen pelt sneaky foxes with eggs. Ten levels from the home row to full sentences, plus your own spelling words. Free online.","url":"https://jvea03.github.io/hunt-and-peck/","image":"https://jvea03.github.io/games/og/peck.jpg","genre":"Educational","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","publisher":{"@type":"Organization","name":"The Little Guy Games"},"isAccessibleForFree":true,"playMode":"SinglePlayer"}</script>
+<style id="lga-landing-css">
+html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:hidden!important;overflow-y:auto!important}
+#lga-stage{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;transform:translateZ(0)}
+#lga-about{box-sizing:border-box;max-width:760px;margin:0 auto;padding:20px 16px 32px;font:600 16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#14233f;background:#fff8e4}
+#lga-about h1,#lga-about h2{margin:0 0 8px;font-size:1.35rem;line-height:1.2}
+#lga-about p{margin:0 0 10px}
+#lga-about img{display:block;width:min(280px,100%);height:auto;border-radius:12px;margin:0 0 12px}
+#lga-about a{color:#1a5fae}
+</style>
+<script src="/games/analytics.js" defer></script>
+<script src="/games/kit/littleguy.js" defer></script>
+</head>
+<body>
+<div id="lga-stage">
+<div id="game">
+  <div id="field"><canvas id="view" aria-label="The farmyard"></canvas>
+    <div id="hud" hidden>
+      <button id="tPause" aria-label="Pause"><i></i></button>
+      <div id="prog"><b></b><div><i></i></div></div>
+      <div id="score"></div>
+      <button id="bSay" hidden>Say it again</button>
+      <button id="bCrow">Crow <small class="type-only">Enter</small></button>
+      <div id="note" role="status"></div>
+      <div id="lesson" hidden><h2></h2><div class="cap"></div><p></p><button class="plain">Skip the warm-up</button></div>
+    </div>
+  </div>
+  <div id="deck" hidden><div id="coach"><span class="hand"></span><span id="say"></span><span class="hand"></span></div><div id="keys"></div></div>
+  <main id="menu">
+    <a class="back" href="/games/">Back to the arcade</a>
+    <h1>Hunt<br> and Peck</h1>
+    <p>Foxes are after the eggs. Dot the hen has a typewriter. Type the words they carry and let them have it.</p>
+    <button class="cta" id="go"></button>
+    <button class="plain" id="pick">Pick a level</button>
+    <button class="plain" id="prac">Practice yard</button>
+    <fieldset class="pace"><legend>How fast are the foxes?</legend><div>
+      <label><input type="radio" name="pace" value="chick"><span>Chick<small>new to typing</small></span></label>
+      <label><input type="radio" name="pace" value="hen"><span>Hen<small>getting there</small></span></label>
+      <label><input type="radio" name="pace" value="rooster"><span>Rooster<small>fast</small></span></label>
+    </div></fieldset>
+  </main>
+  <div class="sheet wide" id="list" hidden><div><header><h2>Pick a level</h2><button class="plain" data-close>Close</button></header><div class="cards" id="levels"></div></div></div>
+  <div class="sheet wide" id="yard" hidden><div><header><h2>Practice yard</h2><button class="plain" data-close>Close</button></header>
+    <p>The foxes keep coming until the eggs run out. The keys you miss most come up more often.</p>
+    <div class="cards" id="packs"></div>
+    <div id="mine"><h3>Your own words</h3><label for="own">Type or paste a spelling list, with one word on each line. It stays on this device.</label>
+      <textarea id="own" spellcheck="false" autocapitalize="off" maxlength="4000"></textarea>
+      <label class="set"><span>Spelling test: hear the word, see it for a moment, then type it from memory</span><input id="test" type="checkbox"></label>
+      <button class="cta" id="ownGo">Play my words</button><p id="ownMsg" role="status"></p></div>
+  </div></div>
+  <div class="sheet" id="pause" hidden><div>
+    <h2>Paused</h2><p id="pTip"></p>
+    <label class="set">Sound<input id="vol" type="range" min="0" max="1" step=".05"></label>
+    <label class="set">Music<input id="mus" type="range" min="0" max="1" step=".05"></label>
+    <label class="set">Show which key is next<input id="guide" type="checkbox"></label>
+    <label class="set type-only">Show the keyboard<input id="board" type="checkbox"></label>
+    <label class="set">Less movement<input id="calm" type="checkbox"></label>
+    <button class="cta" id="resume">Keep typing</button>
+    <div class="row"><button class="plain" id="redo">Start over</button><button class="plain" id="quit">Title screen</button></div>
+  </div></div>
+  <div class="sheet" id="over" hidden><div>
+    <h2 id="oHead" tabindex="-1"></h2><p id="oText"></p><ul id="stars"></ul>
+    <div class="nums"><div><b id="nW"></b>words a minute</div><div><b id="nA"></b>keys right</div><div><b id="nS"></b>best streak</div></div>
+    <p id="tricky"></p>
+    <button class="cta" id="next"></button>
+    <div class="row"><button class="plain" id="again">Play again</button><button class="plain" id="home">Title screen</button></div>
+  </div></div>
+</div>
+<script src="words.js?v=1"></script>
+<script src="sim.js?v=1"></script>
+<script src="art.js?v=1"></script>
+<script src="sound.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</div><!--lga-stage-->
+<section id="lga-about">
+<img src="https://jvea03.github.io/games/art/peck.webp" alt="Hunt and Peck cover art" width="1200" height="900">
+<h2>Hunt and Peck</h2>
+<p>Hunt and Peck is a free typing game that teaches touch typing. Dot the hen guards her eggs with a typewriter, and every key you get right flings an egg at the foxes. Ten levels start on the home row and add a few keys at a time, up to capitals, numbers and whole sentences.</p>
+<p><strong>How to play:</strong> Type the word a fox is carrying before it reaches the nest. The keyboard on screen shows the next key and which finger to use. Press Enter to crow and scare the foxes back when the button is full, and Backspace to switch to a closer fox. On a phone or tablet, tap the keys on screen.</p>
+<p><strong>For teachers and parents:</strong> Pick one of three speeds, see words a minute and accuracy after every game, and practice the keys missed most. The practice yard has animals, science, tricky spellings, countries and times tables, or paste in your own spelling list and turn it into a spelling test.</p>
+<p><a href="https://jvea03.github.io/games/">Back to the Little Guy Arcade</a></p>
+</section>
+</body>
+</html>

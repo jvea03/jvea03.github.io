@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For teachers · Little Guy Arcade</title>
+<meta name="description" content="The Teacher Pack unlocks classroom tools for Little Guy Arcade learning games. Free play stays free. Students need no accounts or emails.">
+<meta name="theme-color" content="#6fc3fb">
+<link rel="canonical" href="https://jvea03.github.io/games/teachers.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="For teachers · Little Guy Arcade">
+<meta property="og:description" content="The Teacher Pack unlocks classroom tools for Little Guy Arcade learning games. Free play stays free. Students need no accounts or emails.">
+<meta property="og:image" content="https://jvea03.github.io/games/og/arcade.jpg">
+<meta property="og:image:alt" content="Little Guy Arcade share preview">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://jvea03.github.io/games/teachers.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://www.googletagmanager.com; style-src 'self'; font-src 'self'; img-src 'self' data: https://www.gstatic.com https://www.google.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://www.googleapis.com https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com; frame-src https://www.google.com https://recaptcha.google.com https://www.recaptcha.net https://www.gstatic.com; worker-src 'self'; base-uri 'self'; form-action 'self'">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/nunito-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/titan-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="arcade.css?v=8">
+<script src="analytics.js" defer></script>
+<script src="config.js" defer></script>
+<script src="appcheck.js" defer></script>
+<script src="teacher-pack.js" defer></script>
+<script src="teacher.js" defer></script>
+<script src="teachers.js" defer></script>
+</head>
+<body>
+  <header class="band top">
+    <a href="./"><img src="art/logo-208.webp" srcset="art/logo-104.webp 104w, art/logo-208.webp 208w, art/logo.webp 300w" sizes="(max-width: 360px) 56px, (max-width: 760px) 72px, 104px" alt="The Little Guy Games" width="104" height="133"></a>
+    <div>
+      <h1>Little Guy Arcade</h1>
+      <p>For teachers</p>
+    </div>
+  </header>
+  <main class="band legal teachers">
+    <h1>Teacher Pack</h1>
+    <article>
+      <p>Little Guy Arcade stays free and ad-free. The Teacher Pack adds classroom tools. It does not lock any game, and it does not change how children play unless a teacher starts a class session.</p>
+      <h2>What the pack includes</h2>
+      <ul>
+        <li>One purchase unlocks teacher mode in every learning game listed below.</li>
+        <li>Custom word, question or level lists, plus class settings such as difficulty and time limits.</li>
+        <li>A student play mode with nicknames only. Students do not make accounts or give emails.</li>
+        <li>Class results a teacher can export as CSV or print, and worksheets with answer keys.</li>
+      </ul>
+      <h2>Games in the pack</h2>
+      <ul id="pack-games">
+        <li><a href="/team-olivers-classroom-adventure/?teacher=1">Team Oliver's Classroom Adventure</a> · math, spelling, geography and science quizzes</li>
+        <li><a href="/cheese-moon-rocket/?teacher=1">Cheese Moon Rocket</a> · counting, letters, shapes and math for kindergarten to 2nd grade</li>
+        <li><a href="/the-last-wordsmith/?teacher=1">The Last Wordsmith</a> · classroom spelling practice beside the free word adventure</li>
+      </ul>
+      <h2>Price</h2>
+      <p id="price">Price coming soon</p>
+      <p class="hint">Buying is for teachers and parents. The buy button is only on this page and in teacher mode, never in kids' gameplay.</p>
+      <div class="row" id="buy-row">
+        <button type="button" class="solid" id="buy">Buy the Teacher Pack</button>
+        <a class="pill-link" href="./">Back to the arcade</a>
+      </div>
+      <p id="buy-note" role="status"></p>
+      <h2>Teacher account</h2>
+      <p>Log in with the same arcade account you already use, or create one on the arcade page first. Use an adult email so the password can be reset. After a pack is granted to that account, teacher mode opens in every included game.</p>
+      <form id="login-form">
+        <label for="login-user">Username or email</label>
+        <input id="login-user" name="username" autocomplete="username" required maxlength="100">
+        <label for="login-pass">Password</label>
+        <input id="login-pass" name="password" type="password" autocomplete="current-password" required maxlength="100">
+        <p id="login-oops" role="alert"></p>
+        <div class="row">
+          <button class="solid" type="submit">Log in</button>
+          <button class="plain" type="button" id="logout" hidden>Log out</button>
+        </div>
+      </form>
+      <p id="login-status" role="status"></p>
+      <p><a href="privacy.html">Privacy</a></p>
+    </article>
+  </main>
+  <footer class="band">
+    <p>© 2026 The Little Guy Games <a href="mailto:jvea03@gmail.com">Contact</a> · <a href="./">Arcade</a> · <a href="privacy.html">Privacy</a></p>
+  </footer>
+</body>
+</html>

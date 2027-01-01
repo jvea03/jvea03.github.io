@@ -1,44 +1,138 @@
 rules_version = '2';
-// Little Guy Arcade: one public document per player, and a private one for players with an account. Names are positions in fixed word lists, so nobody can post text.
+// Little Guy Arcade. Names are positions in fixed word lists, so nobody can post text.
+// Game ids are any well-formed slug. Adding a game never requires editing these rules.
+// Per-game stars live in players/{uid}/scores/{gameId}. Save blobs stay in saves/{uid}/games/{gameId}.
+// The old g/v maps on players and accounts stay readable and writable during the lazy migration.
 service cloud.firestore {
   match /databases/{database}/documents {
     function within(v, low, high) { return v is int && v >= low && v <= high; }
-    function valid(d) {
-      let g = d.g;
-      return d.keys().hasOnly(['a', 'b', 'n', 'stars', 'g']) && d.keys().hasAll(['a', 'b', 'n', 'stars', 'g'])
-        && within(d.a, 0, 19) && within(d.b, 0, 19) && within(d.n, 10, 99)
-        && g is map && g.keys().hasOnly(['boot', 'sprout', 'front', 'clob', 'team', 'cheese', 'derby', 'windup', 'lantern', 'ember', 'grudge', 'fallen', 'holdout', 'hotel', 'launch', 'tugs', 'crow', 'drivein', 'capes', 'haymaker'])
-        && within(g.get('boot', 0), 0, 30) && within(g.get('sprout', 0), 0, 30) && within(g.get('front', 0), 0, 30)
-        && within(g.get('clob', 0), 0, 30) && within(g.get('team', 0), 0, 30) && within(g.get('cheese', 0), 0, 30) && within(g.get('derby', 0), 0, 30) && within(g.get('windup', 0), 0, 30) && within(g.get('lantern', 0), 0, 30) && within(g.get('ember', 0), 0, 30) && within(g.get('grudge', 0), 0, 30) && within(g.get('fallen', 0), 0, 30) && within(g.get('holdout', 0), 0, 30) && within(g.get('hotel', 0), 0, 30) && within(g.get('launch', 0), 0, 30) && within(g.get('tugs', 0), 0, 30) && within(g.get('crow', 0), 0, 30) && within(g.get('drivein', 0), 0, 30) && within(g.get('capes', 0), 0, 30) && within(g.get('haymaker', 0), 0, 30)
-        && d.stars == g.get('boot', 0) + g.get('sprout', 0) + g.get('front', 0) + g.get('clob', 0) + g.get('team', 0) + g.get('cheese', 0) + g.get('derby', 0) + g.get('windup', 0) + g.get('lantern', 0) + g.get('ember', 0) + g.get('grudge', 0) + g.get('fallen', 0) + g.get('holdout', 0) + g.get('hotel', 0) + g.get('launch', 0) + g.get('tugs', 0) + g.get('crow', 0) + g.get('drivein', 0) + g.get('capes', 0) + g.get('haymaker', 0);
+    function gameId(id) { return id.matches('^[a-z][a-z0-9-]{1,31}$'); }
+    function stamped(d) {
+      return d.u is int && d.u >= request.time.toMillis() - 120000 && d.u <= request.time.toMillis() + 120000;
     }
+    function paced() {
+      return resource == null || !('u' in resource.data) || request.time.toMillis() >= resource.data.u + 400;
+    }
+    // Frozen list of ids that already exist in live player maps, including retired games.
+    // New games never go in these maps, so this list does not grow when a game is added.
+    function legacyIds() {
+      return ['peck', 'launch', 'hotel', 'holdout', 'fallen', 'grudge', 'fern', 'ember', 'lantern', 'windup', 'boot', 'sprout', 'front', 'clob', 'team', 'derby', 'cheese', 'pickle', 'legends', 'parade', 'scrapyard', 'museum', 'wordsmith', 'kettle', 'tugs', 'capes', 'drivein', 'crow', 'gnomes', 'haymaker', 'after', 'below', 'marble', 'fairytale', 'gumboot', 'doodle', 'keycap', 'picnic', 'mahjong', 'sudoku', 'snack'];
+    }
+    function validLegacyMap(g) {
+      // Keys must be ids that already existed. Per-key 0-30 checks live on the new score documents,
+      // which keeps this transitional map under the rules expression limit.
+      return g is map && g.size() <= 80 && g.keys().hasOnly(legacyIds());
+    }
+    function validPlayer(d) {
+      return d.keys().hasOnly(['a', 'b', 'n', 'stars', 'g', 'u', 'm']) && d.keys().hasAll(['a', 'b', 'n', 'stars', 'u'])
+        && stamped(d)
+        && within(d.a, 0, 19) && within(d.b, 0, 19) && within(d.n, 10, 99)
+        && within(d.stars, 0, 6000)
+        && (!('m' in d) || d.m == 1)
+        && (!('g' in d) || validLegacyMap(d.g));
+    }
+    function validAccount(d) {
+      return d.keys().hasOnly(['g', 'v', 'u', 'm']) && d.keys().hasAll(['u'])
+        && stamped(d)
+        && (!('m' in d) || d.m == 1)
+        && (!('g' in d) || validLegacyMap(d.g))
+        && (!('v' in d) || (d.v is map && d.v.size() <= 80 && d.v.keys().hasOnly(legacyIds())));
+    }
+    function validScore(d, game) {
+      return gameId(game)
+        && d.keys().hasOnly(['game', 'stars', 'a', 'b', 'n', 'u']) && d.keys().hasAll(['game', 'stars', 'a', 'b', 'n', 'u'])
+        && d.game == game
+        && stamped(d)
+        && within(d.stars, 0, 30)
+        && within(d.a, 0, 19) && within(d.b, 0, 19) && within(d.n, 10, 99);
+    }
+    function validProgress(d) {
+      return d.keys().hasOnly(['n', 'v', 'u']) && d.keys().hasAll(['n', 'v', 'u'])
+        && stamped(d)
+        && within(d.n, 0, 30)
+        && d.v is string && d.v.size() <= 40;
+    }
+
     match /players/{uid} {
       allow get: if true;
       allow list: if request.query.limit <= 25;
-      allow create, update: if request.auth != null && request.auth.uid == uid && valid(request.resource.data);
+      allow create: if request.auth != null && request.auth.uid == uid && validPlayer(request.resource.data);
+      allow update: if request.auth != null && request.auth.uid == uid && validPlayer(request.resource.data) && paced();
       allow delete: if request.auth != null && request.auth.uid == uid;
+
+      match /scores/{game} {
+        allow get: if true;
+        allow list: if request.query.limit <= 100;
+        allow create: if request.auth != null && request.auth.uid == uid && validScore(request.resource.data, game);
+        allow update: if request.auth != null && request.auth.uid == uid && validScore(request.resource.data, game) && paced();
+        allow delete: if request.auth != null && request.auth.uid == uid;
+      }
     }
-    // The stars of a player with an account, every game included, and the version of each saved game. Only that player can see or change them.
+    // Collection-group leaderboard: scores ordered by stars for one game.
+    match /{path=**}/scores/{game} {
+      allow get: if true;
+      allow list: if request.query.limit <= 25;
+    }
+
     match /accounts/{uid} {
       allow get, delete: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['g', 'v']) && request.resource.data.g is map && request.resource.data.g.size() <= 200
-        && request.resource.data.get('v', {}) is map && request.resource.data.get('v', {}).size() <= 200;
+      allow create: if request.auth != null && request.auth.uid == uid && validAccount(request.resource.data);
+      allow update: if request.auth != null && request.auth.uid == uid && validAccount(request.resource.data) && paced();
+
+      match /games/{game} {
+        allow get, delete: if request.auth != null && request.auth.uid == uid;
+        allow list: if request.auth != null && request.auth.uid == uid && request.query.limit <= 100;
+        allow create, update: if request.auth != null && request.auth.uid == uid && gameId(game) && validProgress(request.resource.data);
+      }
     }
-    // Their saved games, one document each: the save as text, its version, its stars and when it was saved.
+
     match /saves/{uid}/games/{game} {
       allow get, delete: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if request.auth != null && request.auth.uid == uid && game.matches('[a-z]{2,20}')
+      allow list: if request.auth != null && request.auth.uid == uid && request.query.limit <= 100;
+      allow create, update: if request.auth != null && request.auth.uid == uid && gameId(game)
         && request.resource.data.keys().hasOnly(['d', 'v', 'n', 't']) && request.resource.data.keys().hasAll(['d', 'v', 'n', 't'])
-        && request.resource.data.d is string && request.resource.data.d.size() <= 800000
+        && request.resource.data.d is string && request.resource.data.d.size() <= 700000
         && request.resource.data.v is string && request.resource.data.v.size() <= 40
-        && within(request.resource.data.n, 0, 30) && request.resource.data.t is int;
+        && within(request.resource.data.n, 0, 30) && request.resource.data.t is int
+        && request.resource.data.t >= request.time.toMillis() - 120000 && request.resource.data.t <= request.time.toMillis() + 120000;
     }
-    // Play counters behind Most popular. Anyone can add one play at a time, nothing else.
+
+    function weekId(w) { return w is string && w.matches('^[0-9]{4}-W[0-9]{2}$'); }
+    function playsCreate(d) {
+      return (d.keys().hasOnly(['n']) && d.n == 1)
+        || (d.keys().hasOnly(['n', 'w', 'c']) && d.n == 1 && d.c == 1 && weekId(d.w));
+    }
+    function playsUpdate(d, old) {
+      return d.n == old.n + 1 && d.n <= 10000000 && (
+        d.keys().hasOnly(['n'])
+        || (d.keys().hasOnly(['n', 'w', 'c']) && weekId(d.w) && (
+          (('w' in old) && d.w == old.w && (d.c == old.c || d.c == old.c + 1))
+          || ((!('w' in old) || d.w != old.w) && d.c == 1)
+        ))
+      );
+    }
+
     match /plays/{game} {
       allow read: if true;
-      allow create: if game in ['boot', 'sprout', 'front', 'clob', 'team', 'cheese', 'derby', 'windup', 'lantern', 'ember', 'grudge', 'fallen', 'holdout', 'hotel', 'launch', 'tugs', 'crow', 'drivein', 'capes', 'haymaker'] && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
-      allow update: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
+      allow create: if gameId(game) && playsCreate(request.resource.data);
+      allow update: if gameId(game) && playsUpdate(request.resource.data, resource.data);
+    }
+
+    match /ratings/{game} {
+      allow read: if gameId(game);
+      match /votes/{uid} {
+        allow get: if true;
+        allow list: if gameId(game);
+        allow create: if request.auth != null && request.auth.uid == uid && gameId(game)
+          && request.resource.data.keys().hasOnly(['v']) && request.resource.data.v == 1;
+        allow delete: if request.auth != null && request.auth.uid == uid && gameId(game);
+        allow update: if false;
+      }
+    }
+
+    match /entitlements/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
     }
   }
 }

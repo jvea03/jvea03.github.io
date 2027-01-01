@@ -18,7 +18,7 @@ Players pick a username and a password, and may add an email. Firebase logs in w
 
  You can delete an account under Authentication > Users, and its documents, named after its User UID, under Firestore's `players`, `accounts` and `saves`.
 
-An account carries stars and saved games. The public `players` document holds the player name and ranked stars. The private `accounts` document holds the stars of every game, `unranked` ones included, and the version of each saved game. `saves/<uid>/games/<id>` holds the saves. Until step 2 is done only the ranked stars follow the player.
+An account carries stars and saved games. The public `players` document holds the player name and ranked stars. Each game’s public stars live in `players/<uid>/scores/<id>`, so a leaderboard can be listed per game. The private `accounts/<uid>/games/<id>` document holds that game’s stars and save version. `saves/<uid>/games/<id>` holds the saves. Older accounts still have stars in the `g` and `v` maps; the arcade copies those into the per-game documents on sign-in and then marks the account migrated. Until that happens it still reads the old maps.
 
 - Saves sync when the arcade page opens or the player comes back to it, not while a game is open. A game opened from a direct link uses whatever this browser has.
 - `keep` in `games.js` says where a game's save is, and `saves.js` packs it and puts it back. Sound and graphics settings kept under their own key stay on each device.
@@ -29,8 +29,10 @@ An account carries stars and saved games. The public `players` document holds th
 ## Add a game
 
 1. Host it on jvea03.github.io, so the arcade can read its save.
-2. Put a 4:3 picture (1200x900, `.webp`, one big character, no text) in `games/art/`, name it in `art`, and add an entry to `games.js` with a short `id`, its category in `cat` (one of `CATS`, at the top of the list), the date it was `added` (`YYYY-MM-DD`, puts it in New), `find` (words people might search for) a `stars()` that returns 0 to 30, and `keep`, which says where its save is (see `saves.js`).
-3. Add the `id` in every list in `firestore.rules` (the allowed keys, the 0 to 30 check, the sum and the `plays` list) and publish the rules before the page. If the page has to go first, give the game `unranked: true` in `games.js`: its stars count in the player's browser but are left out of the leaderboard and play counts. Remove that line once the rules are published. Or, once the `id` is in `firestore.rules`, use `fresh: true` instead: its stars count from the moment the rules are published, and until then the arcade posts the player's other stars without them.
+2. Put a 4:3 picture (1200x900, `.webp`, one big character, no text) in `games/art/`. If the cover art changed, run `python3 games/tools/build-images.py` to refresh `art/w400` and `art/w800`.
+3. Add the game to `games/games.json` (id, title, category, description, cover, url, phone, tags, added, status) and add its `stars()` and `keep` to `games/stars.js`.
+4. Run `python3 games/tools/build.py` and commit the generated `games.js`, arcade grid, sitemap and landing SEO. Firestore rules accept any well-formed id, so a new game does not need a rules edit.
+5. Put `<script src="/games/kit/littleguy.js" defer></script>` on the game page. See `games/kit/README.md`.
 
 A Godot web game keeps its save in the browser's database, not localStorage. Give its entry a `load()` that uses `godotSave`, like Pickle Brawl's.
 
@@ -45,10 +47,23 @@ The words come from `earn` and `how` in `games.js`. Boot Brawl, Clobberball, Lau
 
 ## Front page sections
 
-- **Featured:** the game with `featured: true` in `games.js`. Move that to another game to change it.
+- **Featured game of the day:** chosen from the date, using live games only.
+- **Continue playing:** the games this browser opened recently. It works signed out.
+- **Most played this week:** uses the weekly play count.
+- **Search:** title, category and tags. Press `/` to focus the box.
 - **New:** the four newest games by `added`, leaving out the featured one.
-- **Categories:** every game sits in the section named by its `cat` in `games.js`. `CATS` holds the section names and their order. A game without one goes under More games.
+- **Categories:** every game sits in the section named by its `cat` in `games.js`. `CATS` holds the section names and their order: Action, Adventure, Jump and run, Racing, Sports, Fighting, Arcade, Puzzle and strategy, Word games, Learning. A game without one goes under More games. The first paint of `index.html` lists the same sections, so keep that markup in step when a `cat` changes.
 - **Most popular:** the four most played games. Plays are counted in the database, so this stays hidden until the leaderboards are on and four games have been played.
+
+## App Check, API keys and alerts
+
+These steps are in the Firebase and Google Cloud consoles. The site keeps working if they are left undone, except that the new rules must be published with the matching deploy.
+
+1. Firestore Database > Rules: paste `games/firestore.rules` and publish. Also create the collection-group index in `firestore.indexes.json` (`scores`: `game` ascending, `stars` descending). Ratings use `ratings/{gameId}/votes/{uid}` and need no extra index for the count query. Weekly play counts live on the existing `plays/{game}` documents. Publish the new rules before or with the site: old play writes that only bump `n` still work, and votes need the new ratings match. Prefer publishing the new rules first, then the site. Do not deploy rules from CI; the owner deploys after merge. App Check tokens are attached by `games/appcheck.js`. Leave enforcement off until Auth and Firestore metrics show the tokens arriving.
+2. App Check is registered with the reCAPTCHA Enterprise provider (Google Cloud Fraud Defense). The site key and app id are already in `games/config.js`. If a token cannot be fetched, requests still go out without it, because enforcement is off.
+3. After App Check metrics look good, turn on enforcement for Authentication and Cloud Firestore.
+4. Google Cloud > APIs & Services > Credentials: restrict the browser API key to `jvea03.github.io/*` and the Identity Toolkit, Token Service, Firestore, App Check and reCAPTCHA Enterprise APIs.
+5. Set a budget and usage alerts on the Firebase / Google Cloud project so a burst of writes is noticed.
 
 ## Limits
 
@@ -56,6 +71,20 @@ Play counts are open to anyone, so they can be pushed up on purpose. Treat them 
 
 
 Saves live in the player's browser, so a determined player can edit them. The rules cap every game at 30 stars, but cannot prove a win.
+
+The old account maps still cap at 80 ids, and only for games that already existed when this format shipped. New games use per-game documents and are not limited by that cap.
+
+## Teacher Pack
+
+The arcade stays free. A paid Teacher Pack unlocks classroom tools in the learning games and in The Last Wordsmith. Free play does not change unless a teacher starts a class session.
+
+1. Paste `games/firestore.rules` into Firestore Rules and publish. The new `entitlements/{uid}` match lets a signed-in teacher read only their own pack, and denies every client write.
+2. Teachers log in at `/games/teachers.html`. One pack unlocks every included game.
+3. Until payments exist, grant a pack by hand: see `games/tools/grant-teacher-pack.md`.
+4. Checkout is stubbed in `games/teacher-pack.js`. Paste a payment link into `checkoutUrl` when you have one. Leave `priceLabel` as the placeholder until you choose a price.
+5. Local testing: open a page on localhost with `?teacherMock=1`. That mock never runs on the live site.
+
+Included games: Team Oliver's Classroom Adventure, Cheese Moon Rocket, and The Last Wordsmith. Team Oliver and Cheese Moon Rocket are published from their own repositories. After changing those games, copy the same teacher files there.
 
 ## Update Windup Showdown
 
@@ -84,6 +113,14 @@ Made by SQuintero760 with Godot (pull request 43). `the-hollow-below/` holds the
 ## Update Haymaker Hall
 
 Its source is the `haymaker-hall` folder of the private `browser-games` repository. After changing an opponent, run `node haymaker-hall/tools/check.js` there. Copy `index.html`, `sim.js`, `art.js`, `view.js` and `game.js` over `haymaker-hall/`, and raise the `?v=` numbers in `index.html`. `games.js` reads the stars for each fight, `st`, in its save key `haymaker-hall-1`.
+
+## Update Gumboot Commandos
+
+Its source is the `gumboot-commandos` folder of the private `browser-games` repository. After changing a mission or a boss, run `node gumboot-commandos/tools/check.js` there. Copy `index.html` and the eight `.js` files over `gumboot-commandos/`, and raise the `?v=` numbers in `index.html`. `games.js` reads the stars of each mission, `st`, in its save key `gumboot-commandos-1`.
+
+## Update Hunt and Peck
+
+Its source is the `hunt-and-peck` folder of the private `browser-games` repository. After changing words, levels or rules, run `node hunt-and-peck/tools/check.js` there. Copy the five `.js` files over `hunt-and-peck/`, carry changes to `index.html` across by hand (the page here has extra search tags and an about section), and raise the `?v=` numbers. `games.js` reads the stars of each level, `st`, in its save key `hunt-and-peck-1`. A player's own word list, `hunt-and-peck-words`, is left out of `keep` on purpose, so it never leaves the device.
 
 ## Update Hotel Nope
 

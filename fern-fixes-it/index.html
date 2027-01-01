@@ -1,7 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<title>Fern Fixes It From Afar</title>
-<meta name="description" content="Read the clue, scope the scene and fix the problem with one harmless shot. 24 silly jobs in a park, a harbour and a farm. Free in your browser.">
+<html class="lga-seo" lang="en"><head><meta charset="utf-8">
 <meta name="theme-color" content="#58c4ea">
 <link rel="icon" href="/favicon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -22,7 +20,37 @@ button:disabled{opacity:.6;cursor:default}
 .screen{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style><script src="/games/info.js" defer></script>
+<title>Fern Fixes It From Afar: Puzzle Game | Free Online Game</title>
+<meta name="description" content="Read the clue, scope the scene and fix the problem with one harmless shot. Fern solves 24 silly jobs in a park, harbour and farm. Free online.">
+<link rel="canonical" href="https://jvea03.github.io/fern-fixes-it/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fern Fixes It From Afar: Puzzle Game | Free Online Game">
+<meta property="og:description" content="Read the clue, scope the scene and fix the problem with one harmless shot. Fern solves 24 silly jobs in a park, harbour and farm. Free online.">
+<meta property="og:url" content="https://jvea03.github.io/fern-fixes-it/">
+<meta property="og:image" content="https://jvea03.github.io/games/og/fern.jpg">
+<meta property="og:image:alt" content="Fern Fixes It From Afar share preview">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fern Fixes It From Afar: Puzzle Game | Free Online Game">
+<meta name="twitter:description" content="Read the clue, scope the scene and fix the problem with one harmless shot. Fern solves 24 silly jobs in a park, harbour and farm. Free online.">
+<meta name="twitter:image" content="https://jvea03.github.io/games/og/fern.jpg">
+<meta name="twitter:image:alt" content="Fern Fixes It From Afar share preview">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Fern Fixes It From Afar","description":"Read the clue, scope the scene and fix the problem with one harmless shot. Fern solves 24 silly jobs in a park, harbour and farm. Free online.","url":"https://jvea03.github.io/fern-fixes-it/","image":"https://jvea03.github.io/games/og/fern.jpg","genre":"Puzzle","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","publisher":{"@type":"Organization","name":"The Little Guy Games"},"isAccessibleForFree":true,"playMode":"SinglePlayer"}</script>
+<style id="lga-landing-css">
+html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:hidden!important;overflow-y:auto!important}
+#lga-stage{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;transform:translateZ(0)}
+#lga-about{box-sizing:border-box;max-width:760px;margin:0 auto;padding:20px 16px 32px;font:600 16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#14233f;background:#fff8e4}
+#lga-about h1,#lga-about h2{margin:0 0 8px;font-size:1.35rem;line-height:1.2}
+#lga-about p{margin:0 0 10px}
+#lga-about img{display:block;width:min(280px,100%);height:auto;border-radius:12px;margin:0 0 12px}
+#lga-about a{color:#1a5fae}
+</style>
+<script src="/games/analytics.js" defer></script>
+<script src="/games/kit/littleguy.js" defer></script>
 </head><body>
+<div id="lga-stage">
+
 <canvas id="cv" aria-label="Game view"></canvas>
 
 <style>
@@ -592,7 +620,7 @@ function how(){panel(`<h2>How to play</h2><p>Townsfolk leave you notes. Work out
 function pause(){if(mode!=='play')return;mode='pause';unlock();panel(`<h2>Tea break</h2><p>${run.rush?'The clock is stopped.':'Your progress here is saved in this browser.'}</p><div class="bar"><button class="go" data-a="resume">Back to the scope</button><button data-a="sound">Sound: ${save.mute?'off':'on'}</button><button data-a="music">Music: ${save.music?'on':'off'}</button><button data-a="menu">Leave for town</button></div>`)}
 function menu(){mode='menu';rushy=false;unlock();setScope(false);gun.visible=false;cine=null;flying=null;$('hud').hidden=true;$('panel').hidden=true;$('menu').hidden=false;
  $('mcoins').textContent=save.coins+' coins';$('bsnd1').textContent='Sound: '+(save.mute?'off':'on');$('bmus').textContent='Music: '+(save.music?'on':'off');
- $('cards').innerHTML=LV.map((l,i)=>{const r=rec(l.id),ok=!i||rec(LV[i-1].id).stars,res=save.run&&save.run.i===i;return`<article class="card ${ok?'':'lock'}"><img alt="" src="${l.img||''}"><h2>${l.name}</h2><p>${ok?`${r.stars?'★'.repeat(r.stars)+', ':''}${r.ac.length} of 5 acorns${r.rush?`, rush best ${r.rush}`:''}`:`Finish ${LV[i-1].name} to unlock`}</p><div>${ok?`<button class="go" data-a="play${i}">${res?'Continue':'Play'}</button>${r.stars?`<button class="rush" data-a="rush${i}">Rush</button>`:''}`:'<button disabled>Locked</button>'}</div></article>`}).join('')}
+ $('cards').innerHTML=LV.map((l,i)=>{const r=rec(l.id),ok=!i||rec(LV[i-1].id).stars,res=save.run&&save.run.i===i;return`<article class="card ${ok?'':'lock'}"><img alt="Fern Fixes It From Afar" src="${l.img||''}"><h2>${l.name}</h2><p>${ok?`${r.stars?'★'.repeat(r.stars)+', ':''}${r.ac.length} of 5 acorns${r.rush?`, rush best ${r.rush}`:''}`:`Finish ${LV[i-1].name} to unlock`}</p><div>${ok?`<button class="go" data-a="play${i}">${res?'Continue':'Play'}</button>${r.stars?`<button class="rush" data-a="rush${i}">Rush</button>`:''}`:'<button disabled>Locked</button>'}</div></article>`}).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;wake();const a=b.dataset.a,n=+a.slice(-1);
  if(/^play/.test(a)){const r=save.run&&save.run.i===n?save.run:null;begin(n,false,r)}
  else if(/^rush/.test(a))begin(n,true);
@@ -669,4 +697,12 @@ function start(d){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({save}));hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
+</div><!--lga-stage-->
+<section id="lga-about">
+<img src="https://jvea03.github.io/games/art/fern.webp" alt="Fern Fixes It From Afar cover art" width="1200" height="900">
+<h2>Fern Fixes It From Afar</h2>
+<p>Fern Fixes It From Afar is a hidden-object puzzle game. Townsfolk leave notes, you work out what is wrong, find it, and fix it with one shot. Nobody gets hurt. There are jobs in a park, a harbour and a farm, plus golden acorns to find.</p>
+<p><strong>How to play:</strong> Look by moving the mouse, dragging, or using the arrow keys. Scope with right-click or E, and zoom with the scroll wheel or + and −. Fire with left-click or Space. Press H for a hint and P or Esc to pause. Phones and tablets work too.</p>
+<p><a href="https://jvea03.github.io/games/">Back to the Little Guy Arcade</a></p>
+</section>
 </body></html>

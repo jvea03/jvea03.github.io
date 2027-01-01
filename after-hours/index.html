@@ -1,9 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html class="lga-seo" lang="en">
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>After Hours</title>
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -92,15 +91,45 @@ body {
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-<meta name="description" content="After Hours: a turn-based RPG about possessed devices and one very long minute."><meta name="theme-color" content="#120d20"><style>html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#120d20}canvas{image-rendering:pixelated}</style>
+<meta name="theme-color" content="#120d20"><style>html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#120d20}canvas{image-rendering:pixelated}</style>
 	<style>
 #turn{display:none;position:fixed;inset:0;z-index:20;background:#0b1020;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;box-sizing:border-box;font:700 24px/1.3 system-ui,sans-serif}
 #turn svg{width:92px}#turn small{font-weight:400;font-size:16px;opacity:.8}
 @media(orientation:portrait) and (max-width:600px) and (pointer:coarse){#turn{display:flex}}
 </style>
 <script src="/games/info.js" defer></script>
+<title>After Hours: Night Mystery RPG | Free Online Game</title>
+<meta name="description" content="A turn-based pixel RPG about possessed devices and one very long minute. Follow a spooky night story and side quests. Free in your web browser.">
+<link rel="canonical" href="https://jvea03.github.io/after-hours/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="After Hours: Night Mystery RPG | Free Online Game">
+<meta property="og:description" content="A turn-based pixel RPG about possessed devices and one very long minute. Follow a spooky night story and side quests. Free in your web browser.">
+<meta property="og:url" content="https://jvea03.github.io/after-hours/">
+<meta property="og:image" content="https://jvea03.github.io/games/og/after.jpg">
+<meta property="og:image:alt" content="After Hours share preview">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="After Hours: Night Mystery RPG | Free Online Game">
+<meta name="twitter:description" content="A turn-based pixel RPG about possessed devices and one very long minute. Follow a spooky night story and side quests. Free in your web browser.">
+<meta name="twitter:image" content="https://jvea03.github.io/games/og/after.jpg">
+<meta name="twitter:image:alt" content="After Hours share preview">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"After Hours","description":"A turn-based pixel RPG about possessed devices and one very long minute. Follow a spooky night story and side quests. Free in your web browser.","url":"https://jvea03.github.io/after-hours/","image":"https://jvea03.github.io/games/og/after.jpg","genre":"Role-playing","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","publisher":{"@type":"Organization","name":"The Little Guy Games"},"isAccessibleForFree":true,"playMode":"SinglePlayer"}</script>
+<style id="lga-landing-css">
+html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:hidden!important;overflow-y:auto!important}
+#lga-stage{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;transform:translateZ(0)}
+#lga-about{box-sizing:border-box;max-width:760px;margin:0 auto;padding:20px 16px 32px;font:600 16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#14233f;background:#fff8e4}
+#lga-about h1,#lga-about h2{margin:0 0 8px;font-size:1.35rem;line-height:1.2}
+#lga-about p{margin:0 0 10px}
+#lga-about img{display:block;width:min(280px,100%);height:auto;border-radius:12px;margin:0 0 12px}
+#lga-about a{color:#1a5fae}
+</style>
+<script src="/games/analytics.js" defer></script>
+<script src="/games/kit/littleguy.js" defer></script>
 </head>
 	<body>
+<div id="lga-stage">
+
 <div id="turn" onclick="this.remove()"><svg viewBox="0 0 48 48" fill="none" stroke="#ffd98a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="19" width="36" height="21" rx="4"/><path d="M12 12a16 16 0 0 1 24 0M36 5v7h-7"/></svg>Turn your phone sideways to play.<small>Or tap to play it upright</small></div>
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
@@ -111,7 +140,7 @@ body {
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--false use-filter--false" src="index.png" alt="">
+			<img id="status-splash" class="show-image--true fullsize--false use-filter--false" src="index.png" alt="After Hours">
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
 		</div>
@@ -222,6 +251,14 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 }());
 		</script>
-	</body>
+	</div><!--lga-stage-->
+<section id="lga-about">
+<img src="https://jvea03.github.io/games/art/after-hours.webp" alt="After Hours cover art" width="1200" height="900">
+<h1>After Hours</h1>
+<p>After Hours is a turn-based pixel RPG. It is a night mystery about possessed devices and one very long minute. Follow the story through town, take side quests, and fight when the night turns strange.</p>
+<p><strong>How to play:</strong> Play on a phone, tablet, keyboard or controller. On a phone, turn the device sideways, or tap to play upright.</p>
+<p><a href="https://jvea03.github.io/games/">Back to the Little Guy Arcade</a></p>
+</section>
+</body>
 </html>
 

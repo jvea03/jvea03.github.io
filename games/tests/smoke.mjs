@@ -1,0 +1,184 @@
+import { createServer } from 'node:http';
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import { extname, join } from 'node:path';
+import { spawn } from 'node:child_process';
+import puppeteer from 'puppeteer-core';
+
+const ROOT = new URL('../..', import.meta.url).pathname;
+const PORT = 4173;
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.xml': 'application/xml' };
+
+function serve() {
+  return new Promise(resolve => {
+    const server = createServer((req, res) => {
+      let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+      if (path.endsWith('/')) path += 'index.html';
+      const file = join(ROOT, path);
+      if (!file.startsWith(ROOT) || !existsSync(file) || statSync(file).isDirectory()) { res.writeHead(404); res.end('no'); return; }
+      res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
+      res.end(readFileSync(file));
+    });
+    server.listen(PORT, '127.0.0.1', () => resolve(server));
+  });
+}
+
+async function waitFor(url, ms = 30000) {
+  const start = Date.now();
+  while (Date.now() - start < ms) {
+    try { const r = await fetch(url); if (r.ok || r.status === 404) return; } catch {}
+    await new Promise(r => setTimeout(r, 250));
+  }
+  throw new Error('timeout ' + url);
+}
+
+const chrome = process.env.CHROME || '/usr/bin/google-chrome';
+const server = await serve();
+let emu;
+if (!process.env.FIRESTORE_EMULATOR_HOST) {
+  emu = spawn('npx', ['firebase', 'emulators:start', '--only', 'firestore,auth', '--project', 'little-guy-arcade'], { cwd: ROOT, stdio: 'pipe' });
+  await waitFor('http://127.0.0.1:8080/');
+  await waitFor('http://127.0.0.1:9099/');
+}
+
+const browser = await puppeteer.launch({ executablePath: chrome, args: ['--no-sandbox', '--disable-gpu'], headless: true });
+const errors = [];
+const seen = [];
+const firestore4xx = [];
+async function open(path, width) {
+  const page = await browser.newPage();
+  await page.setViewport({ width, height: 800 });
+  page.on('pageerror', e => errors.push(path + ' ' + e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push(path + ' ' + m.text()); });
+  page.on('request', req => {
+    const url = req.url();
+    if (/firestore\.googleapis\.com|identitytoolkit|securetoken|127\.0\.0\.1:8080|127\.0\.0\.1:9099/.test(url)) {
+      seen.push({ url, method: req.method(), headers: req.headers() });
+    }
+  });
+  page.on('response', res => {
+    const url = res.url();
+    if (res.request().method() === 'OPTIONS') return;
+    if (!/firestore\.googleapis\.com|127\.0\.0\.1:8080/.test(url)) return;
+    if (res.status() >= 400) firestore4xx.push(res.status() + ' ' + url);
+  });
+  await page.goto(`http://127.0.0.1:${PORT}${path}`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  return page;
+}
+
+try {
+  const mobile = await open('/games/?emulator=1', 390);
+  await mobile.waitForSelector('#featured .tile');
+  const title = await mobile.title();
+  if (title !== 'Little Guy Arcade') throw new Error('bad title ' + title);
+  await mobile.keyboard.press('/');
+  const focused = await mobile.evaluate(() => document.activeElement && document.activeElement.id);
+  if (focused !== 'q') throw new Error('slash did not focus search');
+  await mobile.type('#q', 'hotel');
+  await mobile.waitForFunction(() => document.getElementById('found').textContent.includes('found'));
+  const hits = await mobile.$$eval('#results a[data-game]', as => as.map(a => a.dataset.game));
+  if (!hits.includes('hotel')) throw new Error('search missed hotel');
+  await mobile.close();
+
+  const desk = await open('/games/?emulator=1', 1280);
+  await desk.waitForSelector('a[data-game="hotel"]');
+  const featured = await desk.$eval('#t-featured', el => el.textContent);
+  if (!/Featured game of the day/.test(featured)) throw new Error('missing featured of the day');
+  await desk.waitForSelector('#challenge-list li');
+  await desk.waitForSelector('#badge-list-home li');
+  const install = await desk.$('#install');
+  if (!install) throw new Error('missing install button');
+  await desk.waitForFunction(() => [...performance.getEntriesByType('resource')].some(e => e.name.includes(':runAggregationQuery')), { timeout: 8000 });
+  const signedOut = await desk.evaluate(() => !localStorage.getItem('lga-player'));
+  if (!signedOut) throw new Error('expected a signed-out arcade visit');
+  if (firestore4xx.length) throw new Error('signed-out Firestore 4xx:\n' + firestore4xx.join('\n'));
+  const agg = seen.filter(x => x.url.includes(':runAggregationQuery') && x.method !== 'OPTIONS');
+  if (!agg.length) throw new Error('no rating count query');
+  if (agg.some(x => !/\/ratings\/[a-z][a-z0-9-]{1,31}:runAggregationQuery/.test(x.url))) {
+    throw new Error('rating count query missed the ratings parent: ' + agg.map(x => x.url).join(', '));
+  }
+  await desk.close();
+
+  const badges = await open('/games/badges.html', 390);
+  await badges.waitForSelector('#badge-list li');
+  await badges.close();
+
+  const game = await open('/hotel-nope/', 390);
+  await game.waitForSelector('h1');
+  const og = await game.$eval('meta[property="og:image"]', el => el.content);
+  if (!og.endsWith('/games/og/hotel.jpg')) throw new Error('bad og image ' + og);
+  const ogRes = await fetch(`http://127.0.0.1:${PORT}/games/og/hotel.jpg`);
+  if (!ogRes.ok) throw new Error('og image did not resolve');
+  await game.close();
+
+  const page = await open('/games/?emulator=1', 1280);
+  await page.evaluate(() => {
+    localStorage.setItem('hotel-nope-1', JSON.stringify({ s: [true, true, true] }));
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => document.getElementById('mine') && document.getElementById('mine').textContent.startsWith('3'));
+  await page.waitForFunction(() => !document.getElementById('acts').hidden);
+  await page.click('#join');
+  await page.waitForSelector('#pick[open]');
+  await page.click('#use');
+  await page.waitForFunction(() => {
+    const who = document.getElementById('who');
+    const oops = document.getElementById('oops');
+    return (who && who.textContent !== 'Your stars') || (oops && oops.textContent);
+  }, { timeout: 20000 });
+  const joinState = await page.evaluate(() => ({
+    who: document.getElementById('who').textContent,
+    oops: document.getElementById('oops').textContent,
+    player: localStorage.getItem('lga-player'),
+  }));
+  if (joinState.who === 'Your stars') throw new Error('join failed: ' + (joinState.oops || 'no player name') + ' ' + joinState.player);
+  const uid = await page.evaluate(() => JSON.parse(localStorage.getItem('lga-player')).uid);
+  const score = await fetch(`http://127.0.0.1:8080/v1/projects/little-guy-arcade/databases/(default)/documents/players/${uid}/scores/hotel`);
+  if (!score.ok) {
+    const player = await fetch(`http://127.0.0.1:8080/v1/projects/little-guy-arcade/databases/(default)/documents/players/${uid}`);
+    if (!player.ok) throw new Error('star save did not reach the emulator');
+  }
+
+  await page.click('button[data-rate="hotel"]');
+  await page.waitForFunction(() => document.querySelector('button[data-rate="hotel"]').getAttribute('aria-pressed') === 'true', { timeout: 10000 });
+  const vote = await fetch(`http://127.0.0.1:8080/v1/projects/little-guy-arcade/databases/(default)/documents/ratings/hotel/votes/${uid}`);
+  if (!vote.ok) throw new Error('vote did not reach the emulator');
+  await page.click('button[data-rate="hotel"]');
+  await page.waitForFunction(() => document.querySelector('button[data-rate="hotel"]').getAttribute('aria-pressed') === 'false', { timeout: 10000 });
+
+  await page.evaluate(() => {
+    const recent = { ids: ['hotel', 'fern'] };
+    localStorage.setItem('lga-recent', JSON.stringify(recent));
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => !document.getElementById('continue').hidden);
+  const cont = await page.$$eval('#continue-top a[data-game]', as => as.map(a => a.dataset.game));
+  if (!cont.includes('hotel')) throw new Error('continue playing missed hotel');
+
+  await page.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller, { timeout: 15000 }).catch(() => {});
+  await page.evaluate(async () => { if (navigator.serviceWorker) await navigator.serviceWorker.ready; });
+  await page.setOfflineMode(true);
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 15000 });
+  const offlineTitle = await page.title();
+  if (offlineTitle !== 'Little Guy Arcade') throw new Error('offline arcade did not load');
+  await page.setOfflineMode(false);
+  await page.close();
+
+  const authOrStore = seen.filter(x => x.method !== 'OPTIONS' && /identitytoolkit|securetoken|firestore|8080|9099/.test(x.url) && !/exchangeRecaptcha/.test(x.url));
+  const missing = authOrStore.filter(x => !x.headers['x-firebase-appcheck']);
+  if (!authOrStore.length) throw new Error('no firestore or auth requests were seen');
+  if (missing.length) throw new Error('missing App Check header on ' + missing.map(x => x.url).slice(0, 5).join(', '));
+
+  const serious = errors.filter(e => !/googletagmanager|google-analytics|recaptcha|favicon|net::ERR|Failed to load resource|ServiceWorker|service worker/.test(e));
+  if (serious.length) throw new Error('console errors:\n' + serious.join('\n'));
+  console.log('smoke ok');
+  await browser.close();
+  server.close();
+  if (emu) emu.kill('SIGTERM');
+  process.exit(0);
+} catch (e) {
+  console.error(e);
+  await browser.close();
+  server.close();
+  if (emu) emu.kill('SIGTERM');
+  process.exit(1);
+}

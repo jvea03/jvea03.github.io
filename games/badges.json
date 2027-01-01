@@ -1,0 +1,70 @@
+{
+  "badges": [
+    {
+      "id": "first-star",
+      "title": "First star",
+      "detail": "Earn a star in any game.",
+      "kind": "stars-total",
+      "stars": 1
+    },
+    {
+      "id": "puzzle-trio",
+      "title": "Puzzle trio",
+      "detail": "Earn 10 stars across 3 puzzle games.",
+      "kind": "category-stars",
+      "category": "puzzle",
+      "games": 3,
+      "stars": 10
+    },
+    {
+      "id": "five-lands",
+      "title": "Five lands",
+      "detail": "Play a game in 5 categories.",
+      "kind": "categories-played",
+      "categories": 5
+    },
+    {
+      "id": "arcade-regular",
+      "title": "Arcade regular",
+      "detail": "Earn stars in 8 different games.",
+      "kind": "games-played",
+      "games": 8
+    },
+    {
+      "id": "star-collector",
+      "title": "Star collector",
+      "detail": "Earn 50 stars across the arcade.",
+      "kind": "stars-total",
+      "stars": 50
+    },
+    {
+      "id": "full-marks",
+      "title": "Full marks",
+      "detail": "Earn all 30 stars in one game.",
+      "kind": "perfect-game",
+      "stars": 30
+    },
+    {
+      "id": "word-wizard",
+      "title": "Word wizard",
+      "detail": "Earn 15 stars in word games.",
+      "kind": "category-stars",
+      "category": "word",
+      "games": 1,
+      "stars": 15
+    },
+    {
+      "id": "classroom-hero",
+      "title": "Classroom hero",
+      "detail": "Earn 10 stars across 2 learning games.",
+      "kind": "category-stars",
+      "category": "learn",
+      "games": 2,
+      "stars": 10
+    }
+  ],
+  "weekly": {
+    "games": 3,
+    "goals": [5, 8, 10]
+  }
+}

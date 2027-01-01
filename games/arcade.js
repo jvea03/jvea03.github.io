@@ -14,7 +14,13 @@
 
   // ---------- stars ----------
   // Games marked `unranked` are not in the published database rules yet: their stars stay in this browser.
+  // Retired ids stay in firestore.rules so old documents can still save. They are not in GAMES, so they
+  // do not appear on tiles, the star total, the leaderboard list or Most popular.
+  const KNOWN = new Set(GAMES.map(g => g.id));
   const RANKED = GAMES.filter(g => !g.unranked);
+  const phoneOk = g => g.phone !== false;
+  let phoneOnly = false;
+  const shown = () => phoneOnly ? GAMES.filter(phoneOk) : GAMES;
   // Games marked `fresh` count as soon as the new rules are published. Until then the database turns them down, and `send` leaves them out.
   const ranked = (list = RANKED) => list.reduce((n, g) => n + (best[g.id] || 0), 0);
   // `own` is what this browser earned. `cloud` is what the account brought from elsewhere, and goes away on log out.
@@ -39,12 +45,26 @@
 
   // ---------- online: Firebase over plain fetch, only after a player joins or logs in ----------
   const cfg = window.ARCADE || {}, online = !!(cfg.projectId && cfg.apiKey);
-  const docs = `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents`;
+  const emu = !!cfg.emulator;
+  const docs = emu
+    ? `http://${cfg.storeHost || '127.0.0.1:8080'}/v1/projects/${cfg.projectId}/databases/(default)/documents`
+    : `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents`;
+  const idBase = emu ? `http://${cfg.authHost || '127.0.0.1:9099'}/identitytoolkit.googleapis.com` : 'https://identitytoolkit.googleapis.com';
+  const tokBase = emu ? `http://${cfg.authHost || '127.0.0.1:9099'}/securetoken.googleapis.com` : 'https://securetoken.googleapis.com';
+  const RETIRED = new Set(['doodle', 'keycap', 'picnic', 'mahjong', 'sudoku', 'snack']);
   let player = json('lga-player');   // { a, b, n, uid, refresh }, and with an account `login` (what they log in with) `user` (their username) and `mail` (an email that waits to be confirmed)
   if (!player.uid) player = null;
   let token = '', until = 0, moved = '';   // moved: this browser was logged out while that email was waiting
+  // App Check uses the shared helper. Enforcement is off, so a failed token fetch still lets the request go out.
+  async function checkToken() {
+    if (window.LGAAppCheck) return LGAAppCheck.getToken();
+    return '';
+  }
   async function call(url, body, headers = {}, method = 'POST') {
-    const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json', ...headers }, body: body && JSON.stringify(body) });
+    const extra = { ...headers };
+    const tokenCheck = await checkToken();
+    if (tokenCheck) extra['X-Firebase-AppCheck'] = tokenCheck;
+    const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json', ...extra }, body: body && JSON.stringify(body) });
     if (!r.ok) {
       const e = new Error(r.status);
       try { e.code = (await r.json()).error.message.split(' ')[0]; } catch {}
@@ -56,7 +76,7 @@
     if (token && Date.now() < until) return;
     const who = player;
     let d;
-    try { d = await call(`https://securetoken.googleapis.com/v1/token?key=${cfg.apiKey}`, { grant_type: 'refresh_token', refresh_token: who.refresh }); } catch (e) {
+    try { d = await call(`${tokBase}/v1/token?key=${cfg.apiKey}`, { grant_type: 'refresh_token', refresh_token: who.refresh }); } catch (e) {
       // The account was deleted or switched off somewhere else, so this browser is logged out.
       if (player === who && ['TOKEN_EXPIRED', 'USER_NOT_FOUND', 'USER_DISABLED', 'INVALID_REFRESH_TOKEN'].includes(e.code)) { moved = who.mail || ''; signedOut(); }
       throw e;
@@ -70,16 +90,27 @@
     if (!online || !player) return;
     await auth();
     const bearer = { Authorization: 'Bearer ' + token };
-    const post = async list => {
+    const postLegacy = async list => {
       const g = {};
       for (const x of list) if (best[x.id]) g[x.id] = int(best[x.id]);
-      await call(`${docs}/players/${player.uid}`, { fields: { a: int(player.a), b: int(player.b), n: int(player.n), stars: int(ranked(list)), g: { mapValue: { fields: g } } } }, bearer, 'PATCH');
-      put('lga-sent', ranked(list));
+      await call(`${docs}/players/${player.uid}`, { fields: { a: int(player.a), b: int(player.b), n: int(player.n), stars: int(ranked(list)), g: { mapValue: { fields: g } }, u: int(Date.now()) } }, bearer, 'PATCH');
     };
-    try { await post(RANKED); } catch (e) {
-      if (e.message !== '403' || !RANKED.some(x => x.fresh && best[x.id])) throw e;
-      await post(RANKED.filter(x => !x.fresh));
+    const postScores = async list => {
+      await call(`${docs}/players/${player.uid}`, { fields: { a: int(player.a), b: int(player.b), n: int(player.n), stars: int(ranked(list)), u: int(Date.now()), m: int(1) } }, bearer, 'PATCH');
+      for (const x of list) {
+        if (!best[x.id] || RETIRED.has(x.id)) continue;
+        await call(`${docs}/players/${player.uid}/scores/${x.id}`, { fields: { game: { stringValue: x.id }, stars: int(best[x.id]), a: int(player.a), b: int(player.b), n: int(player.n), u: int(Date.now()) } }, bearer, 'PATCH');
+      }
+    };
+    try { await postScores(RANKED); } catch (e) {
+      // Old rules have no scores collection, and still require the g map.
+      if (e.message !== '403' && e.message !== '404') throw e;
+      try { await postLegacy(RANKED); } catch (e2) {
+        if (e2.message !== '403' || !RANKED.some(x => x.fresh && best[x.id])) throw e2;
+        await postLegacy(RANKED.filter(x => !x.fresh));
+      }
     }
+    put('lga-sent', ranked(RANKED));
     forget();
   }
   async function join(name) {
@@ -93,7 +124,13 @@
   }
   async function leave() {
     await auth();
-    await call(`${docs}/players/${player.uid}`, null, { Authorization: 'Bearer ' + token }, 'DELETE');
+    const head = { Authorization: 'Bearer ' + token };
+    try {
+      const listed = await call(`${docs}/players/${player.uid}/scores?pageSize=100`, null, head, 'GET');
+      const paths = (listed.documents || []).map(doc => doc.name.split('/documents/')[1]);
+      if (paths.length) await call(docs + ':commit', { writes: paths.map(p => ({ delete: `projects/${cfg.projectId}/databases/(default)/documents/${p}` })) }, head);
+    } catch {}
+    await call(`${docs}/players/${player.uid}`, null, head, 'DELETE');
     signedOut();
   }
   function signedOut() {
@@ -105,7 +142,7 @@
   // ---------- accounts: a private username and password that carry stars and saved games to any browser ----------
   // Firebase signs in with emails. An email is optional here, so without one the username becomes an address that cannot exist.
   // With one, the player logs in with the email: finding it from the username would mean letting anybody look emails up.
-  const identity = (what, body) => call(`https://identitytoolkit.googleapis.com/v1/accounts:${what}?key=${cfg.apiKey}`, body);
+  const identity = (what, body) => call(`${idBase}/v1/accounts:${what}?key=${cfg.apiKey}`, body);
   const address = login => login.includes('@') ? login : login + '@players.little-guy-arcade.invalid';
   let synced = { at: 0 }, busy = null, clashes = {}, picks = {}, asked = false;
   const num = v => Number(v && v.integerValue) || 0;
@@ -119,12 +156,53 @@
     // 403 means the rules for `accounts` are not published yet. Ranked stars still follow the player.
     const [pub, own] = await Promise.all([get('players', ['404']), get('accounts', ['404', '403'])]);
     const map = (d, k) => d.fields && d.fields[k] && d.fields[k].mapValue.fields || {}, g = {}, open = pub.fields || {};
-    for (const d of [pub, own]) for (const [id, v] of Object.entries(map(d, 'g'))) g[id] = Math.max(g[id] || 0, clamp(num(v)));
-    return { g, stars: num(open.stars), closed: own.status === '403', kept: map(own, 'g'), saves: map(own, 'v'), at: own.updateTime, name: open.a ? { a: num(open.a), b: num(open.b), n: num(open.n) } : null };
+    // Old maps stay a fallback until this account is marked migrated, and if the new collections are not published yet.
+    for (const d of [pub, own]) for (const [id, v] of Object.entries(map(d, 'g'))) if (KNOWN.has(id)) g[id] = Math.max(g[id] || 0, clamp(num(v)));
+    let scores = {}, progress = {}, listed = false;
+    try {
+      const listedScores = await call(`${docs}/players/${uid}/scores?pageSize=100`, null, head, 'GET');
+      listed = true;
+      for (const doc of listedScores.documents || []) {
+        const id = doc.name.split('/').pop();
+        if (KNOWN.has(id)) { g[id] = Math.max(g[id] || 0, clamp(num(doc.fields.stars))); scores[id] = doc.fields; }
+      }
+    } catch (e) { if (!['403', '404'].includes(e.message)) throw e; }
+    try {
+      const listedGames = await call(`${docs}/accounts/${uid}/games?pageSize=100`, null, head, 'GET');
+      for (const doc of listedGames.documents || []) progress[doc.name.split('/').pop()] = doc.fields;
+    } catch (e) { if (!['403', '404'].includes(e.message)) throw e; }
+    const saves = { ...map(own, 'v') };
+    for (const [id, fields] of Object.entries(progress)) if (fields.v) saves[id] = fields.v;
+    const migrated = !!(own.fields && own.fields.m && Number(own.fields.m.integerValue) === 1);
+    return { g, stars: num(open.stars), closed: own.status === '403', kept: map(own, 'g'), saves, at: own.updateTime, name: open.a ? { a: num(open.a), b: num(open.b), n: num(open.n) } : null, migrated, listed, legacy: map(pub, 'g'), progress };
+  }
+  async function migrate(who, got) {
+    if (got.closed || got.migrated || !got.listed) return got;
+    const ids = new Set([...Object.keys(got.legacy || {}), ...Object.keys(got.kept || {}), ...Object.keys(got.saves || {})]);
+    if (!ids.size && !Object.keys(got.g).length) {
+      try {
+        await call(`${docs}/accounts/${who.uid}`, { fields: { u: int(Date.now()), m: int(1) } }, bearer(), 'PATCH');
+        got.migrated = true;
+      } catch (e) { if (!['403', '404'].includes(e.message)) throw e; }
+      return got;
+    }
+    try {
+      for (const id of ids) {
+        if (!/^[a-z][a-z0-9-]{1,31}$/.test(id)) continue;
+        const stars = clamp(Math.max(num((got.legacy || {})[id]), num((got.kept || {})[id]), got.g[id] || 0));
+        if (stars) await call(`${docs}/players/${who.uid}/scores/${id}`, { fields: { game: { stringValue: id }, stars: int(stars), a: int(player.a), b: int(player.b), n: int(player.n), u: int(Date.now()) } }, bearer(), 'PATCH');
+        const v = got.saves[id] && got.saves[id].stringValue;
+        if (v) await call(`${docs}/accounts/${who.uid}/games/${id}`, { fields: { n: int(stars), v: { stringValue: v }, u: int(Date.now()) } }, bearer(), 'PATCH');
+      }
+      await new Promise(r => setTimeout(r, 450));
+      await call(`${docs}/accounts/${who.uid}`, { fields: { g: { mapValue: { fields: got.kept || {} } }, v: { mapValue: { fields: got.saves || {} } }, u: int(Date.now()), m: int(1) } }, bearer(), 'PATCH');
+      got.migrated = true;
+    } catch (e) { if (!['403', '404'].includes(e.message)) throw e; }
+    return got;
   }
   // Takes the best of both sides, so two devices never lower each other's stars.
   function absorb(got) {
-    for (const id in got.g) cloud[id] = Math.max(clamp(cloud[id]), got.g[id]);
+    for (const id in got.g) if (KNOWN.has(id)) cloud[id] = Math.max(clamp(cloud[id]), got.g[id]);
     put('lga-cloud', cloud); count();
   }
   const load = list => Promise.race([Promise.all(list.map(g => g.load && g.load())), new Promise(r => setTimeout(r, 1000))]);
@@ -173,7 +251,7 @@
     // One write holds the saves and the list of their versions, and only goes through if nobody else wrote since `pull`.
     const name = path => `projects/${cfg.projectId}/databases/(default)/documents/${path}`;
     let queue = up.map(g => ({ g, ...here[g.id] })).filter(x => x.text.length < TOO_BIG);
-    const kept = id => num(got.kept[id]);
+    const kept = id => Math.max(num(got.kept[id]), got.g[id] || 0);
     while (queue.length || GAMES.some(x => best[x.id] > kept(x.id))) {
       let size = 0;
       const now = queue.filter(x => (size += x.text.length) < BATCH);
@@ -181,14 +259,25 @@
       const g = { ...got.kept }, v = { ...got.saves }, t = Date.now();
       for (const x of GAMES) if (best[x.id]) g[x.id] = int(Math.max(best[x.id], kept(x.id)));
       for (const x of now) { x.v = t.toString(36) + Math.random().toString(36).slice(2, 10); v[x.g.id] = { stringValue: x.v }; }
+      const accountFields = got.migrated
+        ? { u: int(Date.now()), m: int(1) }
+        : { g: { mapValue: { fields: g } }, v: { mapValue: { fields: v } }, u: int(Date.now()) };
       const r = await call(docs + ':commit', { writes: [
-        { update: { name: name('accounts/' + who.uid), fields: { g: { mapValue: { fields: g } }, v: { mapValue: { fields: v } } } }, currentDocument: got.at ? { updateTime: got.at } : { exists: false } },
+        { update: { name: name('accounts/' + who.uid), fields: accountFields }, currentDocument: got.at ? { updateTime: got.at } : { exists: false } },
         ...now.map(x => ({ update: { name: name(`saves/${who.uid}/games/${x.g.id}`), fields: { d: { stringValue: x.text }, v: { stringValue: x.v }, n: int(x.stars), t: int(t) } } })),
-      ] }, bearer());
+        ...now.map(x => ({ update: { name: name(`accounts/${who.uid}/games/${x.g.id}`), fields: { n: int(x.stars), v: { stringValue: x.v }, u: int(Date.now()) } } })),
+      ] }, bearer()).catch(async e => {
+        if (e.message !== '403' && e.message !== '404') throw e;
+        return call(docs + ':commit', { writes: [
+          { update: { name: name('accounts/' + who.uid), fields: { g: { mapValue: { fields: g } }, v: { mapValue: { fields: v } }, u: int(Date.now()) } }, currentDocument: got.at ? { updateTime: got.at } : { exists: false } },
+          ...now.map(x => ({ update: { name: name(`saves/${who.uid}/games/${x.g.id}`), fields: { d: { stringValue: x.text }, v: { stringValue: x.v }, n: int(x.stars), t: int(t) } } })),
+        ] }, bearer());
+      });
       same(who);
       got.kept = g; got.saves = v; got.at = r.writeResults[0].updateTime || r.commitTime;
       for (const x of now) { base.games[x.g.id] = { v: x.v, print: x.print, stars: x.stars }; delete picks[x.g.id]; }
       put('lga-sync', base);
+      if (queue.length || GAMES.some(x => best[x.id] > kept(x.id))) await new Promise(r => setTimeout(r, 450));
     }
   }
   function sync() { return busy || (busy = run().finally(() => { busy = null; })); }
@@ -198,7 +287,9 @@
     const mark = () => total + JSON.stringify(Object.entries(here).map(([id, x]) => id + x.print).sort());
     if (!Object.keys(picks).length && Date.now() - synced.at < 6e4 && synced.mark === mark()) return;
     await auth();
-    const got = await pull(who.uid, bearer());
+    let got = await pull(who.uid, bearer());
+    same(who);
+    got = await migrate(who, got);
     same(who);
     if (got.name) { Object.assign(player, got.name); put('lga-player', player); }
     absorb(got);
@@ -268,9 +359,24 @@
     // Firebase only deletes an account right after a login, so this asks for the password again.
     const who = player, d = await identity('signInWithPassword', { email: address(who.login), password, returnSecureToken: true });
     try { await busy; } catch {}
-    const head = { Authorization: 'Bearer ' + d.idToken }, got = await pull(who.uid, head);
+    const head = { Authorization: 'Bearer ' + d.idToken };
+    // A 403 on the private account doc used to look like "accounts are not published yet", and the login was deleted while the account and saves stayed behind.
+    let own;
+    try { own = await call(`${docs}/accounts/${who.uid}`, null, head, 'GET'); }
+    catch (e) { if (e.message !== '404') throw e; own = { status: '404' }; }
+    const got = await pull(who.uid, head);
+    if (got.closed) throw new Error('account unreadable');
     const paths = ['players/' + who.uid];
-    if (!got.closed) paths.push('accounts/' + who.uid, ...Object.keys(got.saves).map(id => `saves/${who.uid}/games/${id}`));
+    const saveIds = new Set(Object.keys((own.fields && own.fields.v && own.fields.v.mapValue.fields) || {}));
+    try {
+      const listed = await call(`${docs}/accounts/${who.uid}/games?pageSize=100`, null, head, 'GET');
+      for (const doc of listed.documents || []) saveIds.add(doc.name.split('/').pop());
+    } catch {}
+    try {
+      const listed = await call(`${docs}/players/${who.uid}/scores?pageSize=100`, null, head, 'GET');
+      for (const doc of listed.documents || []) paths.push(`players/${who.uid}/scores/${doc.name.split('/').pop()}`);
+    } catch {}
+    if (own.status !== '404') paths.push('accounts/' + who.uid, ...[...saveIds].flatMap(id => [`saves/${who.uid}/games/${id}`, `accounts/${who.uid}/games/${id}`]));
     await call(docs + ':commit', { writes: paths.map(p => ({ delete: `projects/${cfg.projectId}/databases/(default)/documents/${p}` })) }, head);
     await identity('delete', { idToken: d.idToken });
     try { localStorage.removeItem('lga-sync'); } catch {}
@@ -283,13 +389,32 @@
   const forget = () => { for (const k in cache) delete cache[k]; };
   async function top(id) {
     if (cache[id] && Date.now() - cache[id].at < 3e5) return cache[id].rows;
-    const path = id === 'all' ? 'stars' : 'g.' + id;
-    const r = await call(docs + ':runQuery', { structuredQuery: { from: [{ collectionId: 'players' }], orderBy: [{ field: { fieldPath: path }, direction: 'DESCENDING' }], limit: TOP } });
     const num = v => Number(v && v.integerValue) || 0;
-    const rows = r.filter(x => x.document).map(({ document: d }) => ({
-      uid: d.name.split('/').pop(), a: num(d.fields.a), b: num(d.fields.b), n: num(d.fields.n),
-      stars: id === 'all' ? num(d.fields.stars) : num(d.fields.g.mapValue.fields[id]),
-    }));
+    let rows;
+    if (id === 'all') {
+      const r = await call(docs + ':runQuery', { structuredQuery: { from: [{ collectionId: 'players' }], orderBy: [{ field: { fieldPath: 'stars' }, direction: 'DESCENDING' }], limit: TOP } });
+      rows = r.filter(x => x.document).map(({ document: d }) => ({
+        uid: d.name.split('/').pop(), a: num(d.fields.a), b: num(d.fields.b), n: num(d.fields.n), stars: num(d.fields.stars),
+      }));
+    } else {
+      try {
+        const r = await call(docs + ':runQuery', { structuredQuery: {
+          from: [{ collectionId: 'scores', allDescendants: true }],
+          where: { fieldFilter: { field: { fieldPath: 'game' }, op: 'EQUAL', value: { stringValue: id } } },
+          orderBy: [{ field: { fieldPath: 'stars' }, direction: 'DESCENDING' }],
+          limit: TOP,
+        } });
+        rows = r.filter(x => x.document).map(({ document: d }) => ({
+          uid: d.name.split('/').slice(-3)[0], a: num(d.fields.a), b: num(d.fields.b), n: num(d.fields.n), stars: num(d.fields.stars),
+        }));
+      } catch {
+        const r = await call(docs + ':runQuery', { structuredQuery: { from: [{ collectionId: 'players' }], orderBy: [{ field: { fieldPath: 'g.' + id }, direction: 'DESCENDING' }], limit: TOP } });
+        rows = r.filter(x => x.document).map(({ document: d }) => ({
+          uid: d.name.split('/').pop(), a: num(d.fields.a), b: num(d.fields.b), n: num(d.fields.n),
+          stars: num(d.fields.g && d.fields.g.mapValue && d.fields.g.mapValue.fields && d.fields.g.mapValue.fields[id]),
+        }));
+      }
+    }
     cache[id] = { at: Date.now(), rows };
     return rows;
   }
@@ -316,29 +441,64 @@
     } catch { if (id === boardId) { list.replaceChildren(); note.textContent = "The leaderboard couldn't load. Your stars are safe in this browser."; } }
   }
 
-  // ---------- plays: one shared counter per game, at most one a day from each browser ----------
-  let plays = {}, playsAt = 0;
+  // ---------- plays: lifetime counter plus an ISO-week bucket, at most one a day from each browser ----------
+  let plays = {}, weekPlays = {}, playsAt = 0;
+  function isoWeek(d = new Date()) {
+    const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const day = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - day);
+    const yearStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    const week = Math.ceil((((t - yearStart) / 86400000) + 1) / 7);
+    return t.getUTCFullYear() + '-W' + String(week).padStart(2, '0');
+  }
   async function loadPlays() {
     if (!online || Date.now() - playsAt < 3e5) return;
     try {
-      const d = await (await fetch(`${docs}/plays?pageSize=100&key=${cfg.apiKey}`)).json();
-      plays = {};
-      for (const x of d.documents || []) plays[x.name.split('/').pop()] = Number(x.fields.n.integerValue) || 0;
+      const headers = {};
+      const tokenCheck = await checkToken();
+      if (tokenCheck) headers['X-Firebase-AppCheck'] = tokenCheck;
+      const d = await (await fetch(`${docs}/plays?pageSize=100&key=${cfg.apiKey}`, { headers })).json();
+      plays = {}; weekPlays = {};
+      const week = isoWeek();
+      for (const x of d.documents || []) {
+        const id = x.name.split('/').pop();
+        plays[id] = Number(x.fields.n && x.fields.n.integerValue) || 0;
+        const w = x.fields.w && x.fields.w.stringValue;
+        weekPlays[id] = w === week ? (Number(x.fields.c && x.fields.c.integerValue) || 0) : 0;
+      }
       playsAt = Date.now();
     } catch {}
   }
   function played(g) {
+    remember(g.id);
     const today = new Date().toDateString(), days = json('lga-played');
     if (!online || g.unranked || days[g.id] === today) return;
     days[g.id] = today; put('lga-played', days);
-    const name = `projects/${cfg.projectId}/databases/(default)/documents/plays/${g.id}`;
-    fetch(`${docs}:commit?key=${cfg.apiKey}`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ writes: [{ transform: { document: name, fieldTransforms: [{ fieldPath: 'n', increment: { integerValue: '1' } }] } }] }) }).catch(() => {});
+    const week = isoWeek();
+    checkToken().then(async tokenCheck => {
+      const headers = { 'Content-Type': 'application/json' };
+      if (tokenCheck) headers['X-Firebase-AppCheck'] = tokenCheck;
+      let cur = null;
+      try {
+        const got = await fetch(`${docs}/plays/${g.id}?key=${cfg.apiKey}`, { headers });
+        if (got.ok) cur = await got.json();
+      } catch {}
+      const n = cur && cur.fields && cur.fields.n ? Number(cur.fields.n.integerValue) || 0 : 0;
+      const same = cur && cur.fields && cur.fields.w && cur.fields.w.stringValue === week;
+      const c = same ? (Number(cur.fields.c && cur.fields.c.integerValue) || 0) : 0;
+      const fields = n
+        ? { n: { integerValue: String(n + 1) }, w: { stringValue: week }, c: { integerValue: String(c + 1) } }
+        : { n: { integerValue: '1' }, w: { stringValue: week }, c: { integerValue: '1' } };
+      return fetch(`${docs}/plays/${g.id}?key=${cfg.apiKey}`, { method: 'PATCH', keepalive: true, headers,
+        body: JSON.stringify({ fields }) });
+    }).catch(() => {});
   }
   document.addEventListener('click', e => {
     const a = e.target.closest('a[data-game]'), g = a && GAMES.find(x => x.id === a.dataset.game);
     if (!g) return;
     played(g);
+    if (window.LittleGuy) LittleGuy.event('game_open', { game_id: g.id });
+    else if (typeof gtag === 'function') gtag('event', 'game_open', { game_id: g.id, transport_type: 'beacon' });
     // A game opened before its save has arrived would start a new one, so wait a moment for it.
     if (settling && player && player.login && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); go(g.url); }
   });
@@ -350,36 +510,167 @@
 
   // ---------- page ----------
   const star = () => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#star'); s.setAttribute('aria-hidden', 'true'); s.append(u); return s; };
-  const pic = (src, alt = '') => { const i = el('img'); i.src = `art/${src}.webp`; i.alt = alt; return i; };
+  const pic = (src, alt = '', eager = false, featured = false) => {
+    const i = el('img');
+    i.src = featured ? `art/w800/${src}.webp` : `art/w400/${src}.webp`;
+    i.srcset = `art/w400/${src}.webp 400w, art/w800/${src}.webp 800w, art/${src}.webp 1200w`;
+    i.sizes = featured ? '(max-width: 760px) 92vw, 560px' : '(max-width: 760px) 46vw, 280px';
+    i.alt = alt; i.width = 400; i.height = 300; i.decoding = 'async';
+    i.loading = eager ? 'eager' : 'lazy';
+    if (featured) i.fetchPriority = 'high';
+    return i;
+  };
   function tile(g, cls = '') {
-    const a = el('a', 'tile ' + cls), got = el('span', 'got');
+    const wrap = el('div', 'card'), a = el('a', 'tile ' + cls), got = el('span', 'got'), featured = cls.includes('big');
     a.href = g.url; a.dataset.game = g.id;
-    got.append(star(), `${best[g.id]}/${MAX}`);
-    a.append(pic(g.art), el('h3', '', g.name), got);
+    got.append(star(), `${best[g.id] || 0}/${MAX}`);
+    a.append(pic(g.art, '', featured || cls.includes('eager'), featured), el('h3', '', g.name), got);
     if (g.scary) a.append(el('span', 'scary', 'Scary'));
-    return a;
+    wrap.append(a, rateControl(g));
+    wrap.tile = a;
+    return wrap;
+  }
+  const votes = {}, voted = {};
+  function rateControl(g) {
+    const b = el('button', 'rate');
+    b.type = 'button';
+    b.dataset.rate = g.id;
+    const n = votes[g.id] || 0;
+    b.setAttribute('aria-pressed', voted[g.id] ? 'true' : 'false');
+    b.setAttribute('aria-label', voted[g.id] ? `Remove thumbs-up for ${g.name}` : `Thumbs-up ${g.name}`);
+    b.textContent = (voted[g.id] ? 'Liked · ' : 'Like · ') + n;
+    b.disabled = !player;
+    if (!player) b.title = 'Join the leaderboard to vote';
+    b.onclick = e => { e.preventDefault(); e.stopPropagation(); toggleVote(g); };
+    return b;
+  }
+  async function loadVotes(id) {
+    if (!online) return;
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      const tokenCheck = await checkToken();
+      if (tokenCheck) headers['X-Firebase-AppCheck'] = tokenCheck;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 2500);
+      // The parent collection has to be in the URL. Firestore ignores a parent field in the body.
+      const r = await fetch(`${docs}/ratings/${encodeURIComponent(id)}:runAggregationQuery?key=${cfg.apiKey}`, { method: 'POST', headers, signal: ctrl.signal, body: JSON.stringify({
+        structuredAggregationQuery: { aggregations: [{ alias: 'n', count: {} }], structuredQuery: { from: [{ collectionId: 'votes' }] } },
+      }) });
+      clearTimeout(timer);
+      if (!r.ok) throw new Error('agg');
+      const rows = await r.json();
+      const n = rows && rows[0] && rows[0].result && rows[0].result.aggregateFields && rows[0].result.aggregateFields.n;
+      votes[id] = Number(n && (n.integerValue || n.doubleValue)) || 0;
+    } catch {
+      try {
+        const headers = {};
+        const tokenCheck = await checkToken();
+        if (tokenCheck) headers['X-Firebase-AppCheck'] = tokenCheck;
+        const listed = await (await fetch(`${docs}/ratings/${id}/votes?pageSize=100&key=${cfg.apiKey}`, { headers })).json();
+        votes[id] = (listed.documents || []).length;
+      } catch { votes[id] = votes[id] || 0; }
+    }
+    if (player) {
+      try {
+        await auth();
+        const got = await call(`${docs}/ratings/${id}/votes/${player.uid}`, null, bearer(), 'GET');
+        voted[id] = !!(got && got.fields);
+      } catch { voted[id] = false; }
+    }
+  }
+  async function toggleVote(g) {
+    if (!player) { toast('Join the leaderboard to vote.'); return; }
+    try {
+      await auth();
+      if (voted[g.id]) {
+        await call(`${docs}/ratings/${g.id}/votes/${player.uid}`, null, bearer(), 'DELETE');
+        voted[g.id] = false; votes[g.id] = Math.max(0, (votes[g.id] || 1) - 1);
+      } else {
+        await call(`${docs}/ratings/${g.id}/votes/${player.uid}?currentDocument.exists=false`, { fields: { v: { integerValue: '1' } } }, bearer(), 'PATCH');
+        voted[g.id] = true; votes[g.id] = (votes[g.id] || 0) + 1;
+      }
+      if (window.LittleGuy) LittleGuy.event('rate_game', { game_id: g.id, vote: voted[g.id] ? 1 : 0 });
+      else if (typeof gtag === 'function') gtag('event', 'rate_game', { game_id: g.id, vote: voted[g.id] ? 1 : 0, transport_type: 'beacon' });
+      document.querySelectorAll(`button[data-rate="${g.id}"]`).forEach(b => {
+        b.setAttribute('aria-pressed', voted[g.id] ? 'true' : 'false');
+        b.textContent = (voted[g.id] ? 'Liked · ' : 'Like · ') + (votes[g.id] || 0);
+      });
+    } catch { toast("The vote didn't go through. Try again in a moment."); }
+  }
+  const votesLoaded = {};
+  function refreshRates() {
+    const ids = [...new Set([...document.querySelectorAll('button[data-rate]')].map(b => b.dataset.rate))].filter(id => !votesLoaded[id]).slice(0, 8);
+    ids.forEach(id => { votesLoaded[id] = 1; });
+    Promise.all(ids.map(loadVotes)).then(() => {
+      document.querySelectorAll('button[data-rate]').forEach(b => {
+        const id = b.dataset.rate, g = GAMES.find(x => x.id === id);
+        if (!g) return;
+        b.disabled = !player;
+        b.setAttribute('aria-pressed', voted[id] ? 'true' : 'false');
+        b.textContent = (voted[id] ? 'Liked · ' : 'Like · ') + (votes[id] || 0);
+      });
+    });
   }
   const ROW = 4;
+  function remember(id) {
+    const recent = json('lga-recent');
+    const list = Array.isArray(recent.ids) ? recent.ids.filter(x => x !== id) : [];
+    list.unshift(id);
+    put('lga-recent', { ids: list.slice(0, 8) });
+  }
   function popular() {
-    const rows = GAMES.filter(g => plays[g.id] > 0).sort((a, b) => plays[b.id] - plays[a.id]).slice(0, ROW);
-    $('top').replaceChildren(...rows.map((g, i) => { const t = tile(g); t.append(el('b', 'rank', i + 1)); return t; }));
+    const rows = shown().filter(g => plays[g.id] > 0).sort((a, b) => plays[b.id] - plays[a.id]).slice(0, ROW);
+    $('top').replaceChildren(...rows.map((g, i) => { const t = tile(g); t.tile.append(el('b', 'rank', i + 1)); return t; }));
     $('popular').hidden = rows.length < ROW || !!$('q').value.trim();
+    weekRow();
+  }
+  function weekRow() {
+    const box = $('week'), grid = $('week-top');
+    if (!box || !grid) return;
+    const rows = shown().filter(g => weekPlays[g.id] > 0).sort((a, b) => weekPlays[b.id] - weekPlays[a.id]).slice(0, ROW);
+    grid.replaceChildren(...rows.map((g, i) => { const t = tile(g); t.tile.append(el('b', 'rank', i + 1)); return t; }));
+    box.hidden = rows.length < 1 || !!$('q').value.trim();
+  }
+  function continueRow() {
+    const box = $('continue'), grid = $('continue-top');
+    if (!box || !grid) return;
+    const ids = (json('lga-recent').ids || []).filter(id => KNOWN.has(id));
+    const rows = ids.map(id => shown().find(g => g.id === id)).filter(Boolean).slice(0, ROW);
+    grid.replaceChildren(...rows.map(g => tile(g, 'eager')));
+    box.hidden = !rows.length || !!$('q').value.trim();
+  }
+  function dayFeatured() {
+    const pool = shown();
+    if (!pool.length) return GAMES[0];
+    const key = new Date().toISOString().slice(0, 10);
+    let h = 2166136261;
+    for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
+    return pool[(h >>> 0) % pool.length];
   }
 
   // Every word typed must start a word in the game's name or its `find` list.
   const words = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'\u2019]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
   function search() {
     const text = $('q').value.trim(), want = words(text);
-    const hits = want.length ? GAMES.filter(g => { const has = words(`${g.name} ${g.find} ${CATS[g.cat] || ''}`); return want.every(w => has.some(h => h.startsWith(w))); }) : [];
+    const hits = want.length ? shown().filter(g => { const has = words(`${g.name} ${g.find} ${CATS[g.cat] || ''}`); return want.every(w => has.some(h => h.startsWith(w))); }) : [];
     $('results').replaceChildren(...hits.map(g => tile(g)));
     $('results').hidden = !hits.length;
     $('found').textContent = !text ? '' : hits.length ? `${hits.length} ${hits.length === 1 ? 'game' : 'games'} found` : `No games match "${text}". Try one of these.`;
     $('lead').hidden = !!text; $('all').hidden = !!hits.length;
-    popular();
+    popular(); continueRow();
+    const extras = ['continue', 'week', 'challenge', 'badges-home'];
+    for (const id of extras) if ($(id) && text) $(id).hidden = true;
     return hits;
   }
   $('q').oninput = search;
   $('q').onkeydown = e => { if (e.key === 'Escape') { $('q').value = ''; search(); } };
+  document.addEventListener('keydown', e => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    e.preventDefault();
+    $('q').focus();
+  });
   $('find').onsubmit = e => {
     e.preventDefault();
     const hits = search();
@@ -390,6 +681,7 @@
     $('mine').textContent = `${total} / ${GAMES.length * MAX}`;
     $('pill').textContent = total;
     $('pillname').textContent = player ? nameOf(player) : total === 1 ? 'star' : 'stars';
+    document.querySelector('.pill').setAttribute('aria-label', `${total} ${total === 1 ? 'star' : 'stars'}, your stars and the leaderboard`);
     $('who').textContent = player ? nameOf(player) : 'Your stars';
     const account = !!(player && player.login);
     $('login').textContent = !account ? '' : `Logged in as ${player.user || player.login}.` + (player.mail ? ` To finish adding ${player.mail}, open the link we sent there. No message? Check your spam folder and the spelling. An email that already has an account won't get one.` : '');
@@ -399,11 +691,11 @@
     $('signup').hidden = $('signin').hidden = account; $('enter').hidden = account || !online;
     $('signout').hidden = $('erase').hidden = !account;
     $('settle').hidden = !account || !Object.keys(clashes).length;
-    const cats = Object.entries({ ...CATS, more: 'More games' }).map(([id, name]) => ({ id, name, games: GAMES.filter(g => (CATS[g.cat] ? g.cat : 'more') === id) })).filter(c => c.games.length);
+    const cats = Object.entries({ ...CATS, more: 'More games' }).map(([id, name]) => ({ id, name, games: shown().filter(g => (CATS[g.cat] ? g.cat : 'more') === id) })).filter(c => c.games.length);
     const dice = el('button', 'dice');
     dice.type = 'button';
-    dice.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-10 50 50)"><rect x="14" y="14" width="72" height="72" rx="16" fill="#fff" stroke="#14233f" stroke-width="6"/><path d="M20 72q30 12 60-4v6q0 9-9 9H29q-9 0-9-9z" fill="#dfe6f3"/><g fill="#e23744"><circle cx="34" cy="34" r="7"/><circle cx="66" cy="34" r="7"/><circle cx="50" cy="50" r="7"/><circle cx="34" cy="66" r="7"/><circle cx="66" cy="66" r="7"/></g></g></svg>Surprise me';
-    dice.onclick = () => { const safe = GAMES.filter(g => !g.scary), g = safe[pick(safe.length)]; played(g); go(g.url); };
+    dice.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-10 50 50)"><rect x="14" y="14" width="72" height="72" rx="16" fill="#fff" stroke="#14233f" stroke-width="6"/><path d="M20 72q30 12 60-4v6q0 9-9 9H29q-9 0-9-9z" fill="#dfe6f3"/><g fill="#b3202c"><circle cx="34" cy="34" r="7"/><circle cx="66" cy="34" r="7"/><circle cx="50" cy="50" r="7"/><circle cx="34" cy="66" r="7"/><circle cx="66" cy="66" r="7"/></g></g></svg>Surprise me';
+    dice.onclick = () => { const safe = shown().filter(g => !g.scary), g = safe[pick(safe.length)]; played(g); go(g.url); };
     $('jump').replaceChildren(...cats.map(c => { const a = el('a', '', c.name); a.href = '#cat-' + c.id; return a; }), dice);
     $('cats').replaceChildren(...cats.map(c => {
       const s = el('section'), h = el('h2', '', c.name), grid = el('div', 'grid');
@@ -411,15 +703,28 @@
       grid.append(...c.games.map(g => tile(g))); s.append(h, grid);
       return s;
     }));
-    const star1 = GAMES.find(g => g.featured) || GAMES[0], big = tile(star1, 'big');
-    big.append(el('span', 'play', 'Play'));
+    const pool = shown();
+    const star1 = (window.__lgaDayReady ? dayFeatured() : null) || pool.find(g => g.featured) || pool[0] || GAMES[0], big = tile(star1, 'big');
+    big.tile.append(el('span', 'play', 'Play'));
     $('featured').replaceChildren(big);
-    $('new').replaceChildren(...GAMES.filter(g => g !== star1).sort((a, b) => b.added.localeCompare(a.added)).slice(0, ROW).map(g => tile(g)));
+    const featTitle = $('t-featured');
+    if (featTitle) featTitle.textContent = 'Featured game of the day';
+    $('new').replaceChildren(...pool.filter(g => g !== star1).sort((a, b) => b.added.localeCompare(a.added)).slice(0, ROW).map(g => tile(g, 'eager')));
+    continueRow();
+    paintReturn();
+    $('alldev').setAttribute('aria-pressed', phoneOnly ? 'false' : 'true');
+    $('phonedev').setAttribute('aria-pressed', phoneOnly ? 'true' : 'false');
     $('counts').hidden = !online;
     search();
   }
   $('which').append(new Option('All games', 'all'), ...RANKED.map(g => new Option(g.name, g.id)));
   $('which').onchange = e => { boardId = e.target.value; $('rows').replaceChildren(); board(); };
+  $('alldev').onclick = () => { phoneOnly = false; draw(); if (typeof gtag === 'function') gtag('event', 'category_filter', { filter: 'all' }); };
+  $('phonedev').onclick = () => { phoneOnly = true; draw(); if (typeof gtag === 'function') gtag('event', 'category_filter', { filter: 'phone' }); };
+  $('jump').addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#cat-"]');
+    if (a && typeof gtag === 'function') gtag('event', 'category_filter', { filter: a.getAttribute('href').slice(5) });
+  });
 
   let draft;
   const show = () => { $('draft').textContent = nameOf(draft); $('oops').textContent = ''; };
@@ -461,7 +766,7 @@
     const f = FORMS[mode], user = $('user'), pass = $('pass'), fresh = mode === 'create', forgot = mode === 'forgot', adding = mode === 'email', own = adding || mode === 'erase', mail = $('mail');
     $('acct-title').textContent = f.title; $('acct-text').textContent = f.text; $('go').textContent = f.go;
     $('swap').hidden = !f.swap; $('swap').textContent = f.swap || '';
-    $('user-hint').hidden = $('pass-hint').hidden = !fresh; $('mail-part').hidden = mail.disabled = !fresh && !adding;
+    $('user-hint').hidden = $('pass-hint').hidden = !fresh; $('pass-warn').hidden = !fresh; $('mail-part').hidden = mail.disabled = !fresh && !adding;
     mail.required = adding; $('mail-label').textContent = adding ? 'Email' : 'Email (optional)'; if (adding) mail.value = player.mail || '';
     $('pass-part').hidden = pass.disabled = forgot; $('forgot').hidden = mode !== 'login';
     $('user-label').textContent = fresh ? 'Username' : forgot ? 'Email' : own ? 'Your login' : 'Username or email';
@@ -534,6 +839,8 @@
   // Runs at load, and again whenever the player comes back from a game.
   function refresh() { const p = visit().finally(() => { if (settling === p) settling = null; }); settling = p; }
   async function visit() {
+    // Draw the grid from what this browser already knows, then fill in saves.
+    count(); draw();
     // Some saves take a moment to read. Never hold the page up for more than a second.
     await load(GAMES);
     // Another tab may have logged in or out since.
@@ -542,6 +849,7 @@
     else if (player && (now.login !== player.login || now.refresh !== player.refresh)) { player = now; token = ''; }
     count(); draw();
     loadPlays().then(popular);
+    setTimeout(refreshRates, 1200);
     if (online && player && player.mail) { try { await confirmed(); } catch {} }
     if (online && player && player.login) { try { await sync(); } catch {} draw(); settle(); }
     else if (online && player && Number(read('lga-sent')) !== ranked()) { try { await send(); } catch {} }
@@ -552,6 +860,98 @@
     moved = '';
     board();
   }
+  let badgeSpec = null, seenBadges = json('lga-badges');
+  function hash(s) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+    return h >>> 0;
+  }
+  function badgeOn(badge) {
+    if (badge.kind === 'stars-total') return GAMES.reduce((n, g) => n + (best[g.id] || 0), 0) >= badge.stars;
+    if (badge.kind === 'games-played') return GAMES.filter(g => best[g.id] > 0).length >= badge.games;
+    if (badge.kind === 'categories-played') return new Set(GAMES.filter(g => best[g.id] > 0).map(g => g.cat)).size >= badge.categories;
+    if (badge.kind === 'perfect-game') return GAMES.some(g => (best[g.id] || 0) >= badge.stars);
+    if (badge.kind === 'category-stars') {
+      const hit = GAMES.filter(g => g.cat === badge.category && best[g.id] > 0);
+      return hit.length >= badge.games && hit.reduce((n, g) => n + best[g.id], 0) >= badge.stars;
+    }
+    return false;
+  }
+  function weeklyChallenge() {
+    if (!badgeSpec) return [];
+    const week = isoWeek();
+    let h = hash(week);
+    const pool = GAMES.filter(g => !g.scary);
+    const picks = [];
+    while (picks.length < badgeSpec.weekly.games && pool.length) {
+      h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
+      picks.push(pool.splice(h % pool.length, 1)[0]);
+    }
+    return picks.map((g, i) => ({ game: g, goal: badgeSpec.weekly.goals[i] || 5, have: best[g.id] || 0 }));
+  }
+  function paintReturn() {
+    if (!badgeSpec) return;
+    const badges = badgeSpec.badges || [];
+    const earned = badges.filter(badgeOn);
+    const home = $('badge-list-home');
+    if (home) home.replaceChildren(...badges.map(b => {
+      const li = el('li', badgeOn(b) ? 'got-badge' : '');
+      li.append(el('strong', '', b.title), document.createTextNode(' — ' + b.detail));
+      return li;
+    }));
+    const profile = $('badge-profile');
+    if (profile) profile.textContent = earned.length ? `${earned.length} badge${earned.length === 1 ? '' : 's'} earned` : 'No badges yet';
+    const week = weeklyChallenge();
+    const list = $('challenge-list');
+    if (list) list.replaceChildren(...week.map(row => {
+      const li = el('li', row.have >= row.goal ? 'got-badge' : '');
+      const a = el('a', '', row.game.name); a.href = row.game.url; a.dataset.game = row.game.id;
+      li.append(a, document.createTextNode(` · ${Math.min(row.have, row.goal)} / ${row.goal} stars`));
+      return li;
+    }));
+    const done = week.filter(r => r.have >= r.goal).length;
+    const note = $('challenge-note');
+    if (note) note.textContent = week.length ? `${done} of ${week.length} games reached this week's star goal.` : '';
+    for (const b of earned) {
+      if (!seenBadges[b.id]) {
+        seenBadges[b.id] = 1;
+        if (window.LittleGuy) LittleGuy.event('badge_earned', { badge_id: b.id, game_id: 'arcade' });
+        else if (typeof gtag === 'function') gtag('event', 'badge_earned', { badge_id: b.id, game_id: 'arcade', transport_type: 'beacon' });
+      }
+    }
+    put('lga-badges', seenBadges);
+    const prev = Number(read('lga-challenge-' + isoWeek()) || 0);
+    if (done !== prev) {
+      try { localStorage.setItem('lga-challenge-' + isoWeek(), String(done)); } catch {}
+      if (window.LittleGuy) LittleGuy.event('challenge_progress', { week: isoWeek(), done, game_id: 'arcade' });
+      else if (typeof gtag === 'function') gtag('event', 'challenge_progress', { week: isoWeek(), done, game_id: 'arcade', transport_type: 'beacon' });
+    }
+  }
+  fetch('badges.json').then(r => r.json()).then(d => { badgeSpec = d; paintReturn(); }).catch(() => {});
+
+  function installUi() {
+    const btn = $('install'), hint = $('ios-hint');
+    if (!btn) return;
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    if (standalone) { btn.hidden = true; if (hint) hint.hidden = true; return; }
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (ios && hint) hint.hidden = false;
+    let promptEvent = null;
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptEvent = e; btn.hidden = false; });
+    btn.onclick = async () => {
+      if (!promptEvent) { if (hint) hint.hidden = false; return; }
+      promptEvent.prompt();
+      await promptEvent.userChoice.catch(() => {});
+      promptEvent = null; btn.hidden = true;
+    };
+    if (!ios) btn.hidden = false;
+  }
+  if ('serviceWorker' in navigator) {
+    addEventListener('load', () => { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {}); });
+  }
+  installUi();
+  addEventListener('load', () => setTimeout(() => { window.__lgaDayReady = true; draw(); }, 1800));
+
   refresh();
   addEventListener('pageshow', e => { if (e.persisted) refresh(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
