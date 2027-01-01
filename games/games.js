@@ -310,6 +310,29 @@ const RUNTIME = [
     how: 'Phone, tablet, mouse or keyboard',
     earn: '3 stars for each of the 10 pinball goals: high scores, perfect bounce streaks, clearing the lights and reaching the x9 multiplier.',
     stars() { return Math.min(30, Object.keys(json('lga-perfect-bounce').g || {}).length * 3); } },
+  { id: 'nuvella', cat: 'puzzle', name: 'Nuvella', url: '/nuvella/', art: 'nuvella', fresh: true,
+    keep: { godot: 'Nuvella' },
+    added: '2027-01-01', find: 'nuvella interior design decorate furniture room house career sandbox cozy home studio',
+    how: 'Phone, tablet, mouse or keyboard',
+    earn: '1 star for each career client you finish, up to 30.',
+    saves: [],
+    async load() { this.saves = await Promise.all([0, 1, 2, 3, 4, 5].map(n => godotSave(`Nuvella/saves/slot_${n}.json`))); },
+    stars() {
+      return Math.max(0, ...this.saves.map(t => {
+        try {
+          const raw = JSON.parse(t);
+          const s = typeof raw.data === 'string' ? JSON.parse(raw.data) : raw;
+          const done = s.career && s.career.done || {};
+          return Math.min(30, Object.keys(done).length);
+        } catch { return 0; }
+      }));
+    } },
+  { id: 'panda', cat: 'racing', name: 'Panda Pandemonium', url: '/panda-pandemonium/', art: 'panda', fresh: true,
+    keep: { godot: 'Panda Pandemonium' },
+    added: '2027-01-01', find: 'panda pandemonium race racing kart bamboo track championship characters',
+    how: 'Phone or tablet held sideways, keyboard, mouse or gamepad',
+    earn: 'Arcade stars are not counted yet. The game keeps its own race records.',
+    stars() { return 0; } },
   { id: 'realms', cat: 'puzzle', name: 'Hidden Realms', url: '/hidden-realms/', art: 'realms', fresh: true,
     keep: { godot: 'Hidden Realms' },
     added: '2027-01-01', find: 'hidden realms search photograph library hidden object puzzle cinematic mystery',
@@ -357,6 +380,8 @@ const CATALOG = [
   { id: "billy", cat: "word", name: "Billy's Wordslide", url: "/billys-wordslide/", art: "billy", fresh: true, added: "2027-01-01", find: "word words letters spelling falling tiles blocks goat mountain wordslide landslide arcade survival relaxed time attack high score vocabulary", how: "Phone, tablet, mouse or keyboard", earn: "3 stars for each of the 10 word goals: long words, landslides, high scores and lasting to level 10." },
   { id: "monster", cat: "puzzle", name: "Monster Dominoes Pop!", url: "/monster-dominoes-pop/", art: "monster", fresh: true, added: "2027-01-01", find: "monster monsters domino dominoes match matching three tiles board strategy combo daily puzzle time attack high score cute", how: "Phone, tablet, mouse or keyboard", earn: "3 stars for each of the 10 trophies: combos, big groups, an empty board, high scores and finishing a Daily Puzzle." },
   { id: "bounce", cat: "arcade", name: "Perfect Bounce", url: "/perfect-bounce/", art: "bounce", fresh: true, added: "2027-01-01", find: "pinball flipper ball bumper multiball neon arcade high score one button timing combo", how: "Phone, tablet, mouse or keyboard", earn: "3 stars for each of the 10 pinball goals: high scores, perfect bounce streaks, clearing the lights and reaching the x9 multiplier." },
+  { id: "nuvella", cat: "puzzle", name: "Nuvella", url: "/nuvella/", art: "nuvella", fresh: true, added: "2027-01-01", find: "nuvella interior design decorate furniture room house career sandbox cozy home studio", how: "Phone, tablet, mouse or keyboard", earn: "1 star for each career client you finish, up to 30." },
+  { id: "panda", cat: "racing", name: "Panda Pandemonium", url: "/panda-pandemonium/", art: "panda", fresh: true, added: "2027-01-01", find: "panda pandemonium race racing kart bamboo track championship characters", how: "Phone or tablet held sideways, keyboard, mouse or gamepad", earn: "Arcade stars are not counted yet. The game keeps its own race records." },
   { id: "realms", cat: "puzzle", name: "Hidden Realms", url: "/hidden-realms/", art: "realms", fresh: true, added: "2027-01-01", find: "hidden realms search photograph library hidden object puzzle cinematic mystery", how: "Phone, tablet, mouse or keyboard", earn: "Arcade stars are not counted yet. The game keeps its own stars and collection." },
 ];
 const CATS = { action: "Action", adventure: "Adventure", jump: "Jump and run", racing: "Racing", sports: "Sports", fight: "Fighting", arcade: "Arcade", puzzle: "Puzzle and strategy", word: "Word games", learn: "Learning" };

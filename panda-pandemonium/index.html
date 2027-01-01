@@ -1,32 +1,42 @@
 <!DOCTYPE html>
-<html lang="en">
+<html class="lga-seo" lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#4f4674">
-<title>Panda Pandemonium!</title>
-<style>
-html,body{margin:0;height:100%;overflow:hidden;background:#4f4674;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;font-family:ui-rounded,"SF Pro Rounded","Nunito","Trebuchet MS",sans-serif}
-#canvas{display:block;outline:none;touch-action:none}
-#load,#turn{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#5b5186,#4f4674);color:#fff;text-align:center;transition:opacity .4s;padding:24px;box-sizing:border-box}
-#load.gone{opacity:0;pointer-events:none}
-#load svg{width:min(30vw,150px);animation:bob 1.1s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-12px) rotate(4deg)}}
-h1{margin:14px 0 18px;font-size:clamp(24px,5vw,44px);letter-spacing:.01em}
-#bar{width:min(70vw,360px);height:20px;border-radius:12px;background:#3a3259;overflow:hidden;box-shadow:inset 0 2px 5px #0004}
-#fill{height:100%;width:4%;border-radius:12px;background:linear-gradient(#ffdc6b,#ffc233);transition:width .25s}
-#msg{margin-top:12px;font-size:16px;color:#d9d1f0;max-width:44ch;line-height:1.45}
-#turn{display:none;z-index:5;font-size:22px}
-@media (orientation:portrait) and (pointer:coarse){#turn{display:flex}}
-@media (prefers-reduced-motion:reduce){#load svg{animation:none}}
+<title>Panda Pandemonium: Cartoon Racing | Free Online Game</title>
+<meta name="description" content="Race pandas through bamboo tracks, pick a character and chase championship cups. A free cartoon racing game in your web browser.">
+<link rel="canonical" href="https://jvea03.github.io/panda-pandemonium/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Panda Pandemonium: Cartoon Racing | Free Online Game">
+<meta property="og:description" content="Race pandas through bamboo tracks, pick a character and chase championship cups.">
+<meta property="og:url" content="https://jvea03.github.io/panda-pandemonium/">
+<meta property="og:image" content="https://jvea03.github.io/games/og/panda.jpg">
+<meta property="og:image:alt" content="Panda Pandemonium share preview">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Panda Pandemonium: Cartoon Racing | Free Online Game">
+<meta name="twitter:description" content="Race pandas through bamboo tracks, pick a character and chase championship cups.">
+<meta name="twitter:image" content="https://jvea03.github.io/games/og/panda.jpg">
+<meta name="twitter:image:alt" content="Panda Pandemonium share preview">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Panda Pandemonium","description":"Race pandas through bamboo tracks, pick a character and chase championship cups. A free cartoon racing game in your web browser.","url":"https://jvea03.github.io/panda-pandemonium/","image":"https://jvea03.github.io/games/og/panda.jpg","genre":"Racing","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","publisher":{"@type":"Organization","name":"The Little Guy Games"},"isAccessibleForFree":true,"playMode":"SinglePlayer"}</script>
+<style id="lga-landing-css">
+html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:hidden!important;overflow-y:auto!important}
+#lga-stage{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;transform:translateZ(0)}
+#lga-about{box-sizing:border-box;max-width:760px;margin:0 auto;padding:20px 16px 32px;font:600 16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#14233f;background:#fff8e4}
+#lga-about h1,#lga-about h2{margin:0 0 8px;font-size:1.35rem;line-height:1.2}
+#lga-about p{margin:0 0 10px}
+#lga-about img{display:block;width:min(280px,100%);height:auto;border-radius:12px;margin:0 0 12px}
+#lga-about a{color:#1a5fae}
 </style>
-<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
-<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-
+<script src="/games/analytics.js" defer></script>
+<script src="/games/kit/littleguy.js" defer></script>
 </head>
 <body>
+<div id="lga-stage">
 <canvas id="canvas" tabindex="0">This browser does not support the canvas tag.</canvas>
 <div id="load">
 <svg viewBox="0 0 256 236" aria-hidden="true"><circle cx="56" cy="66" r="35" fill="#2c2a2f"/><circle cx="200" cy="66" r="35" fill="#2c2a2f"/><circle cx="57" cy="69" r="18" fill="#6a6570"/><circle cx="199" cy="69" r="18" fill="#6a6570"/><path d="M128 48c-6-16-2-32 10-42 6 14 3 30-10 42z" fill="#7ccb52"/><path d="M130 48c6-14 18-22 34-22-4 14-16 23-34 22z" fill="#5dac40"/><path d="M128 46c62 0 106 40 106 96 0 50-46 82-106 82S22 192 22 142c0-56 44-96 106-96z" fill="#f9f5ee"/><ellipse cx="78" cy="134" rx="43" ry="36" transform="rotate(-38 78 134)" fill="#2c2a2f"/><circle cx="81" cy="131" r="27.5" fill="#0e0b0e"/><circle cx="81" cy="132.5" r="25.5" fill="#fffaf0"/><circle cx="85.5" cy="130" r="20" fill="#7a4a28"/><circle cx="85.5" cy="129" r="16.5" fill="#0e0b0e"/><path d="M76.5 141l3-4M84.5 144l0-4.5M92.5 142l-2-4" stroke="#a5673a" stroke-width="2" stroke-linecap="round"/><circle cx="89.5" cy="121.5" r="5" fill="#fff"/><circle cx="95.0" cy="129" r="2.8" fill="#fff"/><ellipse cx="178" cy="134" rx="43" ry="36" transform="rotate(38 178 134)" fill="#2c2a2f"/><circle cx="175" cy="131" r="27.5" fill="#0e0b0e"/><circle cx="175" cy="132.5" r="25.5" fill="#fffaf0"/><circle cx="170.5" cy="130" r="20" fill="#7a4a28"/><circle cx="170.5" cy="129" r="16.5" fill="#0e0b0e"/><path d="M161.5 141l3-4M169.5 144l0-4.5M177.5 142l-2-4" stroke="#a5673a" stroke-width="2" stroke-linecap="round"/><circle cx="174.5" cy="121.5" r="5" fill="#fff"/><circle cx="180.0" cy="129" r="2.8" fill="#fff"/><path d="M80 82c3-8 18-10 23-3-7-1-15 0-23 3zM176 82c-3-8-18-10-23-3 7-1 15 0 23 3z" fill="#2c2a2f" stroke="#2c2a2f" stroke-width="3" stroke-linejoin="round"/><ellipse cx="50" cy="184" rx="17" ry="11" fill="#ffaaa6"/><ellipse cx="206" cy="184" rx="17" ry="11" fill="#ffaaa6"/><ellipse cx="128" cy="164" rx="12" ry="8.5" fill="#2b2228"/><ellipse cx="125" cy="161" rx="3.6" ry="2.2" fill="#fff"/><path d="M128 172v8M128 180c-4 8-15 9-20 2M128 180c4 8 15 9 20 2" fill="none" stroke="#2b2228" stroke-width="4.5" stroke-linecap="round"/></svg>
@@ -59,6 +69,14 @@ h1{margin:14px 0 18px;font-size:clamp(24px,5vw,44px);letter-spacing:.01em}
 	}, { once: true });
 })();
 </script>
+</div><!--lga-stage-->
+<section id="lga-about">
+<img src="https://jvea03.github.io/games/art/panda.webp" alt="Panda Pandemonium cover art" width="1200" height="900">
+<h1>Panda Pandemonium</h1>
+<p>Panda Pandemonium is a cartoon racing game. Pick a panda, choose a track and race for championship cups. The title screen also has characters, tracks, personal bests and settings.</p>
+<p><strong>How to play:</strong> Hold a phone or tablet sideways. Use the on-screen controls, a keyboard, a mouse or a gamepad. Settings include music, sound effects, camera speed and touch controls.</p>
+<p><a href="https://jvea03.github.io/games/">Back to the Little Guy Arcade</a></p>
+</section>
 </body>
 </html>
 
