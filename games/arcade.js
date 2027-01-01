@@ -685,6 +685,18 @@
     for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
     return pool[(h >>> 0) % pool.length];
   }
+  function preloadFeatured(g) {
+    if (!g) return;
+    const href = 'art/w800/' + g.art + '.webp';
+    if ([...document.querySelectorAll('link[rel="preload"][as="image"]')].some(l => l.getAttribute('href') === href)) return;
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'image';
+    link.href = href;
+    link.setAttribute('imagesrcset', 'art/w400/' + g.art + '.webp 400w, art/w800/' + g.art + '.webp 800w, art/' + g.art + '.webp 1200w');
+    link.setAttribute('imagesizes', '(max-width: 760px) 92vw, 560px');
+    document.head.append(link);
+  }
 
   // Every word typed must start a word in the game's name or its `find` list.
   const words = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'\u2019]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
@@ -742,7 +754,9 @@
       return s;
     }));
     const pool = shown();
-    const star1 = (window.__lgaDayReady ? dayFeatured() : null) || pool.find(g => g.featured) || pool[0] || GAMES[0], big = tile(star1, 'big');
+    const star1 = dayFeatured() || pool.find(g => g.featured) || pool[0] || GAMES[0];
+    preloadFeatured(star1);
+    const big = tile(star1, 'big');
     big.tile.append(el('span', 'play', 'Play'));
     $('featured').replaceChildren(big);
     const featTitle = $('t-featured');
@@ -1000,7 +1014,6 @@
     addEventListener('load', () => { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {}); });
   }
   installUi();
-  addEventListener('load', () => setTimeout(() => { window.__lgaDayReady = true; draw(); }, 1800));
 
   refresh();
   addEventListener('pageshow', e => { if (e.persisted) refresh(); });
