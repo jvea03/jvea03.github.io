@@ -83,6 +83,8 @@ try {
   await desk.waitForSelector('a[data-game="hotel"]');
   const featured = await desk.$eval('#t-featured', el => el.textContent);
   if (!/Featured game of the day/.test(featured)) throw new Error('missing featured of the day');
+  const featuredHeight = await desk.$eval('#featured .tile', el => el.getBoundingClientRect().height);
+  if (featuredHeight < 200) throw new Error('featured card collapsed to ' + featuredHeight + 'px');
   await desk.waitForSelector('#challenge-list li');
   await desk.waitForSelector('#badge-list-home li');
   const install = await desk.$('#install');
