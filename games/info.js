@@ -20,6 +20,7 @@
     'little-legends': [{ in: '#screen [data-toggles]', cls: 'btn' }],
     'scrapyard-showdown': [{ in: '.form .row:has([data-act=full])', cls: 'btn' }],
     'the-last-wordsmith': [{ in: '[data-settings]', cls: 'btn' }],
+    'vaultabulary': [{ after: '#box .toggles', cls: 'btn dim' }],
     'frontline-command': [{ after: '#paused .mix', cls: 'btn' }],
     'team-olivers-classroom-adventure': [{ after: '#pause .togs', cls: 'big alt' }],
     'sprout-and-jared-ultra': [{ in: '#screen', css: '#screen>[data-arcade-info]{display:none;position:absolute;left:50%;bottom:4%;transform:translateX(-50%);z-index:2;min-height:44px;padding:8px 20px;border-radius:999px;border:2px solid #ffffffb3;background:#4b3a86;color:#fff;font:700 clamp(14px,1.7vw,20px) system-ui,sans-serif;cursor:pointer}#screen.paused>[data-arcade-info]{display:block}' }],

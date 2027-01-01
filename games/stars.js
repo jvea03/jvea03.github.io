@@ -287,4 +287,10 @@ const RUNTIME = [
     how: 'Phone, tablet, keyboard or controller',
     earn: '5 stars in each of the 6 missions: finish it, free 3 captives, free all 5, find the golden gumboot and never lose a life.',
     stars() { const s = json('gumboot-commandos-1').st; return Array.isArray(s) ? Math.min(30, s.slice(0, 6).reduce((n, b) => n + [0, 1, 2, 3, 4].filter(i => b >> i & 1).length, 0)) : 0; } },
+  { id: 'vaultabulary', cat: 'word', name: 'Vaultabulary', url: '/vaultabulary/', art: 'vaultabulary', fresh: true,
+    keep: ['lga-vaultabulary'],
+    added: '2027-01-01', find: 'word words letters vocabulary riddle riddles clue clues vault lock safe treasure escape room anagram unscramble daily bank tomb laboratory pirate puzzle',
+    how: 'Phone, tablet, mouse or keyboard',
+    earn: '3 stars for each of the 10 goals: open 5 and then all 10 vaults in each world, open a Daily Vault, and open 3 vaults in one Rapid Crack.',
+    stars() { return Math.min(30, Object.keys(json('lga-vaultabulary').g || {}).length * 3); } },
 ];

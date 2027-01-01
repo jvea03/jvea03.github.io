@@ -31,7 +31,7 @@ const OFFLINE_GAMES = [
   '/kettle-corps/', '/thunder-tugs/', '/capes-of-comet-bay/', '/drive-in-doomsday/', '/bearhelm/',
   '/gnarly-gnomes/', '/haymaker-hall/', '/marble-puttaway/', '/fairy-tale-beatdown/',
   '/gumboot-commandos/', '/sprout-and-jared-ultra/', '/frontline-command/',
-  '/team-olivers-classroom-adventure/', '/cheese-moon-rocket/',
+  '/team-olivers-classroom-adventure/', '/cheese-moon-rocket/', '/vaultabulary/',
 ];
 
 const SKIP = /firestore\.googleapis\.com|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|firebaseappcheck\.googleapis\.com|recaptchaenterprise\.googleapis\.com|google-analytics\.com|analytics\.google\.com|googletagmanager\.com|www\.google\.com|www\.gstatic\.com|recaptcha/;

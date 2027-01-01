@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- Draws the 1200x900 cover. Open it at that size through tools/serve.js and take a picture. -->
+<html lang="en"><head><meta charset="utf-8"><title>Vaultabulary cover</title><link rel="stylesheet" href="../style.css">
+<style>
+html,body{width:1200px;height:900px;overflow:hidden}
+#c{position:relative;width:1200px;height:900px;overflow:hidden}
+#c>*{position:absolute}#back{inset:-400px;background:repeating-conic-gradient(#ffd63d 0 9deg,#ffb52e 0 18deg)}
+#logo{left:50%;top:30px;transform:translateX(-50%);font-size:82px;z-index:3}
+#logo .gl{animation:none}
+#v{left:215px;top:172px;width:770px;height:726px}#v svg{width:100%;height:100%;overflow:visible}
+#v *{transition:none!important;animation:none!important}
+.t{display:grid;place-items:center;width:112px;height:114px;font-size:62px;border:7px solid var(--ink);border-radius:24px;background:#fff;box-shadow:0 10px 0 var(--ink),inset 0 -12px 0 #ffd98a;color:var(--ink)}
+</style></head><body data-w="0"><div id="c"><div id="back"></div><div id="logo"></div><div id="v"></div></div>
+<script src="../js/scenery.js"></script>
+<script src="../js/art.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+$('#logo').innerHTML = [...'VAULTABULARY'].map((c, i) => `<b style="--c:${ART.JEWELS[i % 6]}">${ART.glyph(c)}</b>`).join('');
+$('#v').innerHTML = ART.vault(0, 6, 'hoard'); const v = $('#v svg');
+// the door half open: treasure shows on the right
+v.classList.add('opened'); v.dataset.mood = 'panic'; $('.swing').style.transform = 'skewY(-7deg) scaleX(.42)'; $('.behind').style.opacity = 0;
+document.querySelectorAll('.arm').forEach(a => a.style.transform = 'rotate(-166deg)'); $('.loot').style.transform = 'translate(52px,8px) scale(.92)'; $('.shine').style.transform = 'translate(50px,0)';
+'WORDS'.split('').forEach((c, i) => { const l = $(`[data-lock="${i}"]`); l.classList.add('solved'); l.querySelector('.got').innerHTML = ART.glyph(c); const s = l.querySelector('.got svg'); [['x', -14], ['y', -17], ['width', 28], ['height', 35]].forEach(([k, n]) => s.setAttribute(k, n)); });
+[['C', 60, 330, -10], ['L', 118, 480, 7], ['U', 40, 628, -6], ['E', 150, 755, 9], ['K', 1022, 320, 9], ['E', 965, 470, -7], ['Y', 1052, 610, 8]].forEach(([c, x, y, r]) => { const d = document.createElement('div'); d.className = 't'; d.innerHTML = ART.glyph(c); d.style.cssText = `left:${x}px;top:${y}px;transform:rotate(${r}deg)`; $('#c').append(d); });
+</script></body></html>
