@@ -334,4 +334,10 @@ const RUNTIME = [
     how: 'Phone or tablet held sideways, keyboard, mouse or gamepad',
     earn: 'Arcade stars are not counted yet. The game keeps its own race records.',
     stars() { return 0; } },
+  { id: 'realms', cat: 'puzzle', name: 'Hidden Realms', url: '/hidden-realms/', art: 'realms', fresh: true,
+    keep: { godot: 'Hidden Realms' },
+    added: '2027-01-01', find: 'hidden realms search photograph library hidden object puzzle cinematic mystery',
+    how: 'Phone, tablet, mouse or keyboard',
+    earn: 'Arcade stars are not counted yet. The game keeps its own stars and collection.',
+    stars() { return 0; } },
 ];
