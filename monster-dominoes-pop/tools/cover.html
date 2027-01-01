@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<meta charset="utf-8"><title>Monster Dominoes Pop! cover</title>
+<style>body{margin:0;background:#222}canvas{display:block;width:1200px;height:900px}</style>
+<canvas id="c" width="1200" height="900"></canvas>
+<script src="../js/art.js"></script>
+<script>
+// Draws the 1200x900 arcade cover. window.webp() gives it as a data URL.
+const g = document.getElementById('c').getContext('2d'), M = (mood, o) => ({ t: 3, seed: 0, blink: 0, lx: 0, ly: 0, mood, ...o });
+g.lineCap = g.lineJoin = 'round';
+g.fillStyle = '#2cc4b2'; g.fillRect(0, 0, 1200, 900); g.fillStyle = '#0d8f8855';
+for (let i = 0; i < 1200; i += 150) g.fillRect(i, 0, 75, 900); for (let i = 0; i < 900; i += 150) g.fillRect(0, i, 1200, 75);
+g.save(); g.translate(130, 14); Art.title(g, 940, M('happy')); g.restore();
+// a row of dominoes standing in for the board, with one big domino landing in the middle
+const S = 158, y = 528;
+const board = (x, y, w, h) => { Art.box(g, x - 22, y - 12, w + 44, h + 46, 38); Art.paint(g, '#2a1746', 8); Art.box(g, x - 22, y - 22, w + 44, h + 44, 38); Art.paint(g, '#ff4e55', 8); Art.box(g, x - 4, y - 4, w + 8, h + 8, 26); Art.paint(g, '#0d3b50', 6);
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 6; c++) { Art.box(g, x + c * S + 7, y + r * S + 7, S - 14, S - 14, 28); g.fillStyle = (r + c) % 2 ? '#1b6279' : '#23728a'; g.fill(); } };
+const X = 126; board(X, y, S * 6, S * 2);
+const at = (c, r) => [X + (c + .5) * S, y + (r + .5) * S];
+const put = (c, r, dx, dy, a, b, ma, mb) => { const [x, v] = at(c, r); Art.tile(g, x, v, S, dx, dy, [a, b]); Art.monster(g, a, x, v - 5, S * .86, ma); if (dx || dy) Art.monster(g, b, x + dx * S, v + dy * S - 5, S * .86, mb); };
+put(0, 0, 0, 1, 4, 2, M('happy'), M('happy')); put(1, 1, 0, 0, 2, 0, M('happy')); put(5, 0, 0, 1, 3, 5, M('happy'), M('smile', { lx: -.8, ly: -.6 })); put(4, 1, 0, 0, 3, 0, M('happy')); put(1, 0, 0, 0, 1, 0, M('idle', { lx: .9, ly: .3 }));
+// burst and the hero domino
+g.save(); g.translate(600, 690); g.beginPath(); for (let i = 0; i < 36; i++) { const a = i / 36 * Math.PI * 2, d = i % 2 ? 178 : 232; g.lineTo(Math.cos(a) * d * 1.22, Math.sin(a) * d * .9); } g.closePath(); Art.paint(g, '#ffd23f', 9); g.restore();
+g.save(); g.translate(600, 690); g.rotate(-.07); const B = 204; Art.tile(g, -B / 2, 0, B, 1, 0, [2, 3]); Art.monster(g, 2, -B / 2, -7, B * .88, M('smile', { ly: .2 })); Art.monster(g, 3, B / 2, -7, B * .88, M('happy')); g.restore();
+const cols = Art.KIND.slice(1).map(k => k.body);
+[[235, 380], [330, 835], [965, 385], [872, 838], [1090, 440], [905, 640], [292, 640], [110, 450], [1040, 330], [160, 320], [820, 500]].forEach(([x, v], i) => { g.beginPath(); if (i % 2) for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 + i, d = k % 2 ? 9 : 19; g.lineTo(x + Math.cos(a) * d, v + Math.sin(a) * d); } else g.arc(x, v, 11, 0, 7); g.closePath(); Art.paint(g, cols[i % 5], 5); });
+Art.pop(g, 600, 394, 118, 0);
+window.webp = () => document.getElementById('c').toDataURL('image/webp', .9);
+</script>
