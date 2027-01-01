@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html class="lga-seo" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#150b33">
+<title>Billy&#x27;s Wordslide: Falling Letter Game | Free Online</title>
+<meta name="description" content="Spell words from falling letters before they pile up. Long words set off landslides and avalanches. A free word game with Survival, Relaxed and Time Attack.">
+<link rel="canonical" href="https://jvea03.github.io/billys-wordslide/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Billy&#x27;s Wordslide: Falling Letter Game | Free Online">
+<meta property="og:description" content="Spell words from falling letters before they pile up. Long words set off landslides and avalanches.">
+<meta property="og:url" content="https://jvea03.github.io/billys-wordslide/">
+<meta property="og:image" content="https://jvea03.github.io/games/og/billy.jpg">
+<meta property="og:image:alt" content="Billy&#x27;s Wordslide share preview">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Billy&#x27;s Wordslide: Falling Letter Game | Free Online">
+<meta name="twitter:description" content="Spell words from falling letters before they pile up. Long words set off landslides and avalanches.">
+<meta name="twitter:image" content="https://jvea03.github.io/games/og/billy.jpg">
+<meta name="twitter:image:alt" content="Billy&#x27;s Wordslide share preview">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Billy's Wordslide","description":"Spell words from falling letters before they pile up. Long words set off landslides and avalanches. A free word game with Survival, Relaxed and Time Attack.","url":"https://jvea03.github.io/billys-wordslide/","image":"https://jvea03.github.io/games/og/billy.jpg","genre":"Word","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","publisher":{"@type":"Organization","name":"The Little Guy Games"},"isAccessibleForFree":true,"playMode":"SinglePlayer"}</script>
+<style id="lga-landing-css">
+html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:hidden!important;overflow-y:auto!important}
+#lga-stage{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;transform:translateZ(0)}
+#lga-about{box-sizing:border-box;max-width:760px;margin:0 auto;padding:20px 16px 32px;font:600 16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#14233f;background:#fff8e4}
+#lga-about h1,#lga-about h2{margin:0 0 8px;font-size:1.35rem;line-height:1.2}
+#lga-about p{margin:0 0 10px}
+#lga-about img{display:block;width:min(280px,100%);height:auto;border-radius:12px;margin:0 0 12px}
+#lga-about a{color:#1a5fae}
+</style>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="/games/info.js" defer></script>
+<script src="/games/analytics.js" defer></script>
+<script src="/games/kit/littleguy.js" defer></script>
+<script>
+// The game measures itself from the top of the page, so a tap on it while scrolled down to the text below goes back up first.
+addEventListener('pointerdown', e => {
+  if (scrollY < 1 || !e.target.closest('#lga-stage') || e.target.closest('button,a')) return;
+  e.preventDefault(); e.stopImmediatePropagation(); scrollTo({ top: 0, behavior: 'instant' }); dispatchEvent(new Event('resize'));
+}, true);
+</script>
+</head>
+<body class="port">
+<div id="lga-stage">
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<main id="game" hidden>
+  <section id="hud">
+    <div id="perch" aria-hidden="true"></div>
+    <div id="scorebox"><small id="modename"></small><b id="score" aria-label="Score"></b><small id="best"></small></div>
+    <div id="levelbox"><b id="lv"></b><div class="bar"><i id="lvbar"></i></div><small id="lvnote"></small></div>
+    <button id="pausebtn" class="round" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+    <p id="say" role="status"></p>
+  </section>
+  <section id="well" aria-label="Letter board"></section>
+  <section id="dock">
+    <p id="hint" aria-live="polite"></p>
+    <div id="chips" aria-label="Your word"></div>
+    <div id="acts"><button id="clear" class="btn dim">Clear</button><button id="send" class="btn go">Send word</button></div>
+  </section>
+  <aside id="ladder" aria-label="What each word length does"></aside>
+</main>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="lesson" hidden><p id="lessontext"></p><button id="skip" class="btn dim small">Skip</button></div>
+
+<section id="menu" class="veil clear">
+  <div class="stack">
+    <h1 id="logo" aria-label="Billy's Wordslide"></h1>
+    <div id="modes"></div>
+    <div class="row" id="menurow"><button class="btn dim small" data-do="lesson">How to play</button><button class="btn dim small" data-do="stars" id="starbtn"></button><span class="toggles"></span></div>
+    <a class="home" href="/games/">‹ Back to the arcade</a>
+  </div>
+</section>
+
+<section id="pause" class="veil" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-label="Paused">
+    <h2 data-g="Paused"></h2><p id="pausenote"></p>
+    <ul class="legend"><li><img data-tile="a,gold" alt=""><span><b>Gold</b> ×2 points</span></li><li><img data-tile="?,wild" alt=""><span><b>Star</b> any letter</span></li><li><img data-tile="n,ice" alt=""><span><b>Ice</b> 3s freeze</span></li></ul>
+    <button class="btn go" data-do="resume">Keep playing</button>
+    <div class="row"><button class="btn dim small" data-do="restart">Restart</button><button class="btn dim small" data-do="finish">End run</button></div>
+    <div class="row"><span class="toggles"></span></div>
+    <div class="row" id="pauserow"></div>
+    <a class="home" href="/games/">‹ Back to the arcade</a>
+  </div>
+</section>
+
+<section id="ready" class="veil" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-label="Special tiles">
+    <h2 data-g="Watch for these"></h2>
+    <ul class="kinds">
+      <li><img data-tile="a,gold" alt=""><span><b>Gold</b> doubles the points for your word.</span></li>
+      <li><img data-tile="?,wild" alt=""><span><b>Star</b> can be any letter you need.</span></li>
+      <li><img data-tile="n,ice" alt=""><span><b>Ice</b> stops new letters for 3 seconds.</span></li>
+    </ul>
+    <p>Letters pile up. If a column goes over the red line, the run ends. <b>Quick little words, or one big landslide? Your call.</b></p>
+    <button class="btn go" data-do="afterlesson">Let's go</button>
+  </div>
+</section>
+
+<section id="end" class="veil" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-label="Run over">
+    <h2 id="endtitle"></h2><p id="endquip"></p>
+    <div id="endscore"></div><div id="endcompare" class="bar" aria-hidden="true"><i></i></div><p id="endbest"></p><p id="endgoals"></p>
+    <dl id="endstats"></dl>
+    <button class="btn go" data-do="again">Play again</button>
+    <div class="row"><button class="btn dim small" data-do="menu">Menu</button><a class="btn dim small" href="/games/">Arcade</a></div>
+  </div>
+</section>
+
+<section id="stars" class="veil" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-label="Stars">
+    <h2 data-g="Stars"></h2><p>Each goal is worth 3 arcade stars. Goals work in any mode unless they name one.</p><ul id="goals"></ul>
+    <button class="btn go" data-do="closestars">Done</button>
+  </div>
+</section>
+
+<script src="js/dictionary.js"></script>
+<script src="js/words.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/art.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/lines.js"></script>
+<script src="js/game.js"></script>
+</div>
+<section id="lga-about">
+<img src="https://jvea03.github.io/games/art/billy.webp" alt="Billy's Wordslide cover art" width="1200" height="900">
+<h1>Billy's Wordslide</h1>
+<p>Billy's Wordslide is a falling-letter word game with a small mountain goat cheering you on. Spell words to clear letters before they reach the top. Words of six letters or more set off landslides that sweep away whole rows.</p>
+<p><strong>How to play:</strong> Tap letters to spell a word, then send it, or type on a keyboard and press Enter. Play Survival, Relaxed or Time Attack. Phone, tablet, mouse and keyboard all work.</p>
+<p><a href="https://jvea03.github.io/games/">Back to the Little Guy Arcade</a></p>
+</section>
+</body>
+</html>

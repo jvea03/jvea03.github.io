@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<meta charset="utf-8"><title>Cover art</title>
+<!-- Draws the 1200x900 arcade cover with the game's own art. Right-click the picture to save it, or call cover() for the WebP data. Add ?data to the address to print that data. -->
+<style>body{margin:0;background:#150b33}canvas{max-width:100%;display:block}</style>
+<canvas id="c" width="1200" height="900"></canvas>
+<script>window.LL_DICT = '';</script><script src="../js/words.js"></script><script src="../js/engine.js"></script><script src="../js/art.js"></script>
+<script>
+(() => {
+  const A = LL.art, c = document.getElementById('c').getContext('2d'), r = LL.rng(12);
+  A.backdrop(c, 1200, 900, .77, .56);
+  const tile = (ch, kind, x, y, s, a) => { c.save(); c.translate(x, y); c.rotate(a); c.shadowColor = 'rgba(10,0,35,.55)'; c.shadowBlur = 22; c.shadowOffsetY = 12; c.scale(s / 100, s / 100); c.translate(-50, -50); const k = document.createElement('canvas'); k.width = k.height = 320; const q = k.getContext('2d'); q.scale(3.2, 3.2); A.drawTile(q, ch, kind, ''); c.drawImage(k, 0, 0, 100, 100); c.restore(); };
+  // the slide: letters pouring down the slope from the top right to the bottom left
+  const pour = 'stormquakerivergoatpebblecliffsnowdrift'; let i = 0;
+  for (let row = 0; row < 3; row++) for (let k = 0; k < 13; k++) { const t = k / 12, x = 1230 - t * 1290 + (r() - .5) * 50, y = 545 + t * 230 + row * 105 + (r() - .5) * 46; if (y > 960) continue; const ch = pour[i++ % pour.length]; tile(ch, i % 13 === 5 ? 'gold' : i % 17 === 9 ? 'ice' : null, x, y, 104 + r() * 26, (r() - .5) * 1.5); }
+  tile('?', 'wild', 1085, 500, 118, .35); tile('z', null, 80, 560, 92, -.5);
+  for (let k = 0; k < 90; k++) { c.fillStyle = `rgba(${200 + r() * 55 | 0},${170 + r() * 60 | 0},255,${.12 + r() * .3})`; c.beginPath(); c.arc(r() * 1200, 520 + r() * 330, 3 + r() * r() * 26, 0, 7); c.fill(); }
+  // the title
+  [...'billys'].forEach((ch, k) => tile(ch, k ? null : 'gold', 156 + k * 170 + (k === 5 ? 38 : 0), 176 + [6, -8, 8, -4, 6, -6][k], 168, [-.07, .05, -.04, .06, -.05, .07][k]));
+  A.tick(c, 940, 118, 72);
+  [...'wordslide'].forEach((ch, k) => tile(ch, null, 162 + k * 110, 362 + (k % 2 ? 8 : -5), 112, [-.05, .04, -.06, .05, -.03, .06, -.05, .04, .07][k]));
+  // Billy rides the slide
+  c.save(); c.translate(600, 806); c.rotate(-.07); A.billy(c, 0, 0, 3.050, 'cheer', .62, 0); c.restore();
+  tile('w', null, 505, 838, 128, -.18); tile('h', null, 622, 846, 128, .1); tile('e', null, 738, 832, 128, -.06); tile('e', null, 856, 818, 118, .2);
+  window.cover = q => document.getElementById('c').toDataURL('image/webp', q || .9);
+  if (location.search === '?data') document.body.innerHTML = '<pre>' + cover() + '</pre>';
+})();
+</script>
