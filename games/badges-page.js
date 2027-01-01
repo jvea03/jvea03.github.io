@@ -19,7 +19,7 @@
   function weekly(games, spec) {
     const week = isoWeek();
     let h = hash(week);
-    const pool = games.slice();
+    const pool = games.filter(g => !g.scary).slice();
     const picks = [];
     while (picks.length < spec.games && pool.length) {
       h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
@@ -27,24 +27,13 @@
     }
     return picks.map((g, i) => ({ game: g, goal: spec.goals[i] || 5, have: stars(g.id) }));
   }
-  function earned(badge, games) {
-    if (badge.kind === 'stars-total') return games.reduce((n, g) => n + stars(g.id), 0) >= badge.stars;
-    if (badge.kind === 'games-played') return games.filter(g => stars(g.id) > 0).length >= badge.games;
-    if (badge.kind === 'categories-played') return new Set(games.filter(g => stars(g.id) > 0).map(g => g.cat)).size >= badge.categories;
-    if (badge.kind === 'perfect-game') return games.some(g => stars(g.id) >= badge.stars);
-    if (badge.kind === 'category-stars') {
-      const hit = games.filter(g => g.cat === badge.category && stars(g.id) > 0);
-      const total = hit.reduce((n, g) => n + stars(g.id), 0);
-      return hit.length >= badge.games && total >= badge.stars;
-    }
-    return false;
-  }
 
-  Promise.all([
-    fetch('badges.json').then(r => r.json()),
-    Promise.resolve(window.GAMES || []),
-  ]).then(([data, games]) => {
-    const week = weekly(games, data.weekly);
+  function paint(games) {
+    const B = window.LGABadges;
+    const week = weekly(games, B.weekly);
+    B.noteWeekly(week);
+    const earned = B.earnedIds(stars, games);
+    B.stamp(earned);
     document.getElementById('week-copy').textContent = 'Week ' + isoWeek() + '. Stars count from this browser.';
     document.getElementById('week-list').replaceChildren(...week.map(row => {
       const li = document.createElement('li');
@@ -52,12 +41,16 @@
       if (row.have >= row.goal) li.className = 'got-badge';
       return li;
     }));
-    document.getElementById('badge-list').replaceChildren(...data.badges.map(b => {
-      const li = document.createElement('li');
-      const on = earned(b, games);
-      li.className = on ? 'got-badge' : '';
-      li.innerHTML = `<strong>${b.title}</strong> — ${b.detail} <span>${on ? 'Earned' : 'Not yet'}</span>`;
-      return li;
-    }));
+    const draw = () => B.paintShowcase(document.getElementById('showcase'), earned, true, draw);
+    draw();
+    document.getElementById('badge-list').replaceChildren(...B.catalog.map(b => B.card(b, earned.includes(b.id))));
+  }
+
+  Promise.all([
+    window.LGABadges.ready(),
+    Promise.resolve(typeof GAMES !== 'undefined' ? GAMES : []),
+  ]).then(([catalog, games]) => {
+    window.LGABadges.catalog = catalog;
+    paint(games);
   });
 })();

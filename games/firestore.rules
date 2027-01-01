@@ -23,13 +23,25 @@ service cloud.firestore {
       // which keeps this transitional map under the rules expression limit.
       return g is map && g.size() <= 80 && g.keys().hasOnly(legacyIds());
     }
+    function badgeId(v) {
+      return v is string && v in ['first-star', 'puzzle-trio', 'five-lands', 'arcade-regular', 'star-collector', 'full-marks', 'word-wizard', 'classroom-hero', 'week-goal', 'week-sweep'];
+    }
+    function validShow(s) {
+      return s is list && s.size() <= 5
+        && (s.size() < 1 || badgeId(s[0]))
+        && (s.size() < 2 || (badgeId(s[1]) && s[1] != s[0]))
+        && (s.size() < 3 || (badgeId(s[2]) && s[2] != s[0] && s[2] != s[1]))
+        && (s.size() < 4 || (badgeId(s[3]) && s[3] != s[0] && s[3] != s[1] && s[3] != s[2]))
+        && (s.size() < 5 || (badgeId(s[4]) && s[4] != s[0] && s[4] != s[1] && s[4] != s[2] && s[4] != s[3]));
+    }
     function validPlayer(d) {
-      return d.keys().hasOnly(['a', 'b', 'n', 'stars', 'g', 'u', 'm']) && d.keys().hasAll(['a', 'b', 'n', 'stars', 'u'])
+      return d.keys().hasOnly(['a', 'b', 'n', 'stars', 'g', 'u', 'm', 'show']) && d.keys().hasAll(['a', 'b', 'n', 'stars', 'u'])
         && stamped(d)
         && within(d.a, 0, 19) && within(d.b, 0, 19) && within(d.n, 10, 99)
         && within(d.stars, 0, 6000)
         && (!('m' in d) || d.m == 1)
-        && (!('g' in d) || validLegacyMap(d.g));
+        && (!('g' in d) || validLegacyMap(d.g))
+        && (!('show' in d) || validShow(d.show));
     }
     function validAccount(d) {
       return d.keys().hasOnly(['g', 'v', 'u', 'm']) && d.keys().hasAll(['u'])

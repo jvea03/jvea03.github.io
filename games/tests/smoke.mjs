@@ -101,7 +101,11 @@ try {
   await desk.close();
 
   const badges = await open('/games/badges.html', 390);
-  await badges.waitForSelector('#badge-list li');
+  await badges.waitForSelector('#badge-list .badge-art');
+  const badgeCount = await badges.$$eval('#badge-list .badge-art', nodes => nodes.length);
+  if (badgeCount < 10) throw new Error('badge art missing, saw ' + badgeCount);
+  const slots = await badges.$$eval('#showcase .show-slot', nodes => nodes.length);
+  if (slots !== 5) throw new Error('showcase should have 5 slots');
   await badges.close();
 
   const game = await open('/hotel-nope/', 390);
