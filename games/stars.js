@@ -311,4 +311,10 @@ const RUNTIME = [
     how: 'Phone, tablet, mouse or keyboard',
     earn: '3 stars for each of the 10 pinball goals: high scores, perfect bounce streaks, clearing the lights and reaching the x9 multiplier.',
     stars() { return Math.min(30, Object.keys(json('lga-perfect-bounce').g || {}).length * 3); } },
+  { id: 'realms', cat: 'puzzle', name: 'Hidden Realms', url: '/hidden-realms/', art: 'realms', fresh: true,
+    keep: { godot: 'Hidden Realms' },
+    added: '2027-01-01', find: 'hidden realms search photograph library hidden object puzzle cinematic mystery',
+    how: 'Phone, tablet, mouse or keyboard',
+    earn: 'Arcade stars are not counted yet. The game keeps its own stars and collection.',
+    stars() { return 0; } },
 ];

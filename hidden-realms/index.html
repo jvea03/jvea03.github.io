@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html class="lga-seo" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="A hidden-object adventure inside living photographs.">
+<title>Hidden Realms: Hidden Object Search | Free Online Game</title>
+<meta name="description" content="Search living photographs for hidden objects, collect rare finds and finish each realm. A free hidden-object game in your web browser.">
+<link rel="canonical" href="https://jvea03.github.io/hidden-realms/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hidden Realms: Hidden Object Search | Free Online Game">
+<meta property="og:description" content="Search living photographs for hidden objects, collect rare finds and finish each realm.">
+<meta property="og:url" content="https://jvea03.github.io/hidden-realms/">
+<meta property="og:image" content="https://jvea03.github.io/games/og/realms.jpg">
+<meta property="og:image:alt" content="Hidden Realms share preview">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hidden Realms: Hidden Object Search | Free Online Game">
+<meta name="twitter:description" content="Search living photographs for hidden objects, collect rare finds and finish each realm.">
+<meta name="twitter:image" content="https://jvea03.github.io/games/og/realms.jpg">
+<meta name="twitter:image:alt" content="Hidden Realms share preview">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Hidden Realms","description":"Search living photographs for hidden objects, collect rare finds and finish each realm. A free hidden-object game in your web browser.","url":"https://jvea03.github.io/hidden-realms/","image":"https://jvea03.github.io/games/og/realms.jpg","genre":"Puzzle","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","publisher":{"@type":"Organization","name":"The Little Guy Games"},"isAccessibleForFree":true,"playMode":"SinglePlayer"}</script>
+<style id="lga-landing-css">
+html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:hidden!important;overflow-y:auto!important}
+#lga-stage{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;transform:translateZ(0)}
+#lga-about{box-sizing:border-box;max-width:760px;margin:0 auto;padding:20px 16px 32px;font:600 16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#14233f;background:#fff8e4}
+#lga-about h1,#lga-about h2{margin:0 0 8px;font-size:1.35rem;line-height:1.2}
+#lga-about p{margin:0 0 10px}
+#lga-about img{display:block;width:min(280px,100%);height:auto;border-radius:12px;margin:0 0 12px}
+#lga-about a{color:#1a5fae}
+</style>
+<script src="/games/analytics.js" defer></script>
+<script src="/games/kit/littleguy.js" defer></script>
+</head>
+<body>
+<div id="lga-stage">
+<canvas id="canvas" tabindex="0">Your browser cannot show this game.</canvas>
+<div id="load" role="status"><h1>Hidden Realms</h1><div id="bar"><div id="fill"></div></div><p id="note">Developing the photographs...</p></div>
+<script src="index.js"></script>
+<script>
+(function(){
+const cfg={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":23037828,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"}, threads=false;
+const load=document.getElementById('load'),fill=document.getElementById('fill'),note=document.getElementById('note');
+function fail(t){load.style.opacity=1;load.style.display='flex';note.textContent=t;document.getElementById('bar').style.display='none';}
+document.addEventListener('contextmenu',e=>e.preventDefault());
+const missing=Engine.getMissingFeatures({threads});
+if(missing.length){fail('This browser is missing something the game needs: '+missing.join(', '));return;}
+new Engine(cfg).startGame({onProgress(a,b){if(b>0)fill.style.width=(100*a/b).toFixed(1)+'%';if(b>0&&a>=b)note.textContent='Almost there...';}})
+.then(()=>{load.style.opacity=0;setTimeout(()=>load.style.display='none',900);},e=>{console.error(e);fail('The game could not start. '+(e.message||e));});
+})();
+</script>
+</div><!--lga-stage-->
+<section id="lga-about">
+<img src="https://jvea03.github.io/games/art/realms.webp" alt="Hidden Realms cover art" width="1200" height="900">
+<h1>Hidden Realms</h1>
+<p>Hidden Realms is a hidden-object adventure inside living photographs. Search each realm, find what the list asks for, and fill a collection of rare discoveries. The title screen has Play, Photographs, Collection and Settings.</p>
+<p><strong>How to play:</strong> Tap or click objects in the photograph. Settings include sound, music, graphics, reduced motion and text size. Phone, tablet, mouse and keyboard all work.</p>
+<p><a href="https://jvea03.github.io/games/">Back to the Little Guy Arcade</a></p>
+</section>
+</body>
+</html>
+
