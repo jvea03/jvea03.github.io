@@ -41,6 +41,7 @@ svg { display: block; }
 .card { position: relative; }
 .rate { position: absolute; z-index: 2; left: 10px; top: 10px; min-height: 36px; padding: 4px 10px; border-radius: 14px; background: #fff; color: var(--ink); font-size: 13px; box-shadow: 0 3px 0 #14233f40; }
 .rate[aria-pressed=true] { background: var(--gold); }
+.tile:has(.rank) + .rate { top: 56px; }   /* below the place number */
 .badge-list { display: grid; gap: 8px; margin: 8px 0 0; }
 .badge-list li { background: #fff; color: var(--ink); border-radius: 14px; padding: 10px 14px; }
 .badge-list a { color: inherit; }
@@ -64,7 +65,7 @@ main h2 { margin-bottom: 12px; font-size: clamp(24px, 2.6vw, 32px); }
 main section + section, .lead + section, #popular + section { margin-top: 28px; }
 .lead { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .lead section { margin: 0; }
-.featured, #featured { display: flex; flex-direction: column; flex: 1; }
+.featured, #featured, #featured .card { display: flex; flex-direction: column; flex: 1; }
 .two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .play { position: absolute; z-index: 1; right: 20px; bottom: 20px; padding: 10px 26px; border-radius: 26px; background: var(--gold); color: var(--ink); font: 400 24px/1.2 var(--title); }
 .rank { position: absolute; z-index: 1; left: 10px; top: 10px; min-width: 38px; padding: 5px 0; border-radius: 12px; background: var(--gold); color: var(--ink); font: 400 22px/1.2 var(--title); text-align: center; }
@@ -150,6 +151,12 @@ legend { padding: 0 6px; font-weight: 900; }
 .pill-link { display: inline-flex; align-items: center; min-height: 46px; padding: 8px 18px; border-radius: 14px; background: #fff; color: var(--ink); text-decoration: none; font-weight: 900; box-shadow: inset 0 0 0 3px var(--ink); }
 
 @media (max-width: 1080px) { .top { flex-wrap: wrap; } .top img { margin-bottom: 0; } .top > div { flex: 1; } #find { order: 1; flex: 1 0 100%; } }
+@media (max-width: 1000px) {
+  .rank { left: 6px; top: 10px; min-width: 28px; padding: 7px 0; font-size: 18px; }
+  .tile:has(.rank) + .rate { left: 39px; top: 10px; padding: 4px 7px; font-size: 12px; }
+  .tile:has(.rank) .got { right: 6px; padding: 1px 6px 1px 2px; font-size: 12px; }
+  .tile:has(.rank) .got svg { width: 15px; height: 15px; }
+}
 @media (max-width: 760px) {
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .big { aspect-ratio: 4 / 3; }
@@ -170,6 +177,8 @@ legend { padding: 0 6px; font-weight: 900; }
   #enter { padding: 6px 14px; }
 }
 @media (max-width: 360px) {
+  .rank { top: 6px; padding: 1px 0; }
+  .tile:has(.rank) + .rate { left: 6px; top: 32px; min-height: 26px; padding: 2px 7px; }
   .top { gap: 8px; align-items: flex-start; }
   .top img { width: 56px; }
   .top > div { flex: 1 1 8rem; }
