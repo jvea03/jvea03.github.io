@@ -22,10 +22,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/nunito-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/titan-one.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="arcade.css?v=9">
+<link rel="stylesheet" href="arcade.css?v=10">
 <script src="analytics.js" defer></script>
 <script src="games.js?v=26" defer></script>
 <script src="kit/littleguy.js" defer></script>
+<script src="badges.js?v=1" defer></script>
 <script src="badges-page.js" defer></script>
 </head>
 <body>
@@ -39,7 +40,12 @@
   <main class="band legal">
     <h1>Badges and this week's challenge</h1>
     <article>
-      <p>Badges come from the stars already saved in this browser. Nothing extra is stored on the leaderboard.</p>
+      <p>Badges come from the stars already saved in this browser. You can feature up to five earned badges. If you are on the leaderboard, other players can see those five.</p>
+      <section aria-labelledby="show-title">
+        <h2 id="show-title">Featured badges</h2>
+        <p>Tap a slot to swap in another badge you have earned. The default is your newest badges, then the rarest.</p>
+        <div id="showcase"></div>
+      </section>
       <section aria-labelledby="week-title">
         <h2 id="week-title">This week's challenge</h2>
         <p id="week-copy"></p>
@@ -47,7 +53,7 @@
       </section>
       <section aria-labelledby="badge-title">
         <h2 id="badge-title">Your badges</h2>
-        <ul id="badge-list" class="badge-list"></ul>
+        <ul id="badge-list" class="badge-grid"></ul>
       </section>
       <p><a href="./">Back to the arcade</a></p>
     </article>

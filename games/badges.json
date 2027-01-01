@@ -61,6 +61,18 @@
       "category": "learn",
       "games": 2,
       "stars": 10
+    },
+    {
+      "id": "week-goal",
+      "title": "Week goal",
+      "detail": "Reach a star goal in a weekly challenge.",
+      "kind": "weekly"
+    },
+    {
+      "id": "week-sweep",
+      "title": "Week sweep",
+      "detail": "Finish every game in a weekly challenge.",
+      "kind": "weekly-all"
     }
   ],
   "weekly": {

@@ -147,6 +147,20 @@ await test('unauthenticated users cannot write scores or accounts', async () => 
   await assertFails(setDoc(doc(db, 'accounts/alice'), { u: now(), m: 1 }));
 });
 
+await test('owner can feature up to five known badges', async () => {
+  const db = env.authenticatedContext('gina').firestore();
+  await assertSucceeds(setDoc(doc(db, 'players/gina'), player({
+    m: 1,
+    show: ['first-star', 'week-sweep', 'full-marks'],
+  })));
+  const other = env.authenticatedContext('hank').firestore();
+  await assertFails(setDoc(doc(other, 'players/gina'), player({ show: ['first-star'] })));
+  await assertFails(setDoc(doc(env.authenticatedContext('ivy').firestore(), 'players/ivy'), player({ show: ['first-star', 'puzzle-trio', 'five-lands', 'arcade-regular', 'star-collector', 'full-marks'] })));
+  await assertFails(setDoc(doc(env.authenticatedContext('jan').firestore(), 'players/jan'), player({ show: ['not-a-badge'] })));
+  await assertFails(setDoc(doc(env.authenticatedContext('kim').firestore(), 'players/kim'), player({ show: ['first-star', 'first-star'] })));
+  await assertFails(setDoc(doc(env.authenticatedContext('lee').firestore(), 'players/lee'), player({ show: [1, 2] })));
+});
+
 await test('throttle field u is required and paced', async () => {
   const db = env.authenticatedContext('erin').firestore();
   await assertFails(setDoc(doc(db, 'players/erin'), { a: 1, b: 2, n: 42, stars: 1 }));

@@ -43,9 +43,35 @@ svg { display: block; }
 .rate[aria-pressed=true] { background: var(--gold); }
 .tile:has(.rank) + .rate { top: 56px; }   /* below the place number */
 .badge-list { display: grid; gap: 8px; margin: 8px 0 0; }
+#badge-list-home { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
 .badge-list li { background: #fff; color: var(--ink); border-radius: 14px; padding: 10px 14px; }
 .badge-list a { color: inherit; }
 .got-badge { box-shadow: inset 0 0 0 3px var(--gold); }
+.badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+.badge-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; background: #fff; color: var(--ink); border-radius: 18px; padding: 12px; }
+.badge-card p { margin-top: 4px; font-weight: 700; }
+.badge-card span { display: inline-block; margin-top: 6px; font-size: 14px; }
+.badge-art { flex: none; }
+.badge-art.locked { filter: grayscale(1) brightness(1.05); opacity: .55; }
+.locked-badge { background: #f4f1ea; }
+.showcase { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.show-slot { width: 56px; height: 56px; padding: 4px; border: 0; border-radius: 16px; background: #fff; color: var(--ink); box-shadow: 0 3px 0 #14233f40; display: grid; place-items: center; }
+.show-slot.empty { box-shadow: inset 0 0 0 3px #14233f33; background: #fff8e4; font: 400 28px/1 var(--title); }
+.me-card .show-slot { width: 40px; height: 40px; border-radius: 12px; }
+.me-card .badge-art { width: 32px; height: 32px; }
+#board .showcase { margin-top: 8px; }
+.who-cell { display: grid; gap: 4px; }
+.row-badges { display: flex; gap: 2px; }
+.row-badges .badge-art { width: 22px; height: 22px; }
+#badge-swap { width: min(520px, calc(100vw - 32px)); }
+.swap-list { display: grid; gap: 8px; margin-top: 12px; max-height: 50vh; overflow: auto; }
+.swap-pick { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; }
+.swap-pick[aria-pressed=true] { background: var(--gold); }
+#toast { display: flex; align-items: center; gap: 10px; }
+#toast .badge-art { width: 32px; height: 32px; }
+.legal article:has(.badge-grid) { max-width: 920px; }
+.legal .badge-grid, .legal .badge-list, .legal #week-list { list-style: none; padding-left: 0; }
+.legal .badge-card, .legal #week-list li { margin-top: 0; }
 .install-row { margin-top: 12px; }
 .install-row button { background: var(--gold); }
 .tile:hover, .tile:focus-visible { transform: translateY(-5px); box-shadow: 0 11px 0 #14233f33; }

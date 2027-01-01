@@ -41,7 +41,22 @@
     if (won.length) toast(seen ? "You earned " + won.join(", ") : `You already have ${plural(total)} from games you played`);
     return won.length > 0;
   }
-  function toast(text) { const t = $('toast'); t.textContent = text; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 6000); }
+  function toast(text, badge) {
+    const t = $('toast');
+    t.replaceChildren();
+    if (badge && window.LGABadges) t.append(LGABadges.art(badge, 32, false));
+    t.append(document.createTextNode(text));
+    t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 6000);
+  }
+  function showIds() {
+    if (!window.LGABadges || !badgeSpec) return [];
+    const stars = id => best[id] || 0;
+    return LGABadges.showcase(LGABadges.earnedIds(stars, GAMES));
+  }
+  function showField() {
+    const ids = showIds();
+    return { arrayValue: { values: ids.map(id => ({ stringValue: id })) } };
+  }
 
   // ---------- online: Firebase over plain fetch, only after a player joins or logs in ----------
   const cfg = window.ARCADE || {}, online = !!(cfg.projectId && cfg.apiKey);
@@ -90,24 +105,32 @@
     if (!online || !player) return;
     await auth();
     const bearer = { Authorization: 'Bearer ' + token };
-    const postLegacy = async list => {
+    const postLegacy = async (list, withShow) => {
       const g = {};
       for (const x of list) if (best[x.id]) g[x.id] = int(best[x.id]);
-      await call(`${docs}/players/${player.uid}`, { fields: { a: int(player.a), b: int(player.b), n: int(player.n), stars: int(ranked(list)), g: { mapValue: { fields: g } }, u: int(Date.now()) } }, bearer, 'PATCH');
+      const fields = { a: int(player.a), b: int(player.b), n: int(player.n), stars: int(ranked(list)), g: { mapValue: { fields: g } }, u: int(Date.now()) };
+      if (withShow) fields.show = showField();
+      await call(`${docs}/players/${player.uid}`, { fields }, bearer, 'PATCH');
     };
-    const postScores = async list => {
-      await call(`${docs}/players/${player.uid}`, { fields: { a: int(player.a), b: int(player.b), n: int(player.n), stars: int(ranked(list)), u: int(Date.now()), m: int(1) } }, bearer, 'PATCH');
+    const postScores = async (list, withShow) => {
+      const fields = { a: int(player.a), b: int(player.b), n: int(player.n), stars: int(ranked(list)), u: int(Date.now()), m: int(1) };
+      if (withShow) fields.show = showField();
+      await call(`${docs}/players/${player.uid}`, { fields }, bearer, 'PATCH');
       for (const x of list) {
         if (!best[x.id] || RETIRED.has(x.id)) continue;
         await call(`${docs}/players/${player.uid}/scores/${x.id}`, { fields: { game: { stringValue: x.id }, stars: int(best[x.id]), a: int(player.a), b: int(player.b), n: int(player.n), u: int(Date.now()) } }, bearer, 'PATCH');
       }
     };
-    try { await postScores(RANKED); } catch (e) {
+    try { await postScores(RANKED, true); } catch (e) {
       // Old rules have no scores collection, and still require the g map.
+      // Rules that do not know `show` yet also answer 403, so the star write is retried without it.
       if (e.message !== '403' && e.message !== '404') throw e;
-      try { await postLegacy(RANKED); } catch (e2) {
-        if (e2.message !== '403' || !RANKED.some(x => x.fresh && best[x.id])) throw e2;
-        await postLegacy(RANKED.filter(x => !x.fresh));
+      try { await postScores(RANKED, false); } catch (eShow) {
+        if (eShow.message !== '403' && eShow.message !== '404') throw eShow;
+        try { await postLegacy(RANKED, false); } catch (e2) {
+          if (e2.message !== '403' || !RANKED.some(x => x.fresh && best[x.id])) throw e2;
+          await postLegacy(RANKED.filter(x => !x.fresh), false);
+        }
       }
     }
     put('lga-sent', ranked(RANKED));
@@ -174,7 +197,8 @@
     const saves = { ...map(own, 'v') };
     for (const [id, fields] of Object.entries(progress)) if (fields.v) saves[id] = fields.v;
     const migrated = !!(own.fields && own.fields.m && Number(own.fields.m.integerValue) === 1);
-    return { g, stars: num(open.stars), closed: own.status === '403', kept: map(own, 'g'), saves, at: own.updateTime, name: open.a ? { a: num(open.a), b: num(open.b), n: num(open.n) } : null, migrated, listed, legacy: map(pub, 'g'), progress };
+    const show = ((open.show && open.show.arrayValue && open.show.arrayValue.values) || []).map(v => v.stringValue).filter(Boolean).slice(0, 5);
+    return { g, stars: num(open.stars), show, closed: own.status === '403', kept: map(own, 'g'), saves, at: own.updateTime, name: open.a ? { a: num(open.a), b: num(open.b), n: num(open.n) } : null, migrated, listed, legacy: map(pub, 'g'), progress };
   }
   async function migrate(who, got) {
     if (got.closed || got.migrated || !got.listed) return got;
@@ -295,7 +319,12 @@
     absorb(got);
     if (!got.closed) await syncSaves(who, got, here);
     picks = {};
-    if (!got.name || got.stars !== ranked()) await send();
+    if (got.show && got.show.length && window.LGABadges) {
+      const saved = json('lga-showcase');
+      if (!saved.custom) LGABadges.saveShowcase(got.show, true);
+    }
+    const remoteShow = (got.show || []).join();
+    if (!got.name || got.stars !== ranked() || remoteShow !== showIds().join()) await send();
     synced = { at: Date.now(), mark: mark(), saved: !got.closed };
   }
   function enter(d, login, name) {
@@ -395,6 +424,7 @@
       const r = await call(docs + ':runQuery', { structuredQuery: { from: [{ collectionId: 'players' }], orderBy: [{ field: { fieldPath: 'stars' }, direction: 'DESCENDING' }], limit: TOP } });
       rows = r.filter(x => x.document).map(({ document: d }) => ({
         uid: d.name.split('/').pop(), a: num(d.fields.a), b: num(d.fields.b), n: num(d.fields.n), stars: num(d.fields.stars),
+        show: ((d.fields.show && d.fields.show.arrayValue && d.fields.show.arrayValue.values) || []).map(v => v.stringValue).filter(Boolean).slice(0, 5),
       }));
     } else {
       try {
@@ -430,7 +460,15 @@
       list.replaceChildren(...rows.map((r, i) => {
         if (!i || r.stars !== rows[i - 1].stars) rank = i + 1;
         const li = el('li', player && r.uid === player.uid ? 'me' : '');
-        li.append(el('b', '', rank), el('span', '', nameOf(r)), el('strong', '', r.stars));
+        const who = el('span', 'who-cell');
+        who.append(document.createTextNode(nameOf(r)));
+        if (r.show && r.show.length && window.LGABadges) {
+          const row = el('span', 'row-badges');
+          row.setAttribute('aria-label', 'Featured badges');
+          for (const id of r.show) if (LGABadges.IDS.includes(id)) row.append(LGABadges.art(id, 22, false));
+          who.append(row);
+        }
+        li.append(el('b', '', rank), who, el('strong', '', r.stars));
         return li;
       }));
       if (!rows.length) note.textContent = 'Nobody is on this board yet. Be the first.';
@@ -891,17 +929,24 @@
   }
   function paintReturn() {
     if (!badgeSpec) return;
+    const week = weeklyChallenge();
+    if (window.LGABadges) {
+      LGABadges.catalog = badgeSpec.badges || [];
+      LGABadges.noteWeekly(week);
+    }
+    const stars = id => best[id] || 0;
+    const earnedIds = window.LGABadges ? LGABadges.earnedIds(stars, GAMES) : (badgeSpec.badges || []).filter(badgeOn).map(b => b.id);
     const badges = badgeSpec.badges || [];
-    const earned = badges.filter(badgeOn);
     const home = $('badge-list-home');
-    if (home) home.replaceChildren(...badges.map(b => {
-      const li = el('li', badgeOn(b) ? 'got-badge' : '');
+    if (home) home.replaceChildren(...badges.map(b => window.LGABadges ? LGABadges.card(b, earnedIds.includes(b.id), 48) : (() => {
+      const li = el('li', earnedIds.includes(b.id) ? 'got-badge' : '');
       li.append(el('strong', '', b.title), document.createTextNode(' — ' + b.detail));
       return li;
-    }));
+    })()));
     const profile = $('badge-profile');
-    if (profile) profile.textContent = earned.length ? `${earned.length} badge${earned.length === 1 ? '' : 's'} earned` : 'No badges yet';
-    const week = weeklyChallenge();
+    if (profile) profile.textContent = earnedIds.length ? `${earnedIds.length} badge${earnedIds.length === 1 ? '' : 's'} earned` : 'No badges yet';
+    const shelf = $('showcase-home');
+    if (shelf && window.LGABadges) LGABadges.paintShowcase(shelf, earnedIds, true, () => { paintReturn(); if (player) send().catch(() => {}); });
     const list = $('challenge-list');
     if (list) list.replaceChildren(...week.map(row => {
       const li = el('li', row.have >= row.goal ? 'got-badge' : '');
@@ -912,11 +957,15 @@
     const done = week.filter(r => r.have >= r.goal).length;
     const note = $('challenge-note');
     if (note) note.textContent = week.length ? `${done} of ${week.length} games reached this week's star goal.` : '';
-    for (const b of earned) {
-      if (!seenBadges[b.id]) {
-        seenBadges[b.id] = 1;
-        if (window.LittleGuy) LittleGuy.event('badge_earned', { badge_id: b.id, game_id: 'arcade' });
-        else if (typeof gtag === 'function') gtag('event', 'badge_earned', { badge_id: b.id, game_id: 'arcade', transport_type: 'beacon' });
+    const announce = Object.keys(seenBadges).length > 0;
+    if (window.LGABadges) LGABadges.stamp(earnedIds);
+    for (const id of earnedIds) {
+      if (!seenBadges[id]) {
+        seenBadges[id] = 1;
+        const badge = badges.find(b => b.id === id);
+        if (announce && badge) toast('Badge earned: ' + badge.title, id);
+        if (window.LittleGuy) LittleGuy.event('badge_earned', { badge_id: id, game_id: 'arcade' });
+        else if (typeof gtag === 'function') gtag('event', 'badge_earned', { badge_id: id, game_id: 'arcade', transport_type: 'beacon' });
       }
     }
     put('lga-badges', seenBadges);
@@ -927,7 +976,8 @@
       else if (typeof gtag === 'function') gtag('event', 'challenge_progress', { week: isoWeek(), done, game_id: 'arcade', transport_type: 'beacon' });
     }
   }
-  fetch('badges.json').then(r => r.json()).then(d => { badgeSpec = d; paintReturn(); }).catch(() => {});
+  const badgesReady = window.LGABadges ? LGABadges.ready() : fetch('badges.json').then(r => r.json());
+  badgesReady.then(d => { badgeSpec = Array.isArray(d) ? { badges: d, weekly: LGABadges.weekly } : d; paintReturn(); }).catch(() => {});
 
   function installUi() {
     const btn = $('install'), hint = $('ios-hint');
