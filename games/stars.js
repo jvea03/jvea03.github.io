@@ -311,4 +311,27 @@ const RUNTIME = [
     how: 'Phone, tablet, mouse or keyboard',
     earn: '3 stars for each of the 10 pinball goals: high scores, perfect bounce streaks, clearing the lights and reaching the x9 multiplier.',
     stars() { return Math.min(30, Object.keys(json('lga-perfect-bounce').g || {}).length * 3); } },
+  { id: 'nuvella', cat: 'puzzle', name: 'Nuvella', url: '/nuvella/', art: 'nuvella', fresh: true,
+    keep: { godot: 'Nuvella' },
+    added: '2027-01-01', find: 'nuvella interior design decorate furniture room house career sandbox cozy home studio',
+    how: 'Phone, tablet, mouse or keyboard',
+    earn: '1 star for each career client you finish, up to 30.',
+    saves: [],
+    async load() { this.saves = await Promise.all([0, 1, 2, 3, 4, 5].map(n => godotSave(`Nuvella/saves/slot_${n}.json`))); },
+    stars() {
+      return Math.max(0, ...this.saves.map(t => {
+        try {
+          const raw = JSON.parse(t);
+          const s = typeof raw.data === 'string' ? JSON.parse(raw.data) : raw;
+          const done = s.career && s.career.done || {};
+          return Math.min(30, Object.keys(done).length);
+        } catch { return 0; }
+      }));
+    } },
+  { id: 'panda', cat: 'racing', name: 'Panda Pandemonium', url: '/panda-pandemonium/', art: 'panda', fresh: true,
+    keep: { godot: 'Panda Pandemonium' },
+    added: '2027-01-01', find: 'panda pandemonium race racing kart bamboo track championship characters',
+    how: 'Phone or tablet held sideways, keyboard, mouse or gamepad',
+    earn: 'Arcade stars are not counted yet. The game keeps its own race records.',
+    stars() { return 0; } },
 ];

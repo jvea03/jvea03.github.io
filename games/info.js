@@ -29,6 +29,7 @@
     'sprout-and-jared-ultra': [{ in: '#screen', css: '#screen>[data-arcade-info]{display:none;position:absolute;left:50%;bottom:4%;transform:translateX(-50%);z-index:2;min-height:44px;padding:8px 20px;border-radius:999px;border:2px solid #ffffffb3;background:#4b3a86;color:#fff;font:700 clamp(14px,1.7vw,20px) system-ui,sans-serif;cursor:pointer}#screen.paused>[data-arcade-info]{display:block}' }],
     'cheese-moon-rocket': [{ in: 'body', cls: 'icon', icon: true, css: 'body>.icon[data-arcade-info]{display:none;top:auto;bottom:12px;left:12px}body:has(#start.on,#menu.on)>.icon[data-arcade-info]{display:grid}' }],
     'boot-brawl': 'corner', 'clobberball': 'corner', 'launch-legends': 'corner left', 'pickle-brawl-website': 'corner', 'after-hours': 'corner', 'the-hollow-below': 'corner', 'legends-of-the-fallen-kingdom': 'corner',
+    'nuvella': 'corner', 'panda-pandemonium': 'corner',
   };
   const folder = location.pathname.split('/')[1], places = WHERE[folder];
   if (!places) return;
