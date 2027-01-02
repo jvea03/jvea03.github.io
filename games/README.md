@@ -122,6 +122,10 @@ Its source is the `gumboot-commandos` folder of the private `browser-games` repo
 
 Its source is the `hunt-and-peck` folder of the private `browser-games` repository. After changing words, levels or rules, run `node hunt-and-peck/tools/check.js` there. Copy the five `.js` files over `hunt-and-peck/`, carry changes to `index.html` across by hand (the page here has extra search tags and an about section), and raise the `?v=` numbers. `games.js` reads the stars of each level, `st`, in its save key `hunt-and-peck-1`. A player's own word list, `hunt-and-peck-words`, is left out of `keep` on purpose, so it never leaves the device.
 
+## Update Cupcake Junction
+
+Its source is the `cupcake-junction` folder here. `js/data.js` holds the towns, recipes and story, and `js/sim.js` the rules. After changing either, run `node cupcake-junction/tools/check.js` (a few seconds): bots work the baking line and play the whole story. `tools/cover.html` draws the cover. Raise the `?v=` numbers in `index.html` after a change. `games.js` reads the recipes ever baked, `b`, and the chapters finished, `c`, in its save key `cupcake-junction-1`. Both outlast a new game.
+
 ## Update Hotel Nope
 
 Its source is the `hotel-nope` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `view.js` and `game.js` over `hotel-nope/`. `games.js` reads `s` (rooms finished) in its save key `hotel-nope-1`.
