@@ -264,8 +264,9 @@ def generate_index(data, current):
     out = out.replace('href="arcade.css?v=7"', 'href="arcade.css?v=8"')
     out = out.replace('href="arcade.css?v=9"', 'href="arcade.css?v=10"')
     out = out.replace('href="arcade.css?v=10"', 'href="arcade.css?v=11"')
+    out = out.replace('href="arcade.css?v=11"', 'href="arcade.css?v=12"')
     if 'src="day.js"' not in out.split('</head>')[0]:
-        out = out.replace('<link rel="stylesheet" href="arcade.css?v=11">', '<script src="day.js"></script>\n<link rel="stylesheet" href="arcade.css?v=11">', 1)
+        out = out.replace('<link rel="stylesheet" href="arcade.css?v=12">', '<script src="day.js"></script>\n<link rel="stylesheet" href="arcade.css?v=12">', 1)
     out = out.replace('https://jvea03.github.io/games/art/share.jpg', 'https://jvea03.github.io/games/og/arcade.jpg')
     out = out.replace('Little Guy Arcade cover art', 'Little Guy Arcade share preview')
     if 'appcheck.js' not in out:
@@ -365,7 +366,17 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
 #lga-about p{margin:0 0 10px}
 #lga-about img{display:block;width:min(280px,100%);height:auto;border-radius:12px;margin:0 0 12px}
 #lga-about a{color:#1a5fae}
+#lga-about .lga-discord{margin-top:14px}
+#lga-about .lga-discord span{display:block;margin-top:4px;color:#4d5c7a;font-size:13px}
 </style>"""
+
+DISCORD_HTML = (
+    '<p class="lga-discord"><a data-discord href="https://discord.gg/z288eBGb6r" '
+    'target="_blank" rel="noopener">Join our Discord</a>'
+    '<span>Discord is for ages 13+</span></p>'
+)
+# Learning games and the classroom word game stay free of the Discord invite.
+NO_DISCORD = {"peck", "team", "cheese", "wordsmith"}
 
 
 def patch_landing(path: Path, g, site):
@@ -395,6 +406,13 @@ def patch_landing(path: Path, g, site):
         if n != 1:
             raise SystemExit(f"Could not patch about section in {path}")
         text = text3
+    if 'id="lga-landing-css"' in text:
+        text = re.sub(r'<style id="lga-landing-css">.*?</style>', LANDING_CSS, text, count=1, flags=re.S)
+    if g["id"] not in NO_DISCORD and g.get("category") != "learn":
+        if "data-discord" not in text:
+            text = text.replace("</section>\n</body>", DISCORD_HTML + "\n</section>\n</body>", 1)
+    elif "data-discord" in text:
+        text = re.sub(r'\n?<p class="lga-discord">.*?</p>', "", text, count=1, flags=re.S)
     if 'src="/games/kit/littleguy.js"' not in text:
         if 'src="/games/analytics.js"' in text:
             text = text.replace('<script src="/games/analytics.js" defer></script>',

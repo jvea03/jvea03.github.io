@@ -1,5 +1,5 @@
 /* Little Guy Arcade service worker. Network-first HTML, versioned caches, no Firebase or Analytics. */
-const VERSION = 'lga-shell-v4';
+const VERSION = 'lga-shell-v5';
 const SHELL = [
   '/games/',
   '/games/index.html',
@@ -10,6 +10,7 @@ const SHELL = [
   '/games/saves.js',
   '/games/config.js',
   '/games/appcheck.js',
+  '/games/recaptcha.css',
   '/games/analytics.js',
   '/games/kit/littleguy.js',
   '/games/badges.json',
