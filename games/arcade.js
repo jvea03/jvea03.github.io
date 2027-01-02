@@ -341,6 +341,8 @@
     d.displayName = user;
     if (email) { try { await identity('update', { idToken: d.idToken, displayName: user }); } catch {} }   // so other devices show it too
     enter(d, login, player ? { a: player.a, b: player.b, n: player.n } : newName());
+    const visit = typeof lgaVisit === 'function' ? lgaVisit() : { source: 'direct', landing: location.pathname };
+    if (typeof gtag === 'function') gtag('event', 'sign_up', { method: 'password', signup_source: visit.source, signup_landing: visit.landing, transport_type: 'beacon' });
     try { await sync(); } catch {}   // the account exists now, and the next visit tries again
   }
   async function login(name, password) {
@@ -351,6 +353,7 @@
     if (player) { try { await leave(); } catch {} }
     cloud = {};
     enter(d, name, got.name || newName());
+    if (typeof gtag === 'function') gtag('event', 'login', { method: 'password', transport_type: 'beacon' });
     absorb(got);
     try { await sync(); } catch {}
     forget();

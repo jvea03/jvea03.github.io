@@ -57,6 +57,7 @@
     if (!r.ok) throw new Error('That login and password do not match.');
     const prev = json(KEY, {}) || {};
     put(KEY, { ...prev, uid: d.localId, refresh: d.refreshToken, login: name, user: d.displayName || name });
+    if (typeof gtag === 'function') gtag('event', 'login', { method: 'password', transport_type: 'beacon' });
     return player();
   }
 

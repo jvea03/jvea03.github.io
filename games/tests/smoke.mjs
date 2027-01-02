@@ -44,6 +44,7 @@ const browser = await puppeteer.launch({ executablePath: chrome, args: ['--no-sa
 const errors = [];
 const seen = [];
 const firestore4xx = [];
+const gaRequests = [];
 async function open(path, width) {
   const page = await browser.newPage();
   await page.setViewport({ width, height: 800 });
@@ -51,6 +52,7 @@ async function open(path, width) {
   page.on('console', m => { if (m.type() === 'error') errors.push(path + ' ' + m.text()); });
   page.on('request', req => {
     const url = req.url();
+    if (/googletagmanager\.com|google-analytics\.com|analytics\.google\.com/.test(url)) gaRequests.push(path + ' ' + url);
     if (/firestore\.googleapis\.com|identitytoolkit|securetoken|127\.0\.0\.1:8080|127\.0\.0\.1:9099/.test(url)) {
       seen.push({ url, method: req.method(), headers: req.headers() });
     }
@@ -99,6 +101,16 @@ try {
     throw new Error('rating count query missed the ratings parent: ' + agg.map(x => x.url).join(', '));
   }
   await desk.close();
+
+  const visit = await open('/games/?utm_source=newsletter&emulator=1', 390);
+  await visit.waitForFunction(() => typeof window.lgaVisit === 'function');
+  const first = await visit.evaluate(() => window.lgaVisit());
+  if (first.source !== 'newsletter' || first.landing !== '/games/') throw new Error('signup source missed utm: ' + JSON.stringify(first));
+  await visit.goto(`http://127.0.0.1:${PORT}/hotel-nope/?utm_source=other`, { waitUntil: 'domcontentloaded' });
+  await visit.waitForFunction(() => typeof window.lgaVisit === 'function');
+  const kept = await visit.evaluate(() => window.lgaVisit());
+  if (kept.source !== 'newsletter' || kept.landing !== '/games/') throw new Error('signup source changed mid-session: ' + JSON.stringify(kept));
+  await visit.close();
 
   const badges = await open('/games/badges.html', 390);
   await badges.waitForSelector('#badge-list .badge-art');
@@ -151,6 +163,32 @@ try {
   await page.click('button[data-rate="hotel"]');
   await page.waitForFunction(() => document.querySelector('button[data-rate="hotel"]').getAttribute('aria-pressed') === 'false', { timeout: 10000 });
 
+  const quiet = await page.evaluate(() => typeof window.gtag === 'function' || [...document.scripts].some(s => /googletagmanager|google-analytics/.test(s.src)));
+  if (quiet) throw new Error('smoke browser loaded Google Analytics');
+  const user = 'smoke' + Date.now().toString(36);
+  await page.click('#signup');
+  await page.waitForSelector('#acct[open]');
+  await page.type('#user', user);
+  await page.type('#pass', 'smoke-pass-1');
+  await page.click('#go');
+  await page.waitForFunction(() => {
+    const player = JSON.parse(localStorage.getItem('lga-player') || '{}');
+    return !!player.login && !document.getElementById('acct').open;
+  }, { timeout: 20000 });
+  await page.click('#signout');
+  await page.waitForSelector('#bye[open]');
+  await page.click('#bye-go');
+  await page.waitForFunction(() => !JSON.parse(localStorage.getItem('lga-player') || '{}').login, { timeout: 15000 });
+  await page.click('#signin');
+  await page.waitForSelector('#acct[open]');
+  await page.type('#user', user);
+  await page.type('#pass', 'smoke-pass-1');
+  await page.click('#go');
+  await page.waitForFunction(() => {
+    const player = JSON.parse(localStorage.getItem('lga-player') || '{}');
+    return !!player.login && !document.getElementById('acct').open;
+  }, { timeout: 20000 });
+
   await page.evaluate(() => {
     const recent = { ids: ['hotel', 'fern'] };
     localStorage.setItem('lga-recent', JSON.stringify(recent));
@@ -176,6 +214,7 @@ try {
 
   const serious = errors.filter(e => !/googletagmanager|google-analytics|recaptcha|favicon|net::ERR|Failed to load resource|ServiceWorker|service worker/.test(e));
   if (serious.length) throw new Error('console errors:\n' + serious.join('\n'));
+  if (gaRequests.length) throw new Error('GA requests during smoke:\n' + gaRequests.join('\n'));
   console.log('smoke ok');
   await browser.close();
   server.close();
