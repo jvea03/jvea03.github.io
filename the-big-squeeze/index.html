@@ -1,0 +1,151 @@
+<!doctype html>
+<html class="lga-seo" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2b1b3d">
+<title>The Big Squeeze: Lemonade Mob Tycoon | Free Online Game</title>
+<meta name="description" content="Run a lemonade stand like a mob boss on a New York block. Squeeze lemons, hire a crew, then raid 12 rival hideouts. Free 3D builder and shooter game.">
+<link rel="canonical" href="https://jvea03.github.io/the-big-squeeze/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Big Squeeze: Lemonade Mob Tycoon | Free Online Game">
+<meta property="og:description" content="Run a lemonade stand like a mob boss on a New York block. Squeeze lemons, hire a crew, then raid 12 rival hideouts. Free 3D builder and shooter game.">
+<meta property="og:url" content="https://jvea03.github.io/the-big-squeeze/">
+<meta property="og:image" content="https://jvea03.github.io/games/og/squeeze.jpg">
+<meta property="og:image:alt" content="The Big Squeeze share preview">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Big Squeeze: Lemonade Mob Tycoon | Free Online Game">
+<meta name="twitter:description" content="Run a lemonade stand like a mob boss on a New York block. Squeeze lemons, hire a crew, then raid 12 rival hideouts. Free 3D builder and shooter game.">
+<meta name="twitter:image" content="https://jvea03.github.io/games/og/squeeze.jpg">
+<meta name="twitter:image:alt" content="The Big Squeeze share preview">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"The Big Squeeze","description":"Run a lemonade stand like a mob boss on a New York block. Squeeze lemons, hire a crew, then raid 12 rival hideouts. Free 3D builder and shooter game.","url":"https://jvea03.github.io/the-big-squeeze/","image":"https://jvea03.github.io/games/og/squeeze.jpg","genre":"Action","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","publisher":{"@type":"Organization","name":"The Little Guy Games"},"isAccessibleForFree":true,"playMode":"SinglePlayer"}</script>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Nunito:wght@700;900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2b1b3d;--plum:#4a3563;--lemon:#ffdc2b;--red:#d92b45;--head:Limelight,"Broadway",Georgia,serif;--edge:3px solid var(--ink);--pad:max(12px,env(safe-area-inset-bottom))}
+*{box-sizing:border-box;margin:0;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:#cfe6ee;color:var(--ink);font:700 16px/1.35 Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}button:disabled{cursor:default}
+:focus-visible{outline:4px solid #2f7fc1;outline-offset:2px}
+h1,h2,h3{font-family:var(--head);font-weight:400;line-height:1.05;text-wrap:balance}
+svg{display:block;max-width:100%}
+.icon{width:26px;height:26px;fill:currentColor}.icon .cut{fill:none;stroke:var(--cut,var(--plum));stroke-width:3;stroke-linecap:round}.icon .bar3{fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:none}#over{pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 58%,rgba(43,27,61,.24))}
+.go{min-height:48px;padding:6px 14px;border-radius:14px;border:var(--edge);background:var(--red);color:#fff;font-weight:900;line-height:1.15;text-align:center;box-shadow:0 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}.go small{display:block;font-size:13px}.go:hover:enabled{background:#e8405a}.go:active:enabled{transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
+.go.alt{background:var(--plum)}.go.alt:hover:enabled{background:#5f467d}.go:disabled,.go.alt:disabled{background:#ece5d0;color:#5e5270;box-shadow:none;border-color:#b9aebf}
+.bar{height:12px;border-radius:7px;background:#5b4a72;overflow:hidden}.bar i{display:block;height:100%;background:var(--lemon);transform-origin:0 0;transform:scaleX(0);transition:transform .15s linear}
+/* opening screen: a theater sign over the live block */
+#title{position:fixed;inset:0;z-index:5;display:flex;align-items:center;padding:20px clamp(16px,5vw,80px)}
+#title>div{width:min(47vw,600px)}
+.sign{position:relative;padding:clamp(22px,3vw,40px) clamp(18px,2.500vw,36px);border-radius:26px;background:var(--red);border:5px solid var(--ink);box-shadow:0 10px 0 var(--ink);text-align:center;color:#fff}
+.sign::before{content:"";position:absolute;inset:7px;border-radius:17px;border:9px dotted #fff0a8;pointer-events:none}.sign h1{font-size:clamp(44px,6.400vw,92px);line-height:.92;color:var(--lemon);text-shadow:0 5px 0 var(--ink)}.sign p{margin-top:12px;font-weight:900;font-size:clamp(15px,1.500vw,19px)}
+#menu{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:30px}#menu .go{font-size:18px;padding:8px 20px}#play{flex:1 1 200px;min-height:66px;font-size:26px!important;background:var(--lemon);color:var(--ink)}#play:hover:enabled{background:#ffe96f}#stats{flex:1 1 100%;width:fit-content;max-width:max-content;padding:5px 14px;border-radius:10px;background:var(--ink);color:#fff}#stats:empty{display:none}
+@media(max-width:760px){#title{align-items:flex-start;padding:max(16px,env(safe-area-inset-top)) 16px var(--pad)}#title>div{width:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between}.sign h1{font-size:clamp(40px,13vw,68px)}#menu{margin:0;gap:10px}}
+body.title #yardui,body.title #sheet{display:none}body.title #over{opacity:0}
+/* the yard */
+#cash{position:fixed;left:12px;top:12px;min-width:170px;padding:9px 16px 10px;border-radius:16px;background:var(--ink);color:#fff;box-shadow:inset 0 0 0 3px var(--ink),inset 0 0 0 5px #f0bd3c;pointer-events:none}
+#cash b{display:block;font:400 clamp(30px,4.500vw,44px)/1 var(--head);color:var(--lemon);transform-origin:0 50%}#cash b.up{animation:up .22s}@keyframes up{40%{transform:scale(1.09)}}#cash span{display:block;font-size:14px}
+#turf{display:flex;gap:4px;margin-top:6px}#turf i{flex:1;height:8px;border-radius:3px;background:#5b4a72}#turf i.on{background:var(--lemon)}
+#say{position:fixed;left:50%;top:12px;transform:translateX(-50%);width:max-content;max-width:min(430px,calc(100% - 430px));padding:9px 18px 10px;border-radius:16px;border:var(--edge);background:#fff;text-align:center;pointer-events:none}#say b{display:block;font-weight:900;line-height:1.2}#say .bar{height:9px;margin-top:6px;background:#e6dcef}#say .bar i{background:#2f9e6b}#say small{display:block;margin-top:2px;font-size:13px}
+#toast{position:fixed;left:50%;top:104px;transform:translate(-50%,-8px);width:max-content;max-width:calc(100% - 28px);padding:8px 16px;border-radius:12px;border:var(--edge);background:var(--lemon);text-align:center;pointer-events:none;opacity:0;transition:opacity .2s,transform .2s;z-index:4}#toast.on{opacity:1;transform:translate(-50%,0)}
+#dock{position:fixed;left:50%;bottom:var(--pad);transform:translateX(-50%);display:grid;gap:10px;justify-items:center;width:min(440px,calc(100% - 20px))}
+#dock nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;padding:7px;border-radius:22px;background:var(--ink);box-shadow:inset 0 0 0 2px #f0bd3c}
+#dock nav button{position:relative;min-height:62px;padding:5px 4px;border-radius:15px;background:var(--plum);color:#fff;font-weight:900;font-size:15px;line-height:1.1;transition:transform .1s}#dock nav button:hover{background:#5f467d;--cut:#5f467d;transform:translateY(-2px)}#dock nav .icon{margin:0 auto 2px}#dock nav button[aria-expanded=true]{background:var(--lemon);color:var(--ink);--cut:var(--lemon)}
+#dock nav .dot::after{content:"";position:absolute;right:9px;top:8px;width:13px;height:13px;border-radius:50%;background:#ff5a6d;border:2px solid #fff}
+#here{padding-inline:22px}
+/* the shop */
+#sheet{position:fixed;z-index:3;right:0;top:0;bottom:0;width:min(420px,100%);display:flex;flex-direction:column;background:var(--lemon);border-left:5px solid var(--ink);animation:in .22s ease-out}@keyframes in{from{transform:translateX(60px);opacity:0}}
+#sheet header{flex:none;display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--ink);color:#fff;border-bottom:3px solid #f0bd3c}#sheet header h2{flex:1;font-size:28px;color:var(--lemon)}#sheet header button{min-height:44px;padding:4px 16px;border-radius:12px;background:var(--plum);color:#fff}#purse{font-weight:900}
+#tabs{flex:none;display:flex;gap:6px;padding:10px 14px 2px}#tabs button{flex:1 1 auto;min-height:44px;padding:4px 6px;border-radius:12px;border:var(--edge);background:#fff;font-weight:900;font-size:14.500px}#tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+#list{flex:1;overflow-y:auto;padding:10px 14px 24px;overscroll-behavior:contain}
+.row{display:grid;grid-template-columns:62px minmax(0,1fr) minmax(92px,auto);gap:4px 12px;align-items:center;padding:10px 12px;border-radius:16px;border:var(--edge);background:#fff}.row+.row,h2+.row,p+.row,.row+p{margin-top:9px}
+.row>svg{width:62px;max-height:76px}.row h3{font-size:20px}.row p{font-size:14.500px;line-height:1.3}.row .lv{color:#6a2f8f}.row.dim{background:#fff3b0}.row.dim>svg{filter:brightness(0) opacity(.28)}
+.lvl{grid-column:1/-1;height:9px;margin-top:4px;border:2px solid var(--ink);border-radius:6px;background:#efe6f8;overflow:hidden}.lvl i{display:block;height:100%;background:#2f9e6b;transform-origin:0 0;transition:transform .25s}
+#list h2{margin:18px 0 8px;font-size:23px}#list h2:first-child{margin-top:0}
+.pick{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.pick button{flex:1 1 auto;min-height:44px;padding:4px 10px;border-radius:12px;background:#efe6f8;font-size:14.500px}.pick button[aria-pressed=true]{background:#26705f;color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:760px){#cash{min-width:0;width:182px;padding:8px 13px 9px}#cash span{font-size:13px;line-height:1.2}#say{top:12px;right:12px;left:202px;transform:none;width:auto;max-width:none;padding:7px 8px;font-size:14px}#toast{top:128px}#sheet{top:auto;height:62%;width:100%;border:0;border-top:5px solid var(--ink);border-radius:22px 22px 0 0;overflow:hidden;animation-name:rise}@keyframes rise{from{transform:translateY(60px);opacity:0}}#tabs{gap:4px;padding-inline:10px}}
+@media(min-width:761px){.open #dock{left:calc((100% - 420px)/2);width:min(440px,calc(100% - 440px))}.open #say{left:calc((100% - 420px)/2);max-width:calc(100% - 820px);min-width:200px}}
+@media(min-width:761px) and (max-width:1250px){.open #say{display:none}}
+/* out on a raid */
+#life{position:fixed;left:12px;top:12px;width:min(300px,62vw);padding:9px 12px 10px;border-radius:16px;background:var(--ink);color:#fff;box-shadow:inset 0 0 0 3px var(--ink),inset 0 0 0 5px #f0bd3c;pointer-events:none}#life p{display:flex;justify-content:space-between;gap:8px;font-size:14px}#life p:first-child{font:400 19px/1.1 var(--head);color:var(--lemon)}
+#life>.bar{position:relative;height:20px;margin:5px 0 7px;border-radius:9px}#life>.bar b{position:absolute;inset:0;font-size:13px;line-height:20px;text-align:center;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}#life>.bar i{background:#37b368}#life>.bar.low i{background:#ff4d5e}
+#pips{display:flex;gap:5px;margin:5px 0 3px}#pips i{flex:1;height:8px;border-radius:4px;background:#5b4a72}#pips i.on{background:var(--lemon)}#pips i.now{background:#fff}
+#mates{display:flex;gap:8px}.mate{flex:1;display:grid;grid-template-columns:26px minmax(0,1fr);gap:5px;align-items:center}.mate svg{width:26px;height:32px}.mate .bar{height:8px}.mate .bar i{background:#6fd36f}.mate.out svg{filter:grayscale(1) brightness(.6)}
+#pause{position:fixed;right:12px;top:12px;width:52px;height:52px;display:grid;place-items:center;border-radius:16px;border:var(--edge);background:#fff}
+#boss{position:fixed;left:50%;top:14px;transform:translateX(-50%);width:min(480px,calc(100% - 660px));display:grid;grid-template-columns:54px minmax(0,1fr);gap:0 10px;align-items:center;pointer-events:none}#boss svg{width:54px;height:66px;grid-row:1/3}#boss b{align-self:end;font:400 24px/1 var(--head);color:#fff;text-shadow:0 2px 0 var(--ink),0 0 6px var(--ink)}#boss .bar{align-self:start;height:18px;margin-top:5px;border:var(--edge);border-radius:10px;background:var(--ink)}#boss .bar i{background:#ff4d5e}
+#arms{position:fixed;left:50%;bottom:var(--pad);transform:translateX(-50%);display:flex;gap:14px;align-items:end;padding:7px;border-radius:20px;background:var(--ink);box-shadow:inset 0 0 0 2px #f0bd3c}#guns,#specs{display:flex;gap:6px}
+#arms button{position:relative;width:70px;height:56px;padding:8px;border-radius:14px;background:var(--plum);overflow:hidden}#arms button:hover{background:#5f467d}#arms button[aria-pressed=true]{background:var(--lemon)}#arms button kbd{position:absolute;left:6px;top:2px;font:900 13px Nunito,sans-serif;color:#fff}#arms button[aria-pressed=true] kbd{color:var(--ink)}
+#specs button{width:56px;padding:9px}#specs button svg{width:38px;height:38px}#specs[data-one] button{width:64px}
+#specs button[aria-pressed=true]::after,#use::after{content:"";position:absolute;inset:0;background:conic-gradient(transparent calc(var(--p,1)*360deg),rgba(43,27,61,.72) 0);border-radius:inherit}.n{position:absolute;z-index:1;right:3px;bottom:2px;min-width:20px;padding:0 4px;border-radius:8px;background:var(--red);color:#fff;font:900 14px/19px Nunito,sans-serif;text-align:center}
+.round{position:fixed;right:16px;width:84px;height:84px;border-radius:50%;background:var(--lemon);border:5px solid var(--ink);font-weight:900;touch-action:none}.round:active{transform:scale(.94)}#roll{bottom:calc(var(--pad) + 74px)}#use{bottom:calc(var(--pad) + 168px);background:#fff;display:grid;place-items:center}#use svg{width:50px}#use .n{right:0;bottom:2px;font-size:16px;line-height:23px;min-width:24px}
+#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(217,20,60,.72));transition:opacity .18s}
+@media(max-width:760px){#boss{top:172px;width:calc(100% - 32px)}#arms{gap:0;padding:6px}#arms #guns button{width:62px;height:52px;padding:7px}#specs{position:absolute;left:0;bottom:calc(100% + 10px)}#specs[data-one]{display:none}#arms kbd{display:none}}
+#stick{position:fixed;width:110px;height:110px;margin:-55px;border-radius:50%;background:#2b1b3d55;border:4px solid #fff8;pointer-events:none}#stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#fff}
+/* announcements */
+#banner{position:fixed;left:0;right:0;top:32%;z-index:4;display:flex;align-items:center;justify-content:center;gap:20px;padding:12px 20px;background:var(--ink);color:#fff;border-block:5px solid #f0bd3c;pointer-events:none;animation:ban 1.7s both}#banner h2{font-size:clamp(34px,6vw,64px);color:var(--lemon)}#banner p{font-weight:900;font-size:18px}#banner svg{width:clamp(80px,12vw,130px);margin-block:-34px -12px}#banner.boss{background:var(--red);animation-duration:2.300s}
+@keyframes ban{0%{transform:translateX(-100%)}14%{transform:none}84%{transform:none}100%{transform:translateX(100%)}}
+#awning{pointer-events:none;position:fixed;left:0;right:0;top:0;height:calc(100% + 60px);z-index:8;display:grid;place-items:center;transform:translateY(-101%);visibility:hidden;transition:transform .38s cubic-bezier(.5,0,.3,1),visibility 0s .38s;background:repeating-linear-gradient(90deg,#fff 0 80px,var(--lemon) 80px 160px);-webkit-mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 40px) no-repeat,radial-gradient(circle at 50% 0,#000 39px,transparent 40px) 0 100%/80px 40px repeat-x;mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 40px) no-repeat,radial-gradient(circle at 50% 0,#000 39px,transparent 40px) 0 100%/80px 40px repeat-x}#awning.on{transform:none;visibility:visible;transition-delay:0s}#awning h2{padding:14px 34px;border-radius:18px;background:var(--ink);color:var(--lemon);font-size:clamp(32px,6vw,62px);text-align:center;max-width:90vw}
+dialog{width:min(460px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;margin:auto;padding:22px;border:5px solid var(--ink);border-radius:24px;background:#fff;color:var(--ink);text-align:center}dialog[open]{animation:pop .24s cubic-bezier(.3,1.500,.5,1)}@keyframes pop{from{transform:scale(.86);opacity:0}}dialog::backdrop{background:#2b1b3dbf}
+dialog>svg{width:116px;margin:0 auto 8px}dialog h2{font-size:34px;margin-bottom:10px}dialog p+p{margin-top:8px}dialog ul{padding-left:20px;text-align:left;display:grid;gap:8px}dialog .btns{justify-content:center;margin-top:20px}
+.tally{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.tally div{padding:8px 4px;border-radius:12px;background:#fff3b0;font-size:14px}.tally b{display:block;font:400 25px/1.1 var(--head)}.haul{font:400 50px/1 var(--head);color:#1f7d53}
+.conf{position:fixed;inset:0;overflow:hidden;pointer-events:none}.conf i{position:absolute;top:-20px;width:12px;height:16px;border-radius:3px;animation:conf 2.600s linear both}@keyframes conf{to{transform:translateY(110vh) rotate(900deg)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation-duration:.01s!important}#banner{animation:none}.conf{display:none}}
+</style>
+<style>[data-arcade-info] svg{display:inline-block}#menu .back{flex:1 1 100%;max-width:max-content;padding:10px 14px;border-radius:10px;background:var(--ink);color:#fff}</style>
+<style id="lga-landing-css">
+html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:hidden!important;overflow-y:auto!important}
+#lga-stage{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;transform:translateZ(0)}
+#lga-about{box-sizing:border-box;max-width:760px;margin:0 auto;padding:20px 16px 32px;font:600 16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#14233f;background:#fff8e4}
+#lga-about h1,#lga-about h2{margin:0 0 8px;font-size:1.35rem;line-height:1.2}
+#lga-about p{margin:0 0 10px}
+#lga-about img{display:block;width:min(280px,100%);height:auto;border-radius:12px;margin:0 0 12px}
+#lga-about a{color:#1a5fae}
+#lga-about .lga-discord{margin-top:14px}
+#lga-about .lga-discord span{display:block;margin-top:4px;color:#4d5c7a;font-size:13px}
+</style>
+<script src="/games/analytics.js" defer></script>
+<script src="/games/info.js" defer></script>
+<script src="/games/kit/littleguy.js" defer></script>
+</head>
+<body class="title">
+<div id="lga-stage">
+<canvas id="view" tabindex="0" aria-label="The Big Squeeze. Move with the arrow keys or W A S D."></canvas><canvas id="over" aria-hidden="true"></canvas>
+<main id="title"><div><div class="sign"><h1>The Big Squeeze</h1><p>Run the stand. Run the crew. Run the block.</p></div>
+  <div id="menu"><p id="stats"></p><button id="play" class="go" disabled>Loading</button><button id="newgame" class="go alt" hidden>New game</button><button id="hush" class="go alt"></button><a class="back" href="/games/">Back to the arcade</a></div></div></main>
+<div id="yardui">
+  <div id="cash"><b>$0</b><span></span><div id="turf"></div></div><div id="say"><b></b><div class="bar"><i></i></div><small></small></div>
+  <div id="dock"><button id="here" class="go" hidden></button><nav><button data-tab="crew">Crew</button><button data-tab="gear">Gear</button><button data-tab="raids">Raids</button><button data-tab="more">More</button></nav></div>
+</div>
+<div id="raidui" hidden><div id="hurt"></div>
+  <div id="life"><p id="where"></p><div id="pips"></div><p><span id="wave"></span><span id="left"></span></p><div class="bar"><i></i><b></b></div><div id="mates"></div></div>
+  <div id="boss" hidden></div><button id="pause" aria-label="Pause"></button>
+  <div id="arms"><div id="guns"></div><div id="specs"></div></div><button id="use" class="round" hidden></button><button id="roll" class="round" hidden>Roll</button>
+</div>
+<div id="stick" hidden><i></i></div>
+<div id="banner" role="status" hidden></div>
+<p id="toast" role="status"></p>
+<aside id="sheet" hidden><header><h2></h2><span id="purse"></span><button id="shut">Close</button></header><div id="tabs" role="group" aria-label="Gear sections" hidden></div><div id="list"></div></aside>
+<div id="awning" aria-hidden="true"><h2></h2></div>
+<dialog id="card"></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="sim.js?v=7"></script>
+<script src="art.js?v=7"></script>
+<script src="models.js?v=7"></script>
+<script src="view.js?v=7"></script>
+<script src="game.js?v=7"></script>
+</div><!--lga-stage-->
+<section id="lga-about">
+<img src="https://jvea03.github.io/games/art/squeeze.webp" alt="The Big Squeeze cover art" width="1200" height="900">
+<h2>The Big Squeeze</h2>
+<p>The Big Squeeze is a lemonade stand run like a mob outfit, on a New York block of brownstones and yellow cabs. Start by picking, squeezing and selling by hand. Then hire a crew to do it for you, build up the yard, and take them out to raid 12 rival hideouts, wave by wave.</p>
+<p><strong>How to play:</strong> On a keyboard, move with W A S D and press E to build or upgrade what you stand by. On raids, aim with the mouse and hold to fire, right-click or press Q for your special attack, and press Space to roll. On a phone, drag to move. Your boss aims and fires without help.</p>
+<p><a href="https://jvea03.github.io/games/">Back to the Little Guy Arcade</a></p>
+<p class="lga-discord"><a data-discord href="https://discord.gg/z288eBGb6r" target="_blank" rel="noopener">Join our Discord</a><span>Discord is for ages 13+</span></p>
+</section>
+</body>
+</html>

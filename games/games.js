@@ -345,6 +345,12 @@ const RUNTIME = [
     how: 'Phone, tablet, mouse or keyboard',
     earn: '1 star for each of the 20 recipes you bake, and 2 for each of the 5 chapters you finish.',
     stars() { const s = json('cupcake-junction-1'); return Math.min(30, Math.min(20, Object.keys(s.b || {}).length) + 2 * Math.min(5, s.c || 0)); } },
+  { id: 'squeeze', cat: 'action', name: 'The Big Squeeze', url: '/the-big-squeeze/', art: 'squeeze', fresh: true,
+    keep: ['the-big-squeeze-2'],
+    added: '2027-01-02', find: 'lemonade stand mob mobster mafia gangster tycoon idle clicker builder building business money upgrade crew hire shooter shooting tommy gun raid waves boss duck new york city 3d',
+    how: 'Phone, tablet, or mouse and keyboard',
+    earn: '2 stars for each of the 12 hideouts you take, and 1 for each worker you hire, up to 6.',
+    stars() { const s = json('the-big-squeeze-2'), n = (a, f) => Array.isArray(a) ? a.filter(f).length : 0; return Math.min(12, n(s.won, Boolean)) * 2 + Math.min(6, n(s.crew, c => c && c.l > 0)); } },
 ];
 const CATALOG = [
   { id: "peck", cat: "learn", name: "Hunt and Peck", url: "/hunt-and-peck/", art: "peck", fresh: true, added: "2026-12-31", find: "typing type typer keyboard touch typing home row learn school learning education educational spelling words letters math times tables chicken hen fox egg eggs farm animals kids", how: "Computer or tablet with a keyboard. Phones get keys on screen", earn: "3 stars for each of the 10 levels: finish it, get 92% of the keys right and keep all five eggs." },
@@ -390,6 +396,7 @@ const CATALOG = [
   { id: "panda", cat: "racing", name: "Panda Pandemonium", url: "/panda-pandemonium/", art: "panda", fresh: true, added: "2027-01-01", find: "panda pandemonium race racing kart bamboo track championship characters", how: "Phone or tablet held sideways, keyboard, mouse or gamepad", earn: "Arcade stars are not counted yet. The game keeps its own race records." },
   { id: "realms", cat: "puzzle", name: "Hidden Realms", url: "/hidden-realms/", art: "realms", fresh: true, added: "2027-01-01", find: "hidden realms search photograph library hidden object puzzle cinematic mystery", how: "Phone, tablet, mouse or keyboard", earn: "Arcade stars are not counted yet. The game keeps its own stars and collection." },
   { id: "cupcake", cat: "puzzle", name: "Cupcake Junction", url: "/cupcake-junction/", art: "cupcake", fresh: true, added: "2027-01-01", find: "cupcake cupcakes cake bakery baking bake cooking food shop store tycoon business trading trade sell money management simulation chocolate recipes ingredients factory train railway travel towns story cat cozy", how: "Phone, tablet, mouse or keyboard", earn: "1 star for each of the 20 recipes you bake, and 2 for each of the 5 chapters you finish." },
+  { id: "squeeze", cat: "action", name: "The Big Squeeze", url: "/the-big-squeeze/", art: "squeeze", fresh: true, added: "2027-01-02", find: "lemonade stand mob mobster mafia gangster tycoon idle clicker builder building business money upgrade crew hire shooter shooting tommy gun raid waves boss duck new york city 3d", how: "Phone, tablet, or mouse and keyboard", earn: "2 stars for each of the 12 hideouts you take, and 1 for each worker you hire, up to 6." },
 ];
 const CATS = { action: "Action", adventure: "Adventure", jump: "Jump and run", racing: "Racing", sports: "Sports", fight: "Fighting", arcade: "Arcade", puzzle: "Puzzle and strategy", word: "Word games", learn: "Learning" };
 const GAMES = CATALOG.map(meta => {

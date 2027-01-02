@@ -126,6 +126,10 @@ Its source is the `hunt-and-peck` folder of the private `browser-games` reposito
 
 Its source is the `cupcake-junction` folder here. `js/data.js` holds the towns, recipes and story, and `js/sim.js` the rules. After changing either, run `node cupcake-junction/tools/check.js` (a few seconds): bots work the baking line and play the whole story. The art is pixel art made in code: `js/shapes.js` has the smooth drawings and `js/art.js` cuts them down to dots and paints the towns, map and menu frames. `tools/cover.html` draws the cover. Raise the `?v=` numbers in `index.html` after a change. `games.js` reads the recipes ever baked, `b`, and the chapters finished, `c`, in its save key `cupcake-junction-1`. Both outlast a new game.
 
+## Update The Big Squeeze
+
+Its source is the `the-big-squeeze` folder of the private `browser-games` repository. After changing prices, jobs, weapons or enemies, run `node the-big-squeeze/tools/check.js` there. Copy the five `.js` files over `the-big-squeeze/`, carry changes to `index.html` across by hand (the page here has extra search tags, an arcade link and an about section), and raise the `?v=` numbers. `games.js` reads the hideouts taken, `won`, and the workers hired, `crew`, in its save key `the-big-squeeze-2`.
+
 ## Update Hotel Nope
 
 Its source is the `hotel-nope` folder of the private `browser-games` repository. Copy `index.html`, `sim.js`, `view.js` and `game.js` over `hotel-nope/`. `games.js` reads `s` (rooms finished) in its save key `hotel-nope-1`.
