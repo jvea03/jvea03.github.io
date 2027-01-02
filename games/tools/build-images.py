@@ -20,7 +20,7 @@ def webp(src, dest, width, quality):
 for src in sorted(ART.glob("*.webp")):
     if src.name in SKIP or src.name.startswith("crowd") or src.name.startswith("logo"):
         continue
-    webp(src, ART / "w400" / src.name, 400, 72)
-    webp(src, ART / "w800" / src.name, 800, 72)
+    webp(src, ART / "w400" / src.name, 400, 68)
+    webp(src, ART / "w800" / src.name, 800, 68)
     print(src.name)
 print("done")

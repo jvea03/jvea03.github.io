@@ -123,6 +123,7 @@ def day_js(games):
     pre.href = 'art/w800/' + g.art + '.webp';
     pre.setAttribute('imagesrcset', 'art/w400/' + g.art + '.webp 400w, art/w800/' + g.art + '.webp 800w, art/' + g.art + '.webp 1200w');
     pre.setAttribute('imagesizes', '(max-width: 760px) 92vw, 560px');
+    pre.setAttribute('fetchpriority', 'high');
     document.head.append(pre);
   }}
   if (!g || !document.getElementById('featured') || document.getElementById('day-cover')) return;
