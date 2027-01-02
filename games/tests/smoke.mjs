@@ -81,6 +81,16 @@ try {
   if (!hits.includes('hotel')) throw new Error('search missed hotel');
   await mobile.close();
 
+  const badgePage = await open('/games/', 390);
+  await badgePage.waitForSelector('.grecaptcha-badge', { timeout: 15000 });
+  const badgeHidden = await badgePage.$eval('.grecaptcha-badge', el => getComputedStyle(el).visibility === 'hidden');
+  if (!badgeHidden) throw new Error('reCAPTCHA badge is still visible');
+  const notice = await badgePage.$eval('footer .recaptcha-note', el => el.textContent);
+  if (!notice.includes('protected by reCAPTCHA')) throw new Error('missing reCAPTCHA notice');
+  const arcadeDiscord = await badgePage.$$eval('a[data-discord]', as => as.length);
+  if (arcadeDiscord < 2) throw new Error('arcade Discord links missing');
+  await badgePage.close();
+
   const desk = await open('/games/?emulator=1', 1280);
   await desk.waitForSelector('a[data-game="hotel"]');
   const featured = await desk.$eval('#t-featured', el => el.textContent);
@@ -126,7 +136,18 @@ try {
   if (!og.endsWith('/games/og/hotel.jpg')) throw new Error('bad og image ' + og);
   const ogRes = await fetch(`http://127.0.0.1:${PORT}/games/og/hotel.jpg`);
   if (!ogRes.ok) throw new Error('og image did not resolve');
+  const hotelDiscord = await game.$eval('a[data-discord]', a => ({ href: a.href, target: a.target, rel: a.rel, text: a.textContent }));
+  if (hotelDiscord.href !== 'https://discord.gg/z288eBGb6r' || hotelDiscord.target !== '_blank' || !hotelDiscord.rel.includes('noopener')) {
+    throw new Error('hotel Discord link is wrong: ' + JSON.stringify(hotelDiscord));
+  }
   await game.close();
+
+  const learn = await open('/hunt-and-peck/', 390);
+  if (await learn.$('a[data-discord]')) throw new Error('learning game should not link Discord');
+  await learn.close();
+  const teachers = await open('/games/teachers.html', 390);
+  if (await teachers.$('a[data-discord]')) throw new Error('Teacher Pack page should not link Discord');
+  await teachers.close();
 
   const page = await open('/games/?emulator=1', 1280);
   await page.evaluate(() => {
@@ -156,12 +177,17 @@ try {
     if (!player.ok) throw new Error('star save did not reach the emulator');
   }
 
-  await page.click('button[data-rate="hotel"]');
-  await page.waitForFunction(() => document.querySelector('button[data-rate="hotel"]').getAttribute('aria-pressed') === 'true', { timeout: 10000 });
+  const clickHotelRate = () => page.evaluate(() => {
+    const button = [...document.querySelectorAll('button[data-rate="hotel"]')].find(el => el.getClientRects().length);
+    if (!button) throw new Error('no visible hotel Like button');
+    button.click();
+  });
+  await clickHotelRate();
+  await page.waitForFunction(() => [...document.querySelectorAll('button[data-rate="hotel"]')].some(el => el.getClientRects().length && el.getAttribute('aria-pressed') === 'true'), { timeout: 10000 });
   const vote = await fetch(`http://127.0.0.1:8080/v1/projects/little-guy-arcade/databases/(default)/documents/ratings/hotel/votes/${uid}`);
   if (!vote.ok) throw new Error('vote did not reach the emulator');
-  await page.click('button[data-rate="hotel"]');
-  await page.waitForFunction(() => document.querySelector('button[data-rate="hotel"]').getAttribute('aria-pressed') === 'false', { timeout: 10000 });
+  await clickHotelRate();
+  await page.waitForFunction(() => [...document.querySelectorAll('button[data-rate="hotel"]')].some(el => el.getClientRects().length && el.getAttribute('aria-pressed') === 'false'), { timeout: 10000 });
 
   const quiet = await page.evaluate(() => typeof window.gtag === 'function' || [...document.scripts].some(s => /googletagmanager|google-analytics/.test(s.src)));
   if (quiet) throw new Error('smoke browser loaded Google Analytics');
