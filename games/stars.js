@@ -340,4 +340,10 @@ const RUNTIME = [
     how: 'Phone, tablet, mouse or keyboard',
     earn: 'Arcade stars are not counted yet. The game keeps its own stars and collection.',
     stars() { return 0; } },
+  { id: 'squeeze', cat: 'action', name: 'The Big Squeeze', url: '/the-big-squeeze/', art: 'squeeze', fresh: true,
+    keep: ['the-big-squeeze-2'],
+    added: '2027-01-02', find: 'lemonade stand mob mobster mafia gangster tycoon idle clicker builder building business money upgrade crew hire shooter shooting tommy gun raid waves boss duck new york city 3d',
+    how: 'Phone, tablet, or mouse and keyboard',
+    earn: '2 stars for each of the 12 hideouts you take, and 1 for each worker you hire, up to 6.',
+    stars() { const s = json('the-big-squeeze-2'), n = (a, f) => Array.isArray(a) ? a.filter(f).length : 0; return Math.min(12, n(s.won, Boolean)) * 2 + Math.min(6, n(s.crew, c => c && c.l > 0)); } },
 ];
