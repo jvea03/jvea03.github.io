@@ -36,7 +36,7 @@ const OFFLINE_GAMES = [
   '/gnarly-gnomes/', '/haymaker-hall/', '/marble-puttaway/', '/fairy-tale-beatdown/',
   '/gumboot-commandos/', '/sprout-and-jared-ultra/', '/frontline-command/',
   '/team-olivers-classroom-adventure/', '/cheese-moon-rocket/', '/vaultabulary/',
-  '/billys-wordslide/', '/monster-dominoes-pop/', '/perfect-bounce/',
+  '/billys-wordslide/', '/monster-dominoes-pop/', '/perfect-bounce/', '/the-big-squeeze/',
 ];
 
 const SKIP = /firestore\.googleapis\.com|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|firebaseappcheck\.googleapis\.com|recaptchaenterprise\.googleapis\.com|google-analytics\.com|analytics\.google\.com|googletagmanager\.com|www\.google\.com|www\.gstatic\.com|recaptcha/;

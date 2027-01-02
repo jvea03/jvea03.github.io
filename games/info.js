@@ -9,6 +9,7 @@
   const WHERE = {
     'hotel-nope': paused, 'grudgewood': paused, 'ember-camp': paused, 'windup-showdown': paused, 'haymaker-hall': paused, 'gumboot-commandos': paused, 'hunt-and-peck': paused,
     'kettle-corps': sheet, 'thunder-tugs': sheet, 'capes-of-comet-bay': sheet, 'drive-in-doomsday': sheet, 'bearhelm': sheet, 'gnarly-gnomes': sheet,
+    'the-big-squeeze': [{ in: '#list .row-set', cls: 'go alt' }],
     'holdout-highway': [{ after: '#sheet #mus', cls: 'alt' }],
     'fern-fixes-it': [{ after: '#bmus' }, { after: '[data-a=music]' }],
     'lantern-legends': [{ before: '[data-a=wipe]', cls: 'alt' }],
