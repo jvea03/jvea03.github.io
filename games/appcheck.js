@@ -3,6 +3,14 @@
 // If a token cannot be fetched, callers still send the request so play continues until enforcement is on.
 (() => {
   if (window.LGAAppCheck) return;
+  // The badge covers game titles on phones. Google's notice is printed on the page instead.
+  if (!document.querySelector('link[data-lga-recaptcha]')) {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '/games/recaptcha.css';
+    link.dataset.lgaRecaptcha = '1';
+    document.head.appendChild(link);
+  }
   const cfg = () => window.ARCADE || {};
   const local = () => /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const emu = () => !!(cfg().emulator || (local() && new URLSearchParams(location.search).get('emulator') === '1'));

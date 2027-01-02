@@ -128,7 +128,14 @@ main section + section, .lead + section, #popular + section { margin-top: 28px; 
 .lead section { margin: 0; display: flex; flex-direction: column; }
 .two { grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1; }
 #found:not(:empty) { margin-bottom: 14px; font-size: 20px; font-weight: 900; }
-.note { margin: 0 0 var(--space-4); max-width: 70ch; }
+.note { margin: 0 0 var(--space-3); max-width: 70ch; }
+.discord-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-4); }
+.discord-link { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 14px; border-radius: var(--radius-pill); background: #5865f2; color: #fff; font-weight: 900; text-decoration: none; box-shadow: var(--shadow-s); }
+.discord-link:hover { background: #4752c4; }
+.discord-row span { font-size: 13px; font-weight: 700; color: var(--ink); }
+footer .discord-row { margin: 8px 0 0; }
+footer .discord-row span { color: #d5e2f7; }
+footer .discord-link { padding: 4px 14px; }
 .filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 18px; }
 .filters button { min-height: 44px; }
 .filters button[aria-pressed=true] { background: var(--gold); }
@@ -144,7 +151,7 @@ main section + section, .lead + section, #popular + section { margin-top: 28px; 
 .crowd { height: clamp(130px, 17vw, 230px); margin-top: 26px; position: relative; z-index: 1; overflow: hidden; }
 .crowd img { display: block; height: 100%; width: auto; max-width: none; margin: 0 auto; }
 .ground { background: var(--deep); color: #fff; border-top: 22px solid var(--grass); margin-top: -10px; }
-.floor { padding-top: 40px; padding-bottom: 72px; }
+.floor { padding-top: 40px; padding-bottom: 44px; }
 .floor aside { width: min(560px, 100%); margin: 0 auto; }
 
 aside { background: var(--ink); border-radius: 22px; padding: var(--space-5); scroll-margin-top: 16px; }
@@ -165,9 +172,14 @@ aside li:nth-child(odd) { background: var(--deep); }
 aside li.me { background: var(--gold); color: var(--ink); }
 #note { margin-top: var(--space-3); min-height: 1.4em; color: #d5e2f7; }
 
-footer { padding-top: 22px; padding-bottom: 84px; background: var(--ink); color: #d5e2f7; font-size: 14px; }
+footer { padding-top: 22px; padding-bottom: 28px; background: var(--ink); color: #d5e2f7; font-size: 14px; }
 footer p { max-width: 90ch; }
 footer a { color: #fff; display: inline-block; padding: 10px 12px; }
+.grecaptcha-badge { visibility: hidden; }
+.recaptcha-note { margin-top: 10px; font-size: 12px; font-weight: 700; line-height: 1.35; color: #4d5c7a; }
+.recaptcha-note a { color: inherit; }
+aside .recaptcha-note, footer .recaptcha-note { color: #d5e2f7; }
+footer .recaptcha-note a { display: inline; padding: 0; color: #fff; }
 
 dialog { border: 0; border-radius: 24px; background: var(--cream); color: var(--ink); padding: 26px; width: min(420px, calc(100vw - 32px)); box-shadow: var(--shadow-l); }
 dialog::backdrop { background: #14233fb8; }

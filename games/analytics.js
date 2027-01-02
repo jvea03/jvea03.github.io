@@ -42,4 +42,8 @@
   s.async = true;
   s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID;
   document.head.appendChild(s);
+  document.addEventListener('click', e => {
+    const link = e.target.closest && e.target.closest('a[data-discord]');
+    if (link) gtag('event', 'discord_click', { transport_type: 'beacon' });
+  });
 })();

@@ -1,0 +1,2 @@
+/* Hide the floating badge. The required notice is in the page text instead. */
+.grecaptcha-badge { visibility: hidden; }
