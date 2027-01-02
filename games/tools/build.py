@@ -260,16 +260,18 @@ def generate_index(data, current):
     out = out.replace('src="arcade.js?v=13"', 'src="arcade.js?v=14"')
     out = out.replace('src="arcade.js?v=14"', 'src="arcade.js?v=15"')
     out = out.replace('src="arcade.js?v=15"', 'src="arcade.js?v=16"')
+    out = out.replace('src="arcade.js?v=16"', 'src="arcade.js?v=17"')
     out = out.replace('href="arcade.css?v=7"', 'href="arcade.css?v=8"')
     out = out.replace('href="arcade.css?v=9"', 'href="arcade.css?v=10"')
+    out = out.replace('href="arcade.css?v=10"', 'href="arcade.css?v=11"')
     if 'src="day.js"' not in out.split('</head>')[0]:
-        out = out.replace('<link rel="stylesheet" href="arcade.css?v=10">', '<script src="day.js"></script>\n<link rel="stylesheet" href="arcade.css?v=10">', 1)
+        out = out.replace('<link rel="stylesheet" href="arcade.css?v=11">', '<script src="day.js"></script>\n<link rel="stylesheet" href="arcade.css?v=11">', 1)
     out = out.replace('https://jvea03.github.io/games/art/share.jpg', 'https://jvea03.github.io/games/og/arcade.jpg')
     out = out.replace('Little Guy Arcade cover art', 'Little Guy Arcade share preview')
     if 'appcheck.js' not in out:
         out = out.replace('<script src="config.js"></script>', '<script src="config.js"></script>\n  <script src="appcheck.js"></script>')
     if 'kit/littleguy.js' not in out:
-        out = out.replace('<script src="arcade.js?v=16"></script>', '<script src="kit/littleguy.js"></script>\n  <script src="arcade.js?v=16"></script>')
+        out = out.replace('<script src="arcade.js?v=17"></script>', '<script src="kit/littleguy.js"></script>\n  <script src="arcade.js?v=17"></script>')
     if "worker-src 'self'" not in out:
         out = out.replace("base-uri 'self'", "worker-src 'self'; base-uri 'self'")
     return out
