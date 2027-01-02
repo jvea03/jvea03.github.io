@@ -1,0 +1,106 @@
+<!doctype html>
+<html class="lga-seo" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4a2014">
+<title>Cupcake Junction: Cupcake Shop Tycoon | Free Online Game</title>
+<meta name="description" content="Run a railway bakery. Buy ingredients, work the baking line, invent recipes and sell cupcakes in eight towns. A free cupcake trading game with a story.">
+<link rel="canonical" href="https://jvea03.github.io/cupcake-junction/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cupcake Junction: Cupcake Shop Tycoon | Free Online Game">
+<meta property="og:description" content="Run a railway bakery. Buy ingredients, work the baking line, invent recipes and sell cupcakes in eight towns. A free cupcake trading game with a story.">
+<meta property="og:url" content="https://jvea03.github.io/cupcake-junction/">
+<meta property="og:image" content="https://jvea03.github.io/games/og/cupcake.jpg">
+<meta property="og:image:alt" content="Cupcake Junction share preview">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cupcake Junction: Cupcake Shop Tycoon | Free Online Game">
+<meta name="twitter:description" content="Run a railway bakery. Buy ingredients, work the baking line, invent recipes and sell cupcakes in eight towns. A free cupcake trading game with a story.">
+<meta name="twitter:image" content="https://jvea03.github.io/games/og/cupcake.jpg">
+<meta name="twitter:image:alt" content="Cupcake Junction share preview">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Cupcake Junction","description":"Run a railway bakery. Buy ingredients, work the baking line, invent recipes and sell cupcakes in eight towns. A free cupcake trading game with a story.","url":"https://jvea03.github.io/cupcake-junction/","image":"https://jvea03.github.io/games/og/cupcake.jpg","genre":"Simulation","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","publisher":{"@type":"Organization","name":"The Little Guy Games"},"isAccessibleForFree":true,"playMode":"SinglePlayer"}</script>
+<style id="lga-landing-css">
+html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:hidden!important;overflow-y:auto!important}
+#lga-stage{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;transform:translateZ(0)}
+#lga-about{box-sizing:border-box;max-width:760px;margin:0 auto;padding:20px 16px 32px;font:600 16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#14233f;background:#fff8e4}
+#lga-about h1,#lga-about h2{margin:0 0 8px;font-size:1.35rem;line-height:1.2}
+#lga-about p{margin:0 0 10px}
+#lga-about img{display:block;width:min(280px,100%);height:auto;border-radius:12px;margin:0 0 12px}
+#lga-about a{color:#1a5fae}
+#lga-about .lga-discord{margin-top:14px}
+#lga-about .lga-discord span{display:block;margin-top:4px;color:#4d5c7a;font-size:13px}
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M7 17h18l-3 12H10z' fill='%23d6275b'/%3E%3Cpath d='M5 18c-3-5 1-8 4-8 0-5 5-8 8-7 3 0 5 3 5 6 4 0 7 4 5 9z' fill='%23ffd25e'/%3E%3Ccircle cx='16' cy='4' r='3' fill='%23a3245c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=2">
+<script src="/games/info.js" defer></script>
+<script src="/games/analytics.js" defer></script>
+<script src="/games/kit/littleguy.js" defer></script>
+</head>
+<body>
+<div id="lga-stage">
+<div id="game">
+  <canvas id="view" aria-hidden="true"></canvas>
+
+  <main id="home">
+    <a class="back" href="/games/">&lsaquo; Arcade</a>
+    <h1><img id="logo" alt="Cupcake Junction" width="324" height="177" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></h1>
+    <p>Bake them, box them, and sell them all the way down the line.</p>
+    <div class="go"><button class="cta" id="bPlay">Play</button><button class="plain" id="bNew" hidden>New game</button><button class="plain" id="bHow">How to play</button></div>
+  </main>
+
+  <main id="play" hidden>
+    <div id="signs"></div><div id="stops"></div>
+    <div id="hud"><div id="purse"><b id="money"></b><span id="day"></span></div><nav aria-label="Game"><button id="bMap">Map</button><button id="bStock">Stock</button><button id="bBook">Recipes</button><button id="bPause" aria-label="Pause"><i></i></button></nav></div>
+    <button id="goal"></button>
+    <p id="news" hidden></p>
+    <div id="plate"><div><h2 id="tname"></h2><p id="tline"></p></div><button class="plain" id="bRest">Rest a day</button></div>
+  </main>
+
+  <div class="sheet" id="sheet" hidden><div class="card big" role="dialog" aria-modal="true" aria-labelledby="sh"><header><h2 id="sh" tabindex="-1"></h2><span class="purse"></span><button class="x" id="bClose">Close</button></header><div class="body"></div><div class="foot" hidden></div></div></div>
+
+  <section id="line" aria-label="Baking line" hidden>
+    <div id="lbar"><span id="lname"></span><span id="ltime"><i></i></span><span class="n"><b id="lmade">0</b> boxes</span><span class="n s"><b id="lstreak">0</b> in a row</span><button id="bHold">Pause</button></div>
+    <div class="wrap"><canvas id="belt" aria-hidden="true"></canvas><p id="lhint" hidden></p></div>
+    <div id="keys"></div>
+  </section>
+
+  <div class="sheet" id="pop" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="ph"><header><h2 id="ph" tabindex="-1"></h2></header><div class="body"></div></div></div>
+
+  <div id="talk" role="dialog" aria-modal="true" aria-labelledby="who" hidden><div><canvas id="face" width="64" height="64" aria-hidden="true"></canvas><h2 id="who"></h2><p id="words" aria-live="polite"></p><div class="row"><button class="plain" id="bSkip">Skip</button><button class="cta" id="bNext">Next</button></div></div></div>
+
+  <div class="sheet" id="pause" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="pz"><header><h2 id="pz" tabindex="-1">Paused</h2></header><div class="body">
+    <div class="row"><button class="cta" id="bBack">Keep playing</button><button class="plain" id="bQuit" hidden>Leave this shift</button><button class="plain" id="bSfx"></button><button class="plain" id="bMus"></button><button class="plain" id="bHow2">How to play</button><button class="plain" id="bHome">Main menu</button></div>
+    <p>The game saves itself on this device after everything you do.</p></div></div></div>
+
+  <div class="sheet" id="how" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="hh"><header><h2 id="hh" tabindex="-1">How to play</h2></header><div class="body">
+    <p><b>Buy.</b> Every town's market sells different ingredients. One box of cupcakes uses one of each thing in its recipe.</p>
+    <p><b>Bake.</b> Work a shift on the baking line. Press each hopper when a cake is right under it. However many boxes you finish is what the bakery makes every day, as long as it has ingredients.</p>
+    <p><b>Sell.</b> Each cafe has favorite flavors. Selling a lot of one cake pushes its price down for a few days, so bring a mix.</p>
+    <p><b>Travel.</b> The train takes a day or more, and your bakeries keep working while you ride.</p>
+    <p><b>Invent.</b> Try new mixes in the test kitchen. The recipe book has clues.</p>
+    <p><b>Keys:</b> 1 to 5 work the hoppers, P pauses, M turns the sound off and Escape closes things.</p>
+    <button class="cta" id="bHowOk">Got it</button></div></div></div>
+
+  <div id="toasts" role="status" aria-live="polite"></div>
+  <noscript>Cupcake Junction needs JavaScript.</noscript>
+</div>
+<script src="js/data.js?v=2"></script>
+<script src="js/sim.js?v=2"></script>
+<script src="js/shapes.js?v=2"></script>
+<script src="js/art.js?v=2"></script>
+<script src="js/sound.js?v=2"></script>
+<script src="js/bake.js?v=2"></script>
+<script src="js/game.js?v=2"></script>
+</div>
+<section id="lga-about">
+<img src="https://jvea03.github.io/games/art/cupcake.webp" alt="Cupcake Junction cover art" width="1200" height="900">
+<h1>Cupcake Junction</h1>
+<p>Cupcake Junction is a free baking and trading game. Your great-aunt has left you a bakery, one recipe and a cat who wears a conductor's cap. Ride the railway between eight towns, buy low, sell high, open more bakeries and take the Golden Whisk from Sir Reginald Beige, who thinks every cake should be beige.</p>
+<p><strong>How to play:</strong> Buy ingredients at the market, then work a shift on the baking line by pressing each hopper when a cake is under it. What you finish is what the bakery makes every day. Sell to cafes that like your flavors, haggle, and use the clues in the recipe book to invent secret cupcakes. Phone, tablet, mouse and keyboard all work.</p>
+<p><a href="https://jvea03.github.io/games/">Back to the Little Guy Arcade</a></p>
+<p class="lga-discord"><a data-discord href="https://discord.gg/z288eBGb6r" target="_blank" rel="noopener">Join our Discord</a><span>Discord is for ages 13+</span></p>
+</section>
+</body>
+</html>

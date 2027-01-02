@@ -340,6 +340,12 @@ const RUNTIME = [
     how: 'Phone, tablet, mouse or keyboard',
     earn: 'Arcade stars are not counted yet. The game keeps its own stars and collection.',
     stars() { return 0; } },
+  { id: 'cupcake', cat: 'puzzle', name: 'Cupcake Junction', url: '/cupcake-junction/', art: 'cupcake', fresh: true,
+    keep: ['cupcake-junction-1'],   // sound settings, cupcake-junction-sound, stay on the device
+    added: '2027-01-01', find: 'cupcake cupcakes cake bakery baking bake cooking food shop store tycoon business trading trade sell money management simulation chocolate recipes ingredients factory train railway travel towns story cat cozy',
+    how: 'Phone, tablet, mouse or keyboard',
+    earn: '1 star for each of the 20 recipes you bake, and 2 for each of the 5 chapters you finish.',
+    stars() { const s = json('cupcake-junction-1'); return Math.min(30, Math.min(20, Object.keys(s.b || {}).length) + 2 * Math.min(5, s.c || 0)); } },
   { id: 'squeeze', cat: 'action', name: 'The Big Squeeze', url: '/the-big-squeeze/', art: 'squeeze', fresh: true,
     keep: ['the-big-squeeze-2'],
     added: '2027-01-02', find: 'lemonade stand mob mobster mafia gangster tycoon idle clicker builder building business money upgrade crew hire shooter shooting tommy gun raid waves boss duck new york city 3d',

@@ -339,6 +339,12 @@ const RUNTIME = [
     how: 'Phone, tablet, mouse or keyboard',
     earn: 'Arcade stars are not counted yet. The game keeps its own stars and collection.',
     stars() { return 0; } },
+  { id: 'cupcake', cat: 'puzzle', name: 'Cupcake Junction', url: '/cupcake-junction/', art: 'cupcake', fresh: true,
+    keep: ['cupcake-junction-1'],   // sound settings, cupcake-junction-sound, stay on the device
+    added: '2027-01-01', find: 'cupcake cupcakes cake bakery baking bake cooking food shop store tycoon business trading trade sell money management simulation chocolate recipes ingredients factory train railway travel towns story cat cozy',
+    how: 'Phone, tablet, mouse or keyboard',
+    earn: '1 star for each of the 20 recipes you bake, and 2 for each of the 5 chapters you finish.',
+    stars() { const s = json('cupcake-junction-1'); return Math.min(30, Math.min(20, Object.keys(s.b || {}).length) + 2 * Math.min(5, s.c || 0)); } },
   { id: 'squeeze', cat: 'action', name: 'The Big Squeeze', url: '/the-big-squeeze/', art: 'squeeze', fresh: true,
     keep: ['the-big-squeeze-2'],
     added: '2027-01-02', find: 'lemonade stand mob mobster mafia gangster tycoon idle clicker builder building business money upgrade crew hire shooter shooting tommy gun raid waves boss duck new york city 3d',
@@ -389,6 +395,7 @@ const CATALOG = [
   { id: "nuvella", cat: "puzzle", name: "Nuvella", url: "/nuvella/", art: "nuvella", fresh: true, added: "2027-01-01", find: "nuvella interior design decorate furniture room house career sandbox cozy home studio", how: "Phone, tablet, mouse or keyboard", earn: "1 star for each career client you finish, up to 30." },
   { id: "panda", cat: "racing", name: "Panda Pandemonium", url: "/panda-pandemonium/", art: "panda", fresh: true, added: "2027-01-01", find: "panda pandemonium race racing kart bamboo track championship characters", how: "Phone or tablet held sideways, keyboard, mouse or gamepad", earn: "Arcade stars are not counted yet. The game keeps its own race records." },
   { id: "realms", cat: "puzzle", name: "Hidden Realms", url: "/hidden-realms/", art: "realms", fresh: true, added: "2027-01-01", find: "hidden realms search photograph library hidden object puzzle cinematic mystery", how: "Phone, tablet, mouse or keyboard", earn: "Arcade stars are not counted yet. The game keeps its own stars and collection." },
+  { id: "cupcake", cat: "puzzle", name: "Cupcake Junction", url: "/cupcake-junction/", art: "cupcake", fresh: true, added: "2027-01-01", find: "cupcake cupcakes cake bakery baking bake cooking food shop store tycoon business trading trade sell money management simulation chocolate recipes ingredients factory train railway travel towns story cat cozy", how: "Phone, tablet, mouse or keyboard", earn: "1 star for each of the 20 recipes you bake, and 2 for each of the 5 chapters you finish." },
   { id: "squeeze", cat: "action", name: "The Big Squeeze", url: "/the-big-squeeze/", art: "squeeze", fresh: true, added: "2027-01-02", find: "lemonade stand mob mobster mafia gangster tycoon idle clicker builder building business money upgrade crew hire shooter shooting tommy gun raid waves boss duck new york city 3d", how: "Phone, tablet, or mouse and keyboard", earn: "2 stars for each of the 12 hideouts you take, and 1 for each worker you hire, up to 6." },
 ];
 const CATS = { action: "Action", adventure: "Adventure", jump: "Jump and run", racing: "Racing", sports: "Sports", fight: "Fighting", arcade: "Arcade", puzzle: "Puzzle and strategy", word: "Word games", learn: "Learning" };
