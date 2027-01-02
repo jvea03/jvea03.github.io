@@ -8,38 +8,34 @@
   function keep() { if (s) { Object.assign(save.b, s.baked); save.c = Math.max(save.c, Sim.chapters(s)); } save.g = s; try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} }
 
   // ---------- picture behind everything ----------
-  const cv = $('#view'), g = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)'); let W = 0, H = 0, bg = null, L = [], raf = 0;
-  function size() {
-    const r = $('#game').getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; paint(); place(); Bake.size();
-  }
-  const sceneTop = 50, sceneH = () => H - sceneTop - $('#plate').offsetHeight;
+  // The canvas holds one dot per picture pixel. z is how many screen pixels each dot fills.
+  const cv = $('#view'), g = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)'); let W = 0, H = 0, z = 2, bg = null, L = [], track = 0, mapOf = '', mapBg = null;
+  function size() { const r = $('#game').getBoundingClientRect(); W = r.width; H = r.height; paint(); place(); Bake.size(); }
+  const sceneTop = 56, sceneH = () => H - sceneTop - $('#plate').offsetHeight;
   function paint() {   // the part that does not move, drawn once
-    if (!W) return; const d = cv.width / W; bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height; const b = bg.getContext('2d'); b.scale(d, d);
-    if (mode === 'map') Art.map(b, W, H, s.towns);
-    else if (mode === 'town') { const c = TOWN[s.at].bakery; b.save(); b.translate(0, sceneTop); b.beginPath(); b.rect(0, 0, W, sceneH()); b.clip(); L = Art.town(b, W, sceneH(), s.at, s.bak[s.at] ? 'open' : c ? 'sale' : 'none'); b.restore(); }
-    else home(b);
+    if (!W) return; const town = mode === 'town', h = town ? sceneH() : H; z = mode === 'map' ? Art.zoomMap(W, H) : Art.zoomFor(W, h);
+    bg = document.createElement('canvas'); bg.width = cv.width = Math.ceil(W / z); bg.height = cv.height = Math.max(1, Math.ceil(h / z)); cv.style.cssText = `top:${town ? sceneTop : 0}px;width:${cv.width * z}px;height:${cv.height * z}px`;
+    const b = bg.getContext('2d'), key = mode === 'map' && [W, H, s.towns].join(); if (key) { if (mapOf !== key) { mapOf = key; Art.map(b, W, H, s.towns, z); mapBg = bg; } bg = mapBg; } else if (town) L = Art.town(b, bg.width, bg.height, s.at, s.bak[s.at] ? 'open' : TOWN[s.at].bakery ? 'sale' : 'none');
+    else { track = Art.title(b, bg.width, bg.height); const l = Art.logo(), k = Math.max(1, Math.floor(Math.min((W - 24) / l.width, H * .46 / l.height, 3.5) * 2) / 2), i = $('#logo'); i.src = l.toDataURL(); i.width = l.width * k; i.height = l.height * k; }
   }
-  function home(b) {
-    b.fillStyle = '#f9b27a'; b.fillRect(0, 0, W, H); const cx = W / 2, cy = H * .62, R = Math.hypot(W, H);
-    for (let i = 0; i < 28; i += 2) Art.poly(b, '#fbc994', cx, cy, cx + Math.cos(i / 28 * 6.283) * R, cy + Math.sin(i / 28 * 6.283) * R, cx + Math.cos((i + 1) / 28 * 6.283) * R, cy + Math.sin((i + 1) / 28 * 6.283) * R);
-    const u = Math.min(W / 900, H / 700, 1.3); Art.el(b, '#fff0c0', cx, cy, 190 * Math.max(u, .6));
-    const H2 = (c, x, y, w, h) => Art.hill(b, c, x, y, w, h); H2('#c9705f', W * .2, H, W * .5, H * .36); H2('#b85a63', W * .85, H, W * .5, H * .40);
-    const e = Math.max(u, .62); Art.at(b, W * .1, H * .78, e * 1.05, 0, () => Art.LAND.pip(b)); Art.at(b, W * .88, H * .76, e, 0, () => Art.LAND.meringue(b));
-    H2('#7fa860', W * .15, H * 1.02, W * .55, H * .28); H2('#6b9a55', W * .8, H * 1.02, W * .6, H * .28); for (let i = 0; i < 9; i++) Art.tree(b, W * (.04 + i * .117), H * (.845 + (i * 7 % 5) * .008), e * (.5 + i % 3 * .12));
-    b.fillStyle = '#8fbf63'; b.fillRect(0, H * .86, W, H); Art.rr(b, '#6b3a4a', 0, H * .925, W, 7); for (let x = 0; x < W; x += 26) Art.rr(b, '#8a5a30', x, H * .925 + 6, 12, 9, 2);
+  const smoke = (x, y, t, n, r) => { for (let i = 0; i < n; i++) { const p = (t * .35 + i / n) % 1; Art.draw(g, Art.puff(1 + Math.round(p * r), p > .55 ? '#e4dcec' : '#ffffff'), x + p * 12 + Math.sin(p * 6 + i) * 2 - p * r, y - p * 26 - p * r); } };
+  const mod = (a, n) => (a % n + n) % n;
+  function town(t) {
+    const w = cv.width, h = cv.height, K = Art.LOOK[s.at], own = s.bak[s.at], bk = L.find(b => b.id === 'bakery'), cf = L.find(b => b.id === 'cafe'), all = [];
+    if (L.sea) for (let i = 0; i < 22; i++) { const q = Math.sin(t * 1.4 + i * 2.1); if (q > .2) Art.R(g, '#e8fbff', mod(i * 73 + t * 2, w), 3 + i * 37 % Math.max(4, L.sea - 14), 2 + q * 5, 1); }
+    if (own && own.r) smoke(bk.x + 28, bk.y - 104, t, 5, 4); if (K.smoke) for (const b of L) if (b.id === 'station') smoke(b.x - 26, b.y - 62, t + 2, 4, 3);
+    for (let i = 0; i < 7; i++) { const row = L[i % 2 ? 0 : 3], dir = i % 2 ? 1 : -1, p = mod(t * (11 + i * 2) + i * 97, w + 50), x = dir > 0 ? p - 25 : w + 25 - p; all.push([row.y + 11 + i % 3 * 5, x, Art.person(i + s.at.length * 3, 'side', Math.floor(t * 6 + i) % 4), dir < 0]); }
+    all.push([cf.y + 5, cf.x - 32, Art.person(K.star, 'front', Math.floor(t * 1.5) % 2)]); if (own) all.push([bk.y + 5, bk.x + 2, Art.cat(24)]);
+    all.sort((a, b) => a[0] - b[0]); for (const [y, x, c, f] of all) { Art.shadow(g, x + 1, y, c.width * .36, 2); Art.stand(g, c, x, y, f); }
+    if (K.petal) for (let i = 0, n = K.snow ? 60 : 16; i < n; i++) { const v = K.snow ? 12 + i % 5 * 4 : 7 + i % 4 * 3; Art.R(g, K.petal, mod(i * 61 + Math.sin(t + i) * 8 + t * 5, w), mod(i * 47 + t * v, h), i % 3 ? 1 : 2, i % 3 && K.snow ? 1 : i % 2 + 1); }
   }
-  const PATH = [0, 1, 2, 3, 4, 5, 6];
   function frame(t) {
-    raf = requestAnimationFrame(frame); if (!bg || Bake.on && !$('#line').hidden) return; t = calm.matches ? 0 : t / 1000; const d = cv.width / W; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(bg, 0, 0); g.setTransform(d, 0, 0, d, 0, 0);
-    if (mode === 'town') {
-      const h = sceneH(), K = Art.SKIN[s.at]; for (let i = 0; i < 4; i++) { const w = W + 200; Art.cloud(g, (i * w / 3.3 + t * (7 + i * 2)) % w - 100, sceneTop + 62 + h * (.06 + i % 3 * .05), .7 + i % 2 * .35, K.snow ? '#ffffff' : '#ffffffb8'); }
-      const own = s.bak[s.at], bk = L.find(b => b.id === 'bakery'); if (own && own.r) for (let i = 0; i < 4; i++) { const p = (t * .28 + i / 4) % 1; g.globalAlpha = (1 - p) * .7; Art.el(g, '#fff', bk.x + (50 + p * 34) * bk.s, sceneTop + bk.y - (200 + p * 90) * bk.s, (9 + p * 20) * bk.s); g.globalAlpha = 1; }
-      for (const i of PATH) { const row = L[i % 2 ? 0 : 3], k = row.s, sp = 24 + i * 5, w = W + 80, dir = i % 2 ? 1 : -1, p = ((t * sp + i * 211) % w + w) % w, x = dir > 0 ? p - 40 : W + 40 - p; g.save(); g.translate(x, sceneTop + row.y + (15 + i % 3 * 7) * k); g.scale(dir * k * 1.15, k * 1.15); Art.walker(g, i + s.at.length * 3, t); g.restore(); }
-    } else if (mode === 'map') {
-      const at = moving ? moving.pos(t) : Art.spot(W, H, s.at), f = moving && moving.left ? -1 : 1, k = Math.max(.46, Math.min(W, H) / 1100); g.save(); g.translate(at[0], at[1] - 2); g.scale(f * k, k); Art.loco(g); for (let i = 0; i < 3 && !calm.matches; i++) { const p = (t * .8 + i / 3) % 1; g.globalAlpha = (1 - p) * .8; Art.el(g, '#fff', 40 - p * 40, -92 - p * 34, 6 + p * 12); } g.globalAlpha = 1; g.restore();
-    } else {
-      const k = Math.max(.72, Math.min(W / 760, H / 620, 1.5)), y = H * .925, len = 620 * k, x = calm.matches ? W * .5 + 250 * k : (t * 62 * k) % (W + len + 260 * k) - 100 * k;
-      g.save(); g.translate(x, y); g.scale(k, k); ['rose', 'lemon', 'mint', 'sprinkle'].forEach((r, i) => Art.at(g, -116 - i * 98, 0, 1, 0, () => Art.wagon(g, r, ['#2f9fb0', '#f4b740', '#7a4fb0', '#5d9c59'][i]))); Art.loco(g); for (let i = 0; i < 5; i++) { const p = (t * .7 + i / 5) % 1; g.globalAlpha = (1 - p) * .85; Art.el(g, '#fff8ec', 40 - p * 110, -94 - p * 60, 8 + p * 24); } g.globalAlpha = 1; Art.at(g, -58, -101, .2, 0, () => 0); g.restore();
+    requestAnimationFrame(frame); if (!bg || Bake.on) return; t = calm.matches ? 0 : t / 1000; g.drawImage(bg, 0, 0);
+    if (mode === 'town') town(t);
+    else if (mode === 'map') { const [x, y] = moving ? moving.pos() : Art.spot(W, H, s.at), f = !!(moving && moving.left); Art.stand(g, Art.loco(34), x / z, y / z + 2, f); if (!calm.matches) smoke(x / z + (f ? -9 : 9), y / z - 20, t, 3, 2); }
+    else {
+      const w = cv.width, x = calm.matches ? w / 2 + 90 : mod(t * 24, w + 420) - 50; for (let i = 0; i < 4; i++) Art.draw(g, Art.cloud(i % 3), mod(i * w / 3 + t * (3 + i), w + 100) - 90, 6 + i * 31 % 70);
+      ['rose', 'lemon', 'mint', 'sprinkle'].forEach((r, i) => Art.stand(g, Art.wagon(r, ['#2f9fb0', '#f4b740', '#7a4fb0', '#5d9c59'][i]), x - 56 - i * 47, track)); Art.stand(g, Art.loco(), x, track); smoke(x + 17, track - 42, t * 1.6, 5, 5);
     }
   }
 
@@ -59,7 +55,7 @@
     if (mode === 'town') {
       const own = s.bak[s.at], c = TOWN[s.at].bakery, o = s.orders.find(o => o.t === s.at);
       const st = { market: ['Market', Sim.forSale(s).length ? 'Recipe for sale' : ''], cafe: [TOWN[s.at].cafe, s.offers[s.at] ? 'Order waiting' : o ? 'Expecting an order' : ''], bakery: own ? ['Bakery', own.r ? Sim.canMake(s, own.r) ? `${Sim.perDay(own)} a day` : 'Out of ingredients' : 'Not baking yet', !own.r || !Sim.canMake(s, own.r)] : ['Bakery', fmt(c || 0)], station: ['Station', ''] };
-      $('#signs').innerHTML = L.filter(b => b.id !== 'bakery' || own || c).map(b => `<button data-go="${b.id}" style="left:${b.x}px;top:${sceneTop + b.y + 4 * b.s}px;--w:${170 * b.s}px;--h:${150 * b.s}px">${st[b.id][0]}${st[b.id][1] ? `<small class="${st[b.id][2] ? 'warn' : ''}">${st[b.id][1]}</small>` : ''}</button>`).join('');
+      const tall = L[0].y !== L[2].y || L[0].y !== L[3].y; $('#signs').innerHTML = L.filter(b => b.id !== 'bakery' || own || c).map(b => `<button data-go="${b.id}" style="left:${b.x * z}px;top:${sceneTop + (b.y + 23) * z}px;--w:${104 * z}px;--h:${(tall ? Math.min(126, L[2].y - L[0].y - 2 - 56 / z) : 126) * z}px">${st[b.id][0]}${st[b.id][1] ? `<small class="${st[b.id][2] ? 'warn' : ''}">${st[b.id][1]}</small>` : ''}</button>`).join('');
       // a long name must not leave the screen on a phone
       for (const b of $('#signs').children) { const r = b.offsetWidth / 2 + 6, x = parseFloat(b.style.left); b.style.left = Math.max(r, Math.min(W - r, x)) + 'px'; }
     } else {
@@ -175,7 +171,7 @@
   function talk(lines, done) { talking = { lines, i: 0, done }; show('#talk', true); say(); }
   function say() { const [w, t] = talking.lines[talking.i], first = talking.i === 0; $('#who').textContent = WHO[w]; $('#words').textContent = t; talking.who = w; talking.t0 = performance.now(); show('#bSkip', talking.i < talking.lines.length - 1); $('#bNext').textContent = talking.i < talking.lines.length - 1 ? 'Next' : 'Right you are'; Snd.fx(first ? 'bell' : 'page'); requestAnimationFrame(() => $('#bNext').focus({ preventScroll: true })); mouth(); }
   const fc = $('#face').getContext('2d');
-  function mouth() { if (!talking) return; const t = (performance.now() - talking.t0) / 1000, n = $('#words').textContent.length / 28; fc.setTransform(2.040, 0, 0, 2.040, 0, 0); fc.clearRect(0, 0, 200, 200); const on = t < n && !calm.matches; fc.save(); fc.translate(0, on ? Math.sin(t * 7) * 1.500 + 2 : 2); Art.person(fc, talking.who, on ? Math.max(0, Math.sin(t * 15)) : 0); fc.restore(); if (on) requestAnimationFrame(mouth); }
+  function mouth() { if (!talking) return; const t = (performance.now() - talking.t0) / 1000, on = t < $('#words').textContent.length / 28 && !calm.matches; fc.clearRect(0, 0, 64, 64); fc.drawImage(Art.face(talking.who, on && Math.sin(t * 15) > 0 ? 1 : 0), 0, on && Math.sin(t * 7) > 0 ? 1 : 0); if (on) requestAnimationFrame(mouth); }
   function next(skip) { if (!talking) return; if (!skip && talking.i < talking.lines.length - 1) { talking.i++; say(); return; } const d = talking.done; talking = null; show('#talk', false); d(); }
   function story(hand) {
     if (!s || talking || mode === 'home' || moving) return;
@@ -224,6 +220,8 @@
     if (k === 'tab' && t) { const f = [...$(t).querySelectorAll('button:not(:disabled),a[href]')].filter(x => x.offsetParent); if (!f.length) return; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && (i < 0 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); } }
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (s) keep(); if (Bake.on && $('#pause').hidden) pause(true); } });
-  new ResizeObserver(size).observe($('#game')); labels(); go('home'); raf = requestAnimationFrame(frame); if (document.fonts) document.fonts.ready.then(() => { place(); });
+  labels(); go('home'); requestAnimationFrame(frame);
+  // The sign and the small lettering are drawn with the page's fonts, so wait for those, but not for long.
+  const ready = Promise.all(['700 20px Oleo', '700 20px Jersey'].map(f => document.fonts.load(f))).catch(() => 0); Promise.race([ready, new Promise(f => setTimeout(f, 2500))]).then(() => new ResizeObserver(size).observe($('#game')));
   if (location.hostname === '127.0.0.1') window.__cj = { get s() { return s; }, set s(v) { s = v; }, go, story, keep, get bake() { return Bake.state; }, press: Bake.press };
 })();

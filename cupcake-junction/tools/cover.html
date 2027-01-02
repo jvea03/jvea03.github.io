@@ -1,20 +1,16 @@
 <!doctype html>
 <meta charset="utf-8"><title>Cupcake Junction cover</title>
-<style>body{margin:0}canvas{display:block;width:1200px;height:900px}</style>
-<canvas id="c" width="1200" height="900"></canvas>
-<script src="../js/data.js"></script><script src="../js/art.js"></script>
+<style>@font-face{font-family:Oleo;src:url(../fonts/oleo.woff2);font-weight:700}body{margin:0}canvas{display:block;width:1200px;height:900px;image-rendering:pixelated}</style>
+<canvas id="c" width="300" height="225"></canvas>
+<script src="../js/data.js"></script><script src="../js/shapes.js"></script><script src="../js/art.js"></script>
 <script>
-// Draws the 1200x900 arcade cover: Biscuit the cat and one enormous cupcake on a rail wagon.
-const g = document.getElementById('c').getContext('2d'), T = Math.PI * 2;
-g.fillStyle = '#f9a96f'; g.fillRect(0, 0, 1200, 900);
-for (let i = 0; i < 28; i += 2) Art.poly(g, '#fbc994', 640, 520, 640 + Math.cos(i / 28 * T) * 1100, 520 + Math.sin(i / 28 * T) * 1100, 640 + Math.cos((i + 1) / 28 * T) * 1100, 520 + Math.sin((i + 1) / 28 * T) * 1100);
-Art.el(g, '#fff0c0', 640, 450, 400);
-Art.hill(g, '#c9705f', 150, 900, 620, 340); Art.hill(g, '#b85a63', 1100, 900, 620, 380);
-Art.at(g, 1085, 672, 1.15, 0, () => Art.LAND.meringue(g)); Art.at(g, 105, 690, 1.2, 0, () => Art.LAND.pip(g));
-Art.hill(g, '#7fa860', 200, 920, 760, 250); Art.hill(g, '#6b9a55', 1000, 920, 760, 250);
-g.fillStyle = '#8fbf63'; g.fillRect(0, 800, 1200, 100); Art.rr(g, '#6b3a4a', 0, 850, 1200, 13); for (let x = -10; x < 1200; x += 62) Art.rr(g, '#8a5a30', x, 861, 30, 18, 4);
-Art.at(g, 600, 850, 5.9, 0, () => { for (const x of [-60, -22, 22, 60]) { Art.el(g, '#2b1a24', x, -10, 10); Art.el(g, '#f4b740', x, -10, 4); } Art.rr(g, '#3b1633', -86, -24, 172, 8, 2); Art.rr(g, '#2f9fb0', -80, -40, 160, 17, 4); Art.rr(g, '#1f7f8f', 30, -40, 50, 17, 4); });
-Art.at(g, 740, 400, 5.5, .04, () => Art.cupcake(g, 'straw'));
-Art.at(g, 120, 196, 2.25, 0, () => Art.cat(g, .55));
-window.webp = () => document.getElementById('c').toDataURL('image/webp', .9);
+// Draws the arcade cover at 300x225 dots: Biscuit the cat and one enormous cupcake riding through the hills.
+const A = Art, g = document.getElementById('c').getContext('2d');
+document.fonts.load('700 20px Oleo').then(() => {
+  const y = A.title(g, 300, 225); A.draw(g, A.cloud(0), 6, 10); A.draw(g, A.cloud(1), 212, 34); A.draw(g, A.cloud(2), 96, 2);
+  A.R(g, '#3b1633', 104, y - 18, 190, 5); A.R(g, '#1f7f8f', 108, y - 30, 182, 13); A.R(g, '#2f9fb0', 108, y - 30, 182, 10); A.R(g, '#6fcbd4', 108, y - 30, 182, 2); for (let x = 114; x < 290; x += 22) A.R(g, '#f4b740', x, y - 26, 3, 3);
+  for (const x of [126, 158, 240, 272]) { A.disc(g, '#2b1a24', x, y - 9, 10); A.disc(g, '#5f4a66', x, y - 9, 7); A.disc(g, '#f4b740', x, y - 9, 3); } A.stand(g, A.cake('straw', 168), 199, y - 29);
+  A.stand(g, A.cat(112, .55), 58, y + 10); window.done = 1;
+});
+window.webp = () => { const o = A.make(1200, 900), q = o.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(g.canvas, 0, 0, 1200, 900); return o.toDataURL('image/webp', .9); };
 </script>

@@ -124,7 +124,7 @@ Its source is the `hunt-and-peck` folder of the private `browser-games` reposito
 
 ## Update Cupcake Junction
 
-Its source is the `cupcake-junction` folder here. `js/data.js` holds the towns, recipes and story, and `js/sim.js` the rules. After changing either, run `node cupcake-junction/tools/check.js` (a few seconds): bots work the baking line and play the whole story. `tools/cover.html` draws the cover. Raise the `?v=` numbers in `index.html` after a change. `games.js` reads the recipes ever baked, `b`, and the chapters finished, `c`, in its save key `cupcake-junction-1`. Both outlast a new game.
+Its source is the `cupcake-junction` folder here. `js/data.js` holds the towns, recipes and story, and `js/sim.js` the rules. After changing either, run `node cupcake-junction/tools/check.js` (a few seconds): bots work the baking line and play the whole story. The art is pixel art made in code: `js/shapes.js` has the smooth drawings and `js/art.js` cuts them down to dots and paints the towns, map and menu frames. `tools/cover.html` draws the cover. Raise the `?v=` numbers in `index.html` after a change. `games.js` reads the recipes ever baked, `b`, and the chapters finished, `c`, in its save key `cupcake-junction-1`. Both outlast a new game.
 
 ## Update Hotel Nope
 

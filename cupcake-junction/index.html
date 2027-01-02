@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#3b1633">
+<meta name="theme-color" content="#4a2014">
 <title>Cupcake Junction: Cupcake Shop Tycoon | Free Online Game</title>
 <meta name="description" content="Run a railway bakery. Buy ingredients, work the baking line, invent recipes and sell cupcakes in eight towns. A free cupcake trading game with a story.">
 <link rel="canonical" href="https://jvea03.github.io/cupcake-junction/">
@@ -31,7 +31,7 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
 #lga-about a{color:#1a5fae}
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M7 17h18l-3 12H10z' fill='%23d6275b'/%3E%3Cpath d='M5 18c-3-5 1-8 4-8 0-5 5-8 8-7 3 0 5 3 5 6 4 0 7 4 5 9z' fill='%23ffd25e'/%3E%3Ccircle cx='16' cy='4' r='3' fill='%23a3245c'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 <script src="/games/info.js" defer></script>
 <script src="/games/analytics.js" defer></script>
 <script src="/games/kit/littleguy.js" defer></script>
@@ -43,7 +43,7 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
 
   <main id="home">
     <a class="back" href="/games/">&lsaquo; Arcade</a>
-    <h1><span>Cupcake</span> <span>Junction</span></h1>
+    <h1><img id="logo" alt="Cupcake Junction" width="324" height="177" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></h1>
     <p>Bake them, box them, and sell them all the way down the line.</p>
     <div class="go"><button class="cta" id="bPlay">Play</button><button class="plain" id="bNew" hidden>New game</button><button class="plain" id="bHow">How to play</button></div>
   </main>
@@ -66,7 +66,7 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
 
   <div class="sheet" id="pop" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="ph"><header><h2 id="ph" tabindex="-1"></h2></header><div class="body"></div></div></div>
 
-  <div id="talk" role="dialog" aria-modal="true" aria-labelledby="who" hidden><div><canvas id="face" width="408" height="408" aria-hidden="true"></canvas><h2 id="who"></h2><p id="words" aria-live="polite"></p><div class="row"><button class="plain" id="bSkip">Skip</button><button class="cta" id="bNext">Next</button></div></div></div>
+  <div id="talk" role="dialog" aria-modal="true" aria-labelledby="who" hidden><div><canvas id="face" width="64" height="64" aria-hidden="true"></canvas><h2 id="who"></h2><p id="words" aria-live="polite"></p><div class="row"><button class="plain" id="bSkip">Skip</button><button class="cta" id="bNext">Next</button></div></div></div>
 
   <div class="sheet" id="pause" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="pz"><header><h2 id="pz" tabindex="-1">Paused</h2></header><div class="body">
     <div class="row"><button class="cta" id="bBack">Keep playing</button><button class="plain" id="bQuit" hidden>Leave this shift</button><button class="plain" id="bSfx"></button><button class="plain" id="bMus"></button><button class="plain" id="bHow2">How to play</button><button class="plain" id="bHome">Main menu</button></div>
@@ -84,12 +84,13 @@ html.lga-seo,html.lga-seo body{height:auto!important;min-height:100%;overflow-x:
   <div id="toasts" role="status" aria-live="polite"></div>
   <noscript>Cupcake Junction needs JavaScript.</noscript>
 </div>
-<script src="js/data.js?v=1"></script>
-<script src="js/sim.js?v=1"></script>
-<script src="js/art.js?v=1"></script>
-<script src="js/sound.js?v=1"></script>
-<script src="js/bake.js?v=1"></script>
-<script src="js/game.js?v=1"></script>
+<script src="js/data.js?v=2"></script>
+<script src="js/sim.js?v=2"></script>
+<script src="js/shapes.js?v=2"></script>
+<script src="js/art.js?v=2"></script>
+<script src="js/sound.js?v=2"></script>
+<script src="js/bake.js?v=2"></script>
+<script src="js/game.js?v=2"></script>
 </div>
 <section id="lga-about">
 <img src="https://jvea03.github.io/games/art/cupcake.webp" alt="Cupcake Junction cover art" width="1200" height="900">

@@ -1,267 +1,269 @@
-// All the pictures, drawn in code like old railway posters: flat shapes, a light side and a shaded side, no outlines.
+// Pixel art. Everything is drawn on small canvases, one dot at a time, and the page blows them up with hard edges.
+// Small things start as the smooth drawings in shapes.js and are cut down to a few colors, shaded and outlined here.
 const Art = (() => {
-  const { TOWN, REC, RAIL } = DATA, TAU = Math.PI * 2;
-  const P = (g, c, f) => { g.fillStyle = c; g.beginPath(); f(g); g.fill(); };
-  const poly = (g, c, ...a) => P(g, c, () => { for (let i = 0; i < a.length; i += 2) g.lineTo(a[i], a[i + 1]); g.closePath(); });
-  const el = (g, c, x, y, rx, ry = rx, r = 0) => P(g, c, () => g.ellipse(x, y, rx, ry, r, 0, TAU));
-  const rr = (g, c, x, y, w, h, r = 0) => P(g, c, () => g.roundRect(x, y, w, h, r));
-  const ln = (g, c, w, ...a) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.beginPath(); for (let i = 0; i < a.length; i += 2) g.lineTo(a[i], a[i + 1]); g.stroke(); };
-  const arc = (g, c, w, x, y, r, a, b) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, r, a, b); g.stroke(); };
-  const at = (g, x, y, s, r, f) => { g.save(); g.translate(x, y); g.scale(s, s); g.rotate(r || 0); f(); g.restore(); };
-  // Shade everything a shape covers on its right side.
-  const shade = (g, f, x, a = .16) => { g.save(); g.beginPath(); f(g); g.clip(); g.fillStyle = `rgba(59,22,51,${a})`; g.fillRect(x, -400, 800, 800); g.restore(); };
-  const INK = '#3b1633';
+  const S = Shapes, { TOWN, RAIL, REC } = DATA, { FACE, TAU } = S;
+  // ---------- colors and dots ----------
+  const rgb = c => { const n = parseInt(c.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }, hex = a => '#' + a.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
+  const mixc = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), NIGHT = [44, 16, 62], SUN = [255, 244, 184];
+  const dark = (c, t) => hex(mixc(rgb(c), NIGHT, t)), lite = (c, t) => hex(mixc(rgb(c), SUN, t));
+  const ramps = {}; const ramp = c => ramps[c] ||= [dark(c, .52), dark(c, .26), c, lite(c, .3), lite(c, .58)];   // shadows lean purple, lights lean yellow
+  const hash = (x, y, s = 0) => { let h = (x * 374761393 + y * 668265263 + s * 2147483647) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+  const noise = (x, y, s) => { const a = Math.floor(x), b = Math.floor(y), f = x - a, g = y - b, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return (hash(a, b, s) * (1 - u) + hash(a + 1, b, s) * u) * (1 - v) + (hash(a, b + 1, s) * (1 - u) + hash(a + 1, b + 1, s) * u) * v; };
+  const make = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+  const R = (g, c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  const disc = (g, c, x, y, r, ry = r) => { for (let j = -Math.ceil(ry); j <= ry; j++) { const w = Math.round(r * Math.sqrt(Math.max(0, 1 - j * j / (ry * ry + .1)))); if (w) R(g, c, x - w, y + j, w * 2, 1); } };
+  const line = (g, c, x0, y0, x1, y1, w = 1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) R(g, c, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, w, w); };
 
-  // ---------- ingredients, in a 100 by 100 box round 0,0 ----------
-  const leaf = (g, x, y, r, c = '#4f9a5b', s = 1) => at(g, x, y, s, r, () => { P(g, c, () => { g.moveTo(0, 0); g.quadraticCurveTo(12, -12, 26, 0); g.quadraticCurveTo(12, 12, 0, 0); }); });
-  const fruit = (g, c, x, y, r) => { el(g, c, x, y, r); shade(g, () => g.arc(x, y, r, 0, TAU), x + r * .25); el(g, '#ffffff99', x - r * .35, y - r * .4, r * .2, r * .14, -.6); };
-  const nut = (g, x, y, r, c) => at(g, x, y, 1, r, () => { el(g, c, 0, 0, 22, 15); ln(g, '#00000030', 3, -18, 0, -8, -5, 0, 2, 9, -4, 18, 0); });
-  const blossom = (g, x, y, s, c = '#e0557f', d = '#b93261') => at(g, x, y, s, 0, () => { for (let i = 0; i < 5; i++) { const a = i * TAU / 5 - 1.57; el(g, i % 2 ? c : '#ee7397', Math.cos(a) * 15, Math.sin(a) * 15, 16); } el(g, d, 0, 0, 14); arc(g, '#ff9db9', 4, 0, 0, 8, 0, 4.4); });
-  const pepper = g => { P(g, '#e0352b', () => { g.moveTo(-22, -24); g.quadraticCurveTo(22, -34, 24, 2); g.quadraticCurveTo(24, 30, -14, 40); g.quadraticCurveTo(6, 20, -2, 2); g.quadraticCurveTo(-8, -10, -22, -24); }); ln(g, '#ff8a70', 4, 8, -14, 14, 0, 12, 12); ln(g, '#4f9a5b', 8, -14, -26, -22, -40); el(g, '#4f9a5b', -10, -24, 13, 7, .3); };
-  const DRAW = {
-    batter(g) { P(g, '#8ecae0', () => { g.moveTo(-40, -8); g.lineTo(40, -8); g.quadraticCurveTo(38, 34, 0, 36); g.quadraticCurveTo(-38, 34, -40, -8); }); shade(g, () => { g.moveTo(-40, -8); g.lineTo(40, -8); g.quadraticCurveTo(38, 34, 0, 36); g.quadraticCurveTo(-38, 34, -40, -8); }, 10); el(g, '#f6d68a', 0, -8, 40, 11); el(g, '#fbe7b2', -8, -10, 20, 5); ln(g, '#b9824c', 7, 10, -12, 32, -40); P(g, '#f6d68a', () => { g.moveTo(-34, -5); g.quadraticCurveTo(-30, 18, -24, 8); g.quadraticCurveTo(-20, 0, -16, 0); }); },
-    butter(g) { rr(g, '#c9dfe8', -42, 16, 84, 10, 5); poly(g, '#ffe28a', -32, -8, 12, -8, 12, 18, -32, 18); poly(g, '#f2c250', 12, -8, 32, -20, 32, 6, 12, 18); poly(g, '#fff0b8', -32, -8, -12, -20, 32, -20, 12, -8); ln(g, '#e0aa3a', 2, -16, -6, -16, 16); },
-    sprinkles(g) { rr(g, '#f3f7fa', -22, -20, 44, 56, 8); shade(g, () => g.roundRect(-22, -20, 44, 56, 8), 6, .12); rr(g, '#d6275b', -25, -36, 50, 18, 6); const c = ['#d6275b', '#2f9fb0', '#f4b740', '#7a4fb0', '#5d9c59']; for (let i = 0; i < 20; i++) at(g, -15 + (i * 37 % 31), -10 + (i * 23 % 41), 1, i, () => rr(g, c[i % 5], -5, -2, 10, 4, 2)); },
-    straw(g) { P(g, '#e5304d', () => { g.moveTo(0, 40); g.bezierCurveTo(-50, 10, -38, -26, 0, -20); g.bezierCurveTo(38, -26, 50, 10, 0, 40); }); shade(g, () => { g.moveTo(0, 40); g.bezierCurveTo(-50, 10, -38, -26, 0, -20); g.bezierCurveTo(38, -26, 50, 10, 0, 40); }, 10); for (const [x, y] of [[-20, -4], [-4, -6], [12, -4], [-14, 10], [4, 9], [20, 8], [-4, 24]]) el(g, '#ffd98a', x, y, 2.4, 3.6); for (const r of [.3, 1.2, 2, 2.9, 4.7]) leaf(g, 0, -20, r, '#4f9a5b', r === 4.7 ? .7 : .95); },
-    lemon(g) { at(g, 0, 2, 1, -.5, () => { const f = () => { g.moveTo(-44, 0); g.quadraticCurveTo(-34, -6, -28, -16); g.bezierCurveTo(-10, -34, 18, -32, 30, -14); g.quadraticCurveTo(36, -5, 44, 0); g.quadraticCurveTo(36, 6, 30, 15); g.bezierCurveTo(16, 33, -12, 33, -28, 16); g.quadraticCurveTo(-34, 7, -44, 0); }; P(g, '#ffd93b', f); g.save(); g.beginPath(); f(); g.clip(); el(g, '#eeb51e', 10, 24, 44, 18); g.restore(); el(g, '#fff3a8', -10, -14, 9, 5, -.4); }); leaf(g, 30, -24, -.3); },
-    blue(g) { fruit(g, '#5a62c4', -16, 8, 22); fruit(g, '#6d76d8', 18, 12, 20); fruit(g, '#4a51ad', 2, -16, 20); for (const [x, y] of [[-16, 8], [18, 12], [2, -16]]) for (let i = 0; i < 5; i++) { const a = i * TAU / 5; ln(g, '#2c3180', 3, x + Math.cos(a) * 2, y + Math.sin(a) * 2, x + Math.cos(a) * 7, y + Math.sin(a) * 7); } },
-    salt(g) { poly(g, '#3c86b8', -28, -14, 28, -14, 22, 38, -22, 38); poly(g, '#2c6b97', 6, -14, 28, -14, 22, 38, 6, 38); P(g, '#ffffff', () => { g.moveTo(-28, -14); g.quadraticCurveTo(0, -48, 28, -14); }); for (const [x, y] of [[-10, -22], [6, -28], [12, -18]]) rr(g, '#d5e6ee', x, y, 5, 5, 1); P(g, '#fff', () => { g.moveTo(-12, 12); g.quadraticCurveTo(-6, 4, 0, 12); g.quadraticCurveTo(6, 20, 12, 12); g.lineTo(12, 18); g.quadraticCurveTo(6, 26, 0, 18); g.quadraticCurveTo(-6, 10, -12, 18); }); },
-    coffee(g) { const b = (x, y, r, c) => at(g, x, y, 1, r, () => { el(g, c, 0, 0, 24, 17); g.strokeStyle = '#2a1410'; g.lineWidth = 4; g.beginPath(); g.moveTo(-20, 2); g.bezierCurveTo(-6, -12, 6, 12, 20, -2); g.stroke(); }); b(-12, 16, .5, '#6b3d22'); b(16, 8, -.9, '#7d4a2b'); b(-4, -18, -.2, '#8c5632'); },
-    caramel(g) { const c = (x, y, k) => { poly(g, k[0], x - 20, y - 8, x + 4, y - 2, x + 4, y + 20, x - 20, y + 14); poly(g, k[1], x + 4, y - 2, x + 22, y - 12, x + 22, y + 10, x + 4, y + 20); poly(g, k[2], x - 20, y - 8, x - 2, y - 18, x + 22, y - 12, x + 4, y - 2); }; c(-16, 12, ['#d98a34', '#b36a20', '#f0ae58']); c(20, 16, ['#d98a34', '#b36a20', '#f0ae58']); c(2, -12, ['#e39640', '#bd7326', '#f6ba66']); },
-    cheese(g) { P(g, '#7fb6d9', () => { g.moveTo(-36, -6); g.lineTo(36, -6); g.lineTo(30, 32); g.quadraticCurveTo(0, 40, -30, 32); }); shade(g, () => { g.moveTo(-36, -6); g.lineTo(36, -6); g.lineTo(30, 32); g.lineTo(-30, 32); }, 10, .12); el(g, '#fffaf0', 0, -8, 36, 12); P(g, '#fff', () => { g.moveTo(-22, -10); g.bezierCurveTo(-20, -34, 4, -38, 8, -26); g.bezierCurveTo(26, -28, 28, -14, 20, -8); }); el(g, '#e9dfd0', 6, -14, 12, 4); el(g, '#fff', 0, 14, 15, 9); P(g, '#5d9c59', () => g.ellipse(0, 14, 8, 4, -.5, 0, TAU)); },
-    carrot(g) { at(g, -4, 6, 1, .6, () => { P(g, '#f08a2c', () => { g.moveTo(-15, -20); g.quadraticCurveTo(0, -28, 15, -20); g.quadraticCurveTo(12, 16, 0, 42); g.quadraticCurveTo(-12, 16, -15, -20); }); poly(g, '#d66f17', 3, -23, 15, -20, 11, 8, 0, 42); ln(g, '#c9640f', 2.5, -12, -8, -4, -8); ln(g, '#c9640f', 2.5, -6, 8, 2, 8); for (const r of [-2.3, -1.9, -1.5, -1.1, -.7]) leaf(g, 0, -22, r, r === -1.5 ? '#6cb36a' : '#4f9a5b', .95); }); },
-    walnut(g) { nut(g, -12, 12, -.4, '#b9824c'); nut(g, 16, 6, .6, '#a5703d'); nut(g, -2, -16, .1, '#cc9660'); },
-    honey(g) { rr(g, '#f2a81d', -28, -20, 56, 56, 16); shade(g, () => g.roundRect(-28, -20, 56, 56, 16), 8, .14); rr(g, '#8a4b1f', -24, -34, 48, 14, 5); rr(g, '#fff4d2', -28, 0, 56, 22, 2); at(g, 0, 11, .5, 0, () => bee(g)); el(g, '#ffffff88', -18, -8, 4, 8); },
-    cherry(g) { g.strokeStyle = '#6b8f3a'; g.lineWidth = 4; g.beginPath(); g.moveTo(-16, 12); g.quadraticCurveTo(-10, -20, 14, -36); g.quadraticCurveTo(14, -10, 20, 14); g.stroke(); fruit(g, '#b81638', -17, 18, 18); fruit(g, '#d01f45', 20, 20, 18); leaf(g, 14, -34, .5); },
-    cocoa(g) { P(g, '#a04f2a', () => { g.moveTo(0, -40); g.quadraticCurveTo(34, -18, 24, 16); g.quadraticCurveTo(16, 36, 0, 40); g.quadraticCurveTo(-30, 30, -28, -2); g.quadraticCurveTo(-26, -28, 0, -40); }); el(g, '#f3dcc0', 0, 2, 15, 29); for (const [x, y] of [[-6, -14], [6, -8], [-6, 2], [6, 8], [-4, 18]]) el(g, '#5b2f1b', x, y, 7, 6, .4); },
-    mint(g) { const l = (x, y, r, s, c) => at(g, x, y, s, r, () => { P(g, c, () => { g.moveTo(0, 0); g.quadraticCurveTo(20, -24, 46, 0); g.quadraticCurveTo(20, 24, 0, 0); }); ln(g, '#2c7d5f', 2.5, 4, 0, 40, 0); ln(g, '#2c7d5f', 2, 16, 0, 24, -8); ln(g, '#2c7d5f', 2, 16, 0, 24, 8); }); l(0, 30, -1.57, 1.3, '#58c39a'); l(0, 20, -2.7, 1, '#3da57f'); l(0, 20, -.45, 1, '#3da57f'); },
-    mallow(g) { const m = (x, y, c, r) => at(g, x, y, 1, r, () => { rr(g, c, -18, -14, 36, 30, 9); el(g, '#fff', 0, -12, 18, 7); shade(g, () => g.roundRect(-18, -14, 36, 30, 9), 6, .1); }); m(-16, 16, '#ffe9ee', -.1); m(20, 14, '#fff6ea', .15); m(2, -14, '#ffd3df', .05); },
-    coconut(g) { el(g, '#7a4a2c', -4, 0, 36); shade(g, () => g.arc(-4, 0, 36, 0, TAU), 8, .2); el(g, '#fffdf6', 4, 4, 28, 27, -.3); el(g, '#dff0ee', 6, 6, 19, 18, -.3); for (let i = 0; i < 6; i++) ln(g, '#9a6540', 2, -34 + i * 3, -14 + i * 2, -28 + i * 3, -20 + i * 2); },
-    banana(g) { const b = (c, d, k) => P(g, c, () => { g.moveTo(-30, -26); g.quadraticCurveTo(-26 + d, 26, 34, 24 - k); g.quadraticCurveTo(38, 30 - k, 32, 34 - k); g.quadraticCurveTo(-40 + d, 48 - k, -36, -24); }); b('#f2bd24', 0, 0); b('#ffd84a', 8, 10); rr(g, '#8a5a24', -38, -36, 10, 14, 3); el(g, '#8a5a24', 33, 27, 4, 5); },
-    vanilla(g) { ln(g, '#4a2a1c', 7, -30, 34, -12, 4, 18, -30); ln(g, '#6b4029', 7, -16, 38, 4, 8, 30, -22); at(g, -6, -10, 1, 0, () => { for (let i = 0; i < 5; i++) { const a = i * TAU / 5 - 1.57; el(g, i % 2 ? '#fff6d8' : '#ffeeb4', Math.cos(a) * 14, Math.sin(a) * 14, 14, 8, a); } el(g, '#f4b740', 0, 0, 7); }); },
-    ginger(g) { const c = '#d9a566'; el(g, c, -6, 8, 30, 17, -.2); el(g, c, 20, -10, 14, 20, .5); el(g, c, -22, -12, 11, 16, -.5); el(g, c, 8, 28, 10, 12, -.4); el(g, '#f4d79a', 27, -25, 8, 5, .6); ln(g, '#b67c3e', 2.5, -18, 2, -14, 16); ln(g, '#b67c3e', 2.5, -2, -2, 2, 14); ln(g, '#b67c3e', 2.5, 14, -12, 24, -6); },
-    chilli: pepper,
-    pist(g) { const n = (x, y, r) => at(g, x, y, 1, r, () => { el(g, '#ecd6ab', 0, 0, 23, 15); el(g, '#9cc45a', 2, -4, 17, 8); P(g, '#dcc08c', () => { g.ellipse(0, 1, 23, 14, 0, .1, Math.PI - .1); }); }); n(-14, 15, .3); n(17, 10, -.5); n(0, -17, -.1); },
-    saffron(g) { for (let i = 0; i < 6; i++) { const a = i * TAU / 6 - 1.57; at(g, 0, 4, 1, a, () => el(g, i % 2 ? '#9a6bd0' : '#b48be2', 22, 0, 21, 11)); } for (const a of [-2.1, -1.57, -1]) ln(g, '#f2581e', 5, 0, 4, Math.cos(a) * 30, 4 + Math.sin(a) * 30); el(g, '#ffd25e', 0, 4, 6); },
-    rose(g) { blossom(g, 0, -4, 1.15); leaf(g, 14, 22, .5); leaf(g, -14, 22, 2.6); },
-  };
-  function bee(g) { el(g, '#ffffffcc', -6, -16, 9, 14, -.5); el(g, '#ffffffcc', 8, -16, 9, 14, .4); el(g, '#ffc72e', 0, 0, 20, 14); g.save(); g.beginPath(); g.ellipse(0, 0, 20, 14, 0, 0, TAU); g.clip(); g.fillStyle = INK; g.fillRect(-4, -20, 7, 40); g.fillRect(9, -20, 6, 40); g.restore(); el(g, INK, -12, -2, 2.5); }
-
-  // ---------- cupcakes, in the same box ----------
-  const TOP = {
-    sprinkles(g) { const c = ['#d6275b', '#2f9fb0', '#f4b740', '#7a4fb0']; [[-24, 0, .4], [-8, -6, 1.3], [10, 0, -.3], [25, 2, .8], [-15, -17, -.6], [3, -18, .9], [16, -14, 2], [-3, -30, .2], [6, -38, 1.2], [-28, 10, 1.5], [2, 7, .1]].forEach(([x, y, r], i) => at(g, x, y, 1, r, () => rr(g, c[i % 4], -5, -2, 10, 4, 2))); },
-    straw(g) { at(g, 0, -36, .44, .15, () => DRAW.straw(g)); }, lemon(g) { at(g, 2, -36, .9, .2, () => { P(g, '#ffd93b', () => g.arc(0, 4, 17, Math.PI, 0)); P(g, '#fff8d0', () => g.arc(0, 4, 13.5, Math.PI, 0)); P(g, '#ffe56b', () => g.arc(0, 3, 11, Math.PI, 0)); for (const a of [-2.1, -1.57, -1.05]) ln(g, '#fff8d0', 2, 0, 3, Math.cos(a) * 11, 3 + Math.sin(a) * 11); }); },
-    blue(g) { fruit(g, '#5a62c4', -9, -32, 9); fruit(g, '#6d76d8', 8, -31, 9); fruit(g, '#4a51ad', 0, -42, 9); }, bean(g) { at(g, 0, -37, .5, .5, () => { el(g, '#4a2619', 0, 0, 24, 17); ln(g, '#c99a6b', 4, -18, 2, -5, -4, 5, 4, 18, -2); }); at(g, -18, -8, .28, 0, () => el(g, '#4a2619', 0, 0, 24, 17)); at(g, 18, -4, .28, .8, () => el(g, '#4a2619', 0, 0, 24, 17)); },
-    drizzle(g) { ln(g, '#b3651c', 5, -30, 6, -20, -6, -10, 4, 2, -10, 12, 2, 24, -8, 30, 4); ln(g, '#b3651c', 4, -14, -20, -4, -28, 6, -18, 14, -24); for (const [x, y] of [[-8, -36], [2, -40], [8, -33], [-2, -32]]) rr(g, '#fff', x, y, 4, 4, 1); },
-    carrot(g) { at(g, 2, -36, .52, 0, () => DRAW.carrot(g)); }, bee(g) { at(g, 2, -38, .62, -.1, () => bee(g)); ln(g, '#e0951a', 4, -26, 4, -14, -4, 0, 4, 14, -4, 26, 4); },
-    shavings(g) { [[-18, -4, .5], [0, -12, -.4], [16, -2, .9], [-8, -26, 1.1], [8, -28, -.2], [0, -40, .5], [-26, 8, 0], [22, 8, .3]].forEach(([x, y, r]) => at(g, x, y, 1, r, () => rr(g, '#4a2619', -8, -2.5, 16, 5, 2.5))); },
-    flame(g) { rr(g, '#8a5a30', -18, -28, 36, 7, 3); P(g, '#f0592b', () => { g.moveTo(-13, -28); g.quadraticCurveTo(-16, -42, -2, -56); g.quadraticCurveTo(2, -46, 9, -48); g.quadraticCurveTo(17, -36, 11, -28); }); P(g, '#ffc72e', () => { g.moveTo(-6, -28); g.quadraticCurveTo(-7, -38, 1, -44); g.quadraticCurveTo(9, -36, 5, -28); }); },
-    mint(g) { leaf(g, 0, -32, -2.4, '#3da57f', 1.1); leaf(g, 0, -32, -.7, '#3da57f', 1.1); leaf(g, 0, -32, -1.57, '#58c39a', 1); }, cherry(g) { ln(g, '#6b8f3a', 3, 2, -42, 9, -56); fruit(g, '#c2183f', 0, -37, 12); },
-    coconut(g) { [[-24, 4, .4], [-10, -2, 1.3], [8, 2, -.3], [24, 4, .8], [-14, -17, -.6], [3, -16, .9], [15, -16, 2], [-3, -30, .2], [5, -37, 1.2]].forEach(([x, y, r]) => at(g, x, y, 1, r, () => rr(g, '#cfe9e4', -6, -1.8, 12, 3.600, 1.8))); at(g, 3, -44, 1, 0, () => { ln(g, '#d6275b', 2.500, 0, 12, 0, -2); P(g, '#f4b740', () => { g.moveTo(-15, 0); g.quadraticCurveTo(0, -20, 15, 0); }); P(g, '#d6275b', () => { g.moveTo(-5, 0); g.quadraticCurveTo(0, -18, 5, 0); }); }); },
-    split(g) { at(g, -2, -32, .5, -.2, () => DRAW.banana(g)); fruit(g, '#c2183f', 10, -40, 9); }, bird(g) { at(g, 0, -40, 1, 0, () => { P(g, '#22a7a0', () => { g.moveTo(-20, 8); g.quadraticCurveTo(-4, -12, 10, -4); g.quadraticCurveTo(10, 10, -8, 10); }); poly(g, '#d6275b', 2, 2, 12, 0, 6, 9); P(g, '#15807a', () => { g.moveTo(-6, 0); g.lineTo(-18, -18); g.quadraticCurveTo(2, -16, 4, 0); }); ln(g, INK, 2, 11, -3, 24, -7); el(g, INK, 6, -3, 1.6); }); },
-    cookie(g) { at(g, 0, -40, .8, .1, () => { const c = '#a4581f'; el(g, c, 0, -12, 11); rr(g, c, -8, -6, 16, 22, 7); ln(g, c, 9, -16, 0, 16, 0); ln(g, '#fff', 2, -5, -9, 0, -7, 5, -9); el(g, '#fff', -4, -14, 1.8); el(g, '#fff', 4, -14, 1.8); el(g, '#fff', 0, 4, 2); el(g, '#fff', 0, 10, 2); }); },
-    chilli(g) { at(g, 2, -36, .5, .2, () => pepper(g)); }, pist(g) { [[-20, 0], [-4, -6], [12, 0], [26, 6], [-12, -18], [6, -20], [-2, -34]].forEach(([x, y], i) => at(g, x, y, 1, i, () => poly(g, i % 2 ? '#6f9c35' : '#8dba4c', -5, -3, 4, -5, 6, 3, -3, 5))); at(g, 1, -44, .36, 0, () => blossom(g, 0, 0, 1)); },
-    rose(g) { at(g, 0, -38, .56, 0, () => { leaf(g, 14, 10, .3, '#4f9a5b', 1.1); leaf(g, -14, 10, 2.8, '#4f9a5b', 1.1); blossom(g, 0, 0, 1, '#c9285d', '#8e1741'); }); },
-    crown(g) { poly(g, '#f0a92a', -18, -26, -22, -50, -10, -40, 0, -56, 10, -40, 22, -50, 18, -26); poly(g, '#d68a12', 4, -26, 4, -50, 10, -40, 22, -50, 18, -26); el(g, '#d6275b', 0, -33, 4); el(g, '#2f9fb0', -11, -32, 3); el(g, '#2f9fb0', 11, -32, 3); },
-  };
-  const CASE = g => { g.moveTo(-32, 10); g.lineTo(32, 10); g.lineTo(23, 46); g.quadraticCurveTo(0, 50, -23, 46); g.closePath(); };
-  const FROST = g => { g.moveTo(-36, 12); g.bezierCurveTo(-46, -4, -34, -12, -28, -10); g.bezierCurveTo(-32, -24, -18, -28, -14, -24); g.bezierCurveTo(-14, -36, 2, -46, 5, -36); g.bezierCurveTo(8, -32, 16, -32, 16, -23); g.bezierCurveTo(30, -26, 32, -12, 28, -9); g.bezierCurveTo(44, -8, 44, 8, 36, 12); g.quadraticCurveTo(0, 22, -36, 12); };
-  // part: 1 case, 2 cake, 4 frosting, 8 topping
-  function cupcake(g, r, part = 15) {
-    const [cs, ck, fr, top] = REC[r].look;
-    if (part & 1) { P(g, cs, CASE); g.save(); g.beginPath(); CASE(g); g.clip(); for (let i = -3; i <= 3; i++) poly(g, '#ffffff38', i * 10 - 2, 8, i * 10 + 3, 8, i * 7.400 + 2, 50, i * 7.400 - 1, 50); g.fillStyle = '#3b163324'; g.fillRect(8, 0, 40, 60); g.restore(); }
-    if (part & 2) { P(g, ck, () => { g.moveTo(-32, 12); g.quadraticCurveTo(-34, -6, 0, -6); g.quadraticCurveTo(34, -6, 32, 12); }); }
-    if (part & 4) { P(g, fr, FROST); g.save(); g.beginPath(); FROST(g); g.clip(); g.fillStyle = '#3b163318'; g.beginPath(); g.moveTo(14, -50); g.bezierCurveTo(8, -20, 26, -10, 12, 20); g.lineTo(60, 20); g.lineTo(60, -50); g.fill(); g.strokeStyle = '#3b16331c'; g.lineWidth = 4; g.beginPath(); g.moveTo(-28, -9); g.quadraticCurveTo(0, 4, 28, -9); g.moveTo(-14, -24); g.quadraticCurveTo(2, -14, 16, -23); g.stroke(); el(g, '#ffffffa8', -24, -1, 6, 3, -.5); el(g, '#ffffffa8', -13, -17, 4, 2.500, -.5); g.restore(); }
-    if (part & 8) TOP[top](g);
-  }
-
-  // ---------- people, head and shoulders in 200 by 200 ----------
-  const FACE = {
-    penny: { skin: '#e7b48d', hair: '#e9e4dc', coat: '#24507a', trim: '#f4b740', hat: 'cap', tache: '#e9e4dc', bg: '#8fd6c8' },
-    plum: { skin: '#f0c6a4', hair: '#d9d3ea', coat: '#6b2d73', trim: '#ffd25e', style: 'bun', glasses: '#d6275b', bg: '#ffc9d8', pearls: 1 },
-    marrow: { skin: '#a86a42', hair: '#3a2a26', coat: '#f4b740', trim: '#fff', hat: 'sou', beard: '#3a2a26', bg: '#7cc3dd' },
-    olive: { skin: '#8a5536', hair: '#2b1a24', coat: '#3f6b57', trim: '#e0a92e', style: 'afro', chain: 1, bg: '#f1b48c' },
-    bram: { skin: '#f2c8a2', hair: '#c9692c', coat: '#fff6dc', trim: '#8a6a3a', hat: 'bee', bg: '#cfe08a', shy: 1 },
-    ingrid: { skin: '#f6d0b5', hair: '#f4d06a', coat: '#d9482b', trim: '#fff', hat: 'bobble', style: 'plaits', loud: 1, bg: '#b9dcf0' },
-    wanda: { skin: '#9c5f3a', hair: '#4b2a3c', coat: '#22a7a0', trim: '#ffd25e', style: 'long', flower: 1, bg: '#ffd9a0' },
-    zafira: { skin: '#b97a4a', hair: '#2b1a24', coat: '#a9431f', trim: '#ffd25e', hat: 'wrap', glasses: '#3b1633', bg: '#f6cf7d' },
-    otto: { skin: '#f3d3bf', hair: '#f3eef8', coat: '#a3245c', trim: '#ffe9a8', style: 'tower', pearls: 1, haughty: 1, bg: '#cdb7ec' },
-    beige: { skin: '#e9cdb0', hair: '#a58e70', coat: '#d3c1a1', trim: '#efe6d3', hat: 'bowler', tache: '#a58e70', grumpy: 1, mono: 1, bg: '#b9aa90' },
-  };
-  function person(g, who, talk = 0) {
-    const f = FACE[who], S = f.skin;
-    P(g, f.coat, () => { g.moveTo(18, 200); g.bezierCurveTo(20, 150, 60, 146, 100, 146); g.bezierCurveTo(140, 146, 180, 150, 182, 200); }); shade(g, () => { g.moveTo(18, 200); g.bezierCurveTo(20, 150, 60, 146, 100, 146); g.bezierCurveTo(140, 146, 180, 150, 182, 200); }, 112);
-    if (f.style === 'long') { P(g, f.hair, () => { g.moveTo(44, 90); g.bezierCurveTo(30, 20, 170, 20, 156, 90); g.bezierCurveTo(164, 130, 168, 150, 152, 168); g.lineTo(48, 168); g.bezierCurveTo(32, 150, 36, 130, 44, 90); }); }
-    if (f.style === 'afro') { el(g, f.hair, 100, 70, 62, 56); el(g, f.hair, 52, 92, 24); el(g, f.hair, 148, 92, 24); }
-    if (f.style === 'tower') { P(g, f.hair, () => { g.moveTo(52, 90); g.bezierCurveTo(30, 40, 60, -6, 104, 0); g.bezierCurveTo(150, 0, 168, 44, 148, 90); }); el(g, '#dcd3ea', 128, 30, 20, 28, .3); el(g, '#fff', 78, 34, 20, 26, -.3); el(g, f.hair, 48, 108, 12, 18); el(g, f.hair, 152, 108, 12, 18); }
-    if (f.style === 'bun') { el(g, f.hair, 100, 22, 24, 20); el(g, f.hair, 100, 72, 54, 46); }
-    if (f.style === 'plaits') for (const x of [44, 156]) for (let i = 0; i < 4; i++) el(g, i % 2 ? '#e3b94c' : f.hair, x + (x < 100 ? -1 : 1) * i * 2, 112 + i * 16, 11, 11);
-    rr(g, S, 82, 126, 36, 34, 14); P(g, '#3b163326', () => g.ellipse(100, 138, 20, 10, 0, 0, TAU));
-    el(g, S, 53, 98, 9, 13); el(g, S, 147, 98, 9, 13); rr(g, S, 54, 46, 92, 98, 44); shade(g, () => g.roundRect(54, 46, 92, 98, 44), 118, .1);
-    poly(g, f.trim, 78, 150, 100, 168, 122, 150, 128, 162, 100, 184, 72, 162);
-    if (f.pearls) for (let i = 0; i < 7; i++) el(g, '#fff', 76 + i * 8, 152 + Math.sin(i / 6 * Math.PI) * 12, 5);
-    if (f.chain) { arc(g, f.trim, 7, 100, 148, 34, .5, Math.PI - .5); el(g, f.trim, 100, 186, 13); el(g, '#fff3c4', 97, 183, 5); }
-    // hair at the front
-    if (['bun', 'long', 'plaits'].includes(f.style)) P(g, f.hair, () => { g.moveTo(52, 90); g.bezierCurveTo(48, 34, 152, 34, 148, 90); g.bezierCurveTo(140, 64, 116, 62, 104, 58); g.bezierCurveTo(90, 74, 62, 70, 52, 90); });
-    if (f.style === 'tower' || f.style === 'afro') P(g, f.hair, () => { g.moveTo(52, 86); g.bezierCurveTo(54, 40, 146, 40, 148, 86); g.bezierCurveTo(130, 60, 70, 60, 52, 86); });
-    if (f.hat) { el(g, f.hair, 56, 84, 7, 16); el(g, f.hair, 144, 84, 7, 16); }
-    // face
-    const lid = f.haughty ? .62 : 1, ey = 94;
-    for (const x of [82, 118]) { if (f.shy) { arc(g, INK, 5, x, ey + 2, 7, Math.PI + .2, -.2); continue; } el(g, INK, x, ey, 6, 8); el(g, '#fff', x + 2, ey - 3, 2.400); if (lid < 1) { rr(g, S, x - 9, ey - 10, 18, 9, 2); ln(g, INK, 3, x - 8, ey - 1, x + 8, ey - 1); } }
-    const br = f.grumpy ? 6 : f.loud ? -5 : 0, bc = f.tache || f.beard || (f.style === 'tower' ? '#b9a9c9' : f.hair); ln(g, bc, 5, 73, 78 - br, 90, 78 + br * .6); ln(g, bc, 5, 110, 78 + br * .6, 127, 78 - br);
-    el(g, '#e0664e44', 70, 112, 10, 7); el(g, '#e0664e44', 130, 112, 10, 7);
-    P(g, '#3b163322', () => g.ellipse(101, 109, 8, 6, 0, 0, TAU)); el(g, S, 99, 106, 8, 6);
-    if (f.beard) P(g, f.beard, () => { g.moveTo(54, 100); g.bezierCurveTo(56, 124, 70, 116, 100, 116); g.bezierCurveTo(130, 116, 144, 124, 146, 100); g.bezierCurveTo(154, 150, 120, 170, 100, 168); g.bezierCurveTo(80, 170, 46, 150, 54, 100); });
-    const my = f.tache ? 130 : 126, o = f.loud ? 9 : 2 + talk * 7;
-    if (talk > .1 || f.loud) { P(g, '#7a1f33', () => g.ellipse(100, my, 13, o, 0, 0, TAU)); P(g, '#f08a94', () => g.ellipse(100, my + o * .5, 7, o * .4, 0, 0, TAU)); }
-    else if (f.grumpy || f.haughty) arc(g, INK, 4, 100, my + 9, 11, Math.PI + .5, -.5); else arc(g, INK, 4, 100, my - 8, 13, .5, Math.PI - .5);
-    if (f.tache) P(g, f.tache, () => { g.moveTo(100, 112); g.bezierCurveTo(118, 106, 128, 122, 142, 114); g.bezierCurveTo(136, 134, 112, 130, 100, 122); g.bezierCurveTo(88, 130, 64, 134, 58, 114); g.bezierCurveTo(72, 122, 82, 106, 100, 112); });
-    if (f.glasses) { for (const x of [81, 119]) { P(g, '#ffffff40', () => g.arc(x, ey, 16, 0, TAU)); arc(g, f.glasses, 5, x, ey, 16, 0, TAU); } ln(g, f.glasses, 5, 97, ey, 103, ey); }
-    if (f.mono) { arc(g, '#e0a92e', 4, 118, ey, 14, 0, TAU); ln(g, '#e0a92e', 2, 130, ey + 8, 138, 150); }
-    // hats
-    if (f.hat === 'cap') { P(g, f.coat, () => { g.moveTo(44, 60); g.bezierCurveTo(30, 6, 170, 6, 156, 60); }); rr(g, f.trim, 48, 50, 104, 12, 4); P(g, '#16324f', () => { g.moveTo(50, 62); g.quadraticCurveTo(100, 50, 150, 62); g.quadraticCurveTo(100, 86, 50, 62); }); el(g, f.trim, 100, 36, 9); }
-    if (f.hat === 'sou') { P(g, f.coat, () => { g.moveTo(50, 64); g.bezierCurveTo(50, 4, 150, 4, 150, 64); }); P(g, '#dd9c1f', () => { g.moveTo(28, 76); g.quadraticCurveTo(100, 32, 172, 76); g.quadraticCurveTo(100, 62, 28, 76); }); }
-    if (f.hat === 'bee') { el(g, '#e4cf9a', 100, 58, 76, 17); P(g, '#f1e0b3', () => { g.moveTo(58, 56); g.bezierCurveTo(60, 8, 140, 8, 142, 56); }); rr(g, '#8a6a3a', 58, 46, 84, 10, 3); at(g, 158, 30, .8, .2, () => bee(g)); }
-    if (f.hat === 'bobble') { P(g, '#fff', () => { g.moveTo(50, 64); g.bezierCurveTo(50, 8, 150, 8, 150, 64); }); rr(g, '#24507a', 44, 52, 112, 20, 10); el(g, f.coat, 100, 14, 17); ln(g, f.coat, 7, 70, 40, 82, 28, 94, 40, 106, 28, 118, 40, 130, 28); }
-    if (f.hat === 'wrap') { P(g, '#2f9fb0', () => { g.moveTo(48, 74); g.bezierCurveTo(30, 10, 170, 4, 152, 74); g.quadraticCurveTo(100, 44, 48, 74); }); P(g, '#1f7f8f', () => { g.moveTo(52, 60); g.quadraticCurveTo(110, 20, 152, 52); g.quadraticCurveTo(110, 36, 52, 70); }); el(g, f.trim, 100, 42, 8); }
-    if (f.hat === 'bowler') { el(g, '#bda985', 100, 58, 66, 12); P(g, '#cdba98', () => { g.moveTo(58, 56); g.bezierCurveTo(56, 2, 144, 2, 142, 56); }); rr(g, '#9b866a', 58, 44, 84, 11, 2); }
-    if (f.flower) blossom(g, 146, 62, .7, '#ffd25e', '#e0762a');
-  }
-  // Biscuit, the bakery cat, sitting, in 200 by 200. mouth: 0 shut to 1 wide open
-  function cat(g, mouth = 0, cap = true) {
-    const C = '#e8a04c', D = '#c97a2c', W = '#fff2dc';
-    g.strokeStyle = D; g.lineWidth = 17; g.lineCap = 'round'; g.beginPath(); g.moveTo(140, 180); g.bezierCurveTo(200, 180, 192, 130, 172, 126); g.stroke();
-    P(g, C, () => { g.moveTo(44, 194); g.bezierCurveTo(40, 130, 62, 112, 100, 112); g.bezierCurveTo(140, 112, 158, 130, 156, 194); }); P(g, W, () => { g.moveTo(72, 194); g.bezierCurveTo(70, 140, 130, 140, 128, 194); });
-    poly(g, C, 42, 74, 40, 18, 84, 46); poly(g, C, 158, 74, 160, 18, 116, 46); poly(g, '#f6b9a6', 50, 58, 49, 32, 70, 46); poly(g, '#f6b9a6', 150, 58, 151, 32, 130, 46);
-    el(g, C, 100, 84, 64, 52); g.save(); g.beginPath(); g.ellipse(100, 84, 64, 52, 0, 0, TAU); g.clip(); for (const x of [84, 100, 116]) rr(g, D, x - 4, 28, 8, 24, 4); rr(g, D, 32, 78, 20, 7, 3); rr(g, D, 32, 92, 18, 7, 3); rr(g, D, 148, 78, 20, 7, 3); rr(g, D, 150, 92, 18, 7, 3); g.restore();
-    el(g, W, 84, 104, 21, 16); el(g, W, 116, 104, 21, 16);
-    for (const x of [72, 128]) { el(g, INK, x, 80, 9, 11); el(g, '#fff', x + 3, 76, 3.500); }
-    if (mouth > .05) { P(g, '#7a1f33', () => g.ellipse(100, 112 + mouth * 8, 14 + mouth * 6, 4 + mouth * 18, 0, 0, TAU)); P(g, '#f08a94', () => g.ellipse(100, 118 + mouth * 18, 10, mouth * 8, 0, 0, TAU)); } else { arc(g, INK, 3.500, 91, 103, 9, .2, 2.600); arc(g, INK, 3.500, 109, 103, 9, .5, 2.900); }
-    poly(g, '#d6275b', 92, 92, 108, 92, 100, 101);
-    for (const s of [-1, 1]) for (const y of [98, 108]) ln(g, '#fff', 2.500, 100 + s * 34, y, 100 + s * 76, y + (y - 102) * 1.200);
-    el(g, W, 78, 190, 17, 10); el(g, W, 122, 190, 17, 10);
-    if (cap) { P(g, '#24507a', () => { g.moveTo(66, 42); g.bezierCurveTo(54, 2, 146, 2, 134, 42); }); rr(g, '#f4b740', 66, 34, 68, 9, 3); P(g, '#16324f', () => { g.moveTo(64, 43); g.quadraticCurveTo(100, 34, 136, 43); g.quadraticCurveTo(100, 60, 64, 43); }); el(g, '#f4b740', 100, 23, 6); }
-  }
-
-  // ---------- landmarks: on the map, and big behind each town. Base at 0,0, about 200 wide ----------
-  const hill = (g, c, x, y, w, h) => P(g, c, () => { g.moveTo(x - w, y); g.bezierCurveTo(x - w * .5, y - h * 1.3, x + w * .5, y - h * 1.3, x + w, y); });
-  const tree = (g, x, y, s, c = '#4b9a63', d = '#37804f') => at(g, x, y, s, 0, () => { rr(g, '#7a4a2c', -4, -24, 8, 24); el(g, c, 0, -46, 24, 30); P(g, d, () => { g.ellipse(0, -46, 24, 30, 0, -1.57, 1.57); g.quadraticCurveTo(10, -46, 0, -76); }); });
-  const pine = (g, x, y, s, snow) => at(g, x, y, s, 0, () => { rr(g, '#6b4029', -4, -12, 8, 12); for (let i = 0; i < 3; i++) { const w = 26 - i * 6, v = -10 - i * 20; poly(g, '#2f7d68', -w, v, 0, v - 32, w, v); poly(g, '#225f52', 0, v, 0, v - 32, w, v); if (snow) poly(g, '#fff', -w * .5, v - 17, 0, v - 32, w * .5, v - 17, 0, v - 13); } });
-  const palm = (g, x, y, s) => at(g, x, y, s, 0, () => { g.strokeStyle = '#a86a3a'; g.lineWidth = 9; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(-4, -50, 14, -92); g.stroke(); for (const r of [-2.900, -2.300, -1.500, -.7, 0, .5, 2.700]) at(g, 14, -92, 1, r, () => P(g, Math.abs(r) > 2 ? '#37804f' : '#4fae6a', () => { g.moveTo(0, 0); g.quadraticCurveTo(28, -18, 54, 8); g.quadraticCurveTo(26, 2, 0, 0); })); el(g, '#7a4a2c', 9, -86, 6); el(g, '#7a4a2c', 20, -85, 6); });
-  const LAND = {
-    puddle(g) { hill(g, '#7fc06b', 0, 0, 110, 60); at(g, -18, -34, .8, 0, () => { rr(g, '#fff3df', -30, -40, 60, 40); rr(g, '#3b163322', 8, -40, 22, 40); poly(g, '#d6275b', -38, -38, 0, -72, 38, -38); rr(g, '#8a4b1f', -8, -24, 16, 24, 3); rr(g, '#e06b4f', 16, -74, 9, 24); }); tree(g, 46, -22, .8); tree(g, 66, -12, .6, '#63ad62'); el(g, '#7cc3dd', 8, -6, 34, 7); el(g, '#c5e8f2', 0, -7, 14, 2.500); },
-    pip(g) { P(g, '#c9a57a', () => { g.moveTo(-90, 0); g.quadraticCurveTo(-70, -34, -20, -30); g.quadraticCurveTo(20, -30, 34, 0); }); poly(g, '#fff6ea', -52, -28, -44, -116, -16, -116, -8, -28); poly(g, '#3b163322', -24, -28, -26, -116, -16, -116, -8, -28); poly(g, '#d6275b', -50, -46, -48, -68, -12, -68, -10, -46); poly(g, '#d6275b', -46, -92, -45, -106, -15, -106, -14, -92); rr(g, '#ffd25e', -42, -134, 24, 18, 2); poly(g, '#3b1633', -48, -133, -30, -150, -12, -133); at(g, 62, -4, 1, 0, () => { poly(g, '#24507a', -30, -12, 32, -12, 22, 4, -20, 4); ln(g, '#7a4a2c', 4, 0, -12, 0, -60); poly(g, '#fff6ea', 4, -58, 4, -18, 30, -18); poly(g, '#f4b740', -4, -50, -4, -18, -22, -18); }); },
-    clatter(g) { for (const [x, h, c] of [[-70, 92, '#9c5b6b'], [-34, 122, '#7d4560'], [44, 106, '#8d5066'], [76, 76, '#a5657a']]) { rr(g, c, x - 9, -h, 18, h); rr(g, '#f1b48c', x - 11, -h, 22, 8); } rr(g, '#c96f5c', -80, -52, 90, 52); for (let i = 0; i < 3; i++) poly(g, '#a9523f', -80 + i * 30, -52, -80 + i * 30, -74, -50 + i * 30, -52); rr(g, '#e08a5b', -4, -70, 92, 70); rr(g, '#3b163322', 52, -70, 36, 70); for (let i = 0; i < 10; i++) rr(g, '#ffd98a', 6 + i % 5 * 16, -58 + (i / 5 | 0) * 22, 9, 13, 1); for (let i = 0; i < 4; i++) rr(g, '#ffd98a', -72 + i * 20, -36, 12, 14, 1); at(g, 42, -84, 1, 0, () => { for (let i = 0; i < 8; i++) at(g, 0, 0, 1, i * TAU / 8, () => rr(g, '#f4b740', -5, -29, 10, 12, 2)); el(g, '#f4b740', 0, 0, 21); el(g, '#7d4560', 0, 0, 8); }); },
-    honey(g) { hill(g, '#a9cf63', 0, 0, 115, 54); for (const [x, y, s] of [[-72, -18, .7], [66, -20, .85], [86, -6, .6]]) { tree(g, x, y, s, '#6fb350', '#579a42'); for (const [a, b] of [[-10, -40], [8, -52], [4, -32]]) el(g, '#d01f45', x + a * s, y + b * s, 4 * s); } at(g, -8, -28, 1, 0, () => { for (let i = 0; i < 5; i++) { const w = [38, 42, 38, 28, 15][i]; rr(g, i % 2 ? '#f6c34a' : '#eba92a', -w, -20 - i * 17, w * 2, 19, 9); } el(g, '#5a2f16', 0, -14, 10, 11); }); at(g, 48, -96, .5, .2, () => bee(g)); at(g, -62, -104, .4, -.2, () => bee(g)); },
-    custard(g) { poly(g, '#7f9fc9', -110, 0, -46, -104, 20, 0); poly(g, '#6686b5', -46, -104, 20, 0, -36, 0); poly(g, '#fff', -46, -104, -66, -72, -54, -64, -44, -74, -34, -62, -25, -71); poly(g, '#9db8dc', -44, 0, 36, -150, 112, 0); poly(g, '#7594c4', 36, -150, 112, 0, 46, 0); poly(g, '#fff6d8', 36, -150, 4, -90, 18, -76, 30, -92, 42, -74, 56, -92, 67, -90); pine(g, -76, 2, .7, 1); pine(g, -50, 4, .5, 1); pine(g, 88, 3, .6, 1); },
-    tumble(g) { el(g, '#f6d993', 0, -4, 104, 22); hill(g, '#5fb878', -16, -8, 58, 44); palm(g, 42, -10, 1); palm(g, -52, -8, .75); at(g, 4, -12, .7, 0, () => { rr(g, '#e0a36a', -26, -28, 52, 28); poly(g, '#a86a3a', -38, -26, 0, -58, 38, -26); rr(g, '#3b1633', -7, -18, 14, 18, 2); }); at(g, 78, -8, 1, .2, () => rr(g, '#d6275b', -5, -40, 10, 42, 5)); },
-    sand(g) { hill(g, '#eab75e', 30, 0, 110, 46); hill(g, '#f3c978', -36, 0, 86, 34); at(g, 0, -14, 1, 0, () => { rr(g, '#f7e0b0', -58, -44, 116, 48); rr(g, '#3b16331c', 20, -44, 38, 48); P(g, '#2f9fb0', () => { g.moveTo(-28, -44); g.bezierCurveTo(-44, -76, -10, -84, 0, -100); g.bezierCurveTo(10, -84, 44, -76, 28, -44); }); P(g, '#1f7f8f', () => { g.moveTo(4, -44); g.bezierCurveTo(22, -70, 6, -84, 0, -100); g.bezierCurveTo(10, -84, 44, -76, 28, -44); }); ln(g, '#f4b740', 4, 0, -98, 0, -112); for (const x of [-52, 52]) { rr(g, '#fbeac4', x - 8, -82, 16, 86); P(g, '#d6275b', () => { g.moveTo(x - 10, -82); g.quadraticCurveTo(x, -106, x + 10, -82); }); } P(g, '#8a3f1c', () => { g.moveTo(-12, 4); g.lineTo(-12, -18); g.quadraticCurveTo(0, -36, 12, -18); g.lineTo(12, 4); }); }); },
-    meringue(g) { rr(g, '#f3e3f3', -84, -42, 168, 42); rr(g, '#fff6fb', -58, -78, 116, 40); rr(g, '#f3e3f3', -32, -110, 64, 36); g.fillStyle = '#3b163314'; g.fillRect(40, -42, 44, 42); g.fillRect(26, -78, 32, 36); g.fillRect(14, -110, 18, 32); for (const [x0, x1, y] of [[-84, 84, -42], [-58, 58, -78], [-32, 32, -110]]) for (let x = x0 + 8; x < x1; x += 16) el(g, '#fff', x, y, 9, 8); P(g, '#f6a8c4', () => { g.moveTo(-20, -116); g.bezierCurveTo(-28, -136, -4, -142, 0, -164); g.bezierCurveTo(6, -142, 28, -136, 20, -116); }); ln(g, '#f4b740', 3, 0, -162, 0, -178); poly(g, '#d6275b', 0, -178, 18, -172, 0, -166); for (let i = 0; i < 7; i++) P(g, '#a86a9c', () => { const x = -66 + i * 22; g.moveTo(x - 5, -8); g.lineTo(x - 5, -24); g.arc(x, -24, 5, Math.PI, 0); g.lineTo(x + 5, -8); }); for (let i = 0; i < 4; i++) rr(g, '#a86a9c', -42 + i * 24, -62, 9, 16, 4); },
-  };
-
-  // ---------- buildings in town: 200 wide, base at 0,0 ----------
-  const SKIN = {
-    puddle: { sky: ['#63b9dc', '#cfeef0'], far: '#8fcf9a', mid: '#6bb36a', ground: '#9fd07a', path: '#f0dcae', wall: ['#fff3df', '#ffe1c9', '#e9f2dc'], roof: ['#d6275b', '#e06b4f', '#2f9fb0'], sun: '#fff3b8' },
-    pip: { sky: ['#4fa9d8', '#d6f1f2'], far: '#3c90c4', mid: '#2f7fb8', ground: '#e8cf9a', path: '#c9a57a', wall: ['#fff6ea', '#cfe6ee', '#ffe28a'], roof: ['#24507a', '#d6275b', '#2f7fb8'], sun: '#fff8d0' },
-    clatter: { sky: ['#e87f5f', '#fbd79a'], far: '#c9705f', mid: '#9c4f5c', ground: '#8a5a68', path: '#c69a8a', wall: ['#e08a5b', '#c96f5c', '#f1b48c'], roof: ['#5a2f4b', '#3f4f6b', '#7d4560'], sun: '#fff0b0' },
-    honey: { sky: ['#f6bf52', '#fdeeb4'], far: '#c9cf63', mid: '#9cc257', ground: '#b9d56c', path: '#f3dfa0', wall: ['#fff4d2', '#f6e0a0', '#ffe9c9'], roof: ['#b5651d', '#8a4b1f', '#5d9c59'], sun: '#fffbe0' },
-    custard: { sky: ['#5c8fcb', '#dcebf8'], far: '#a9c3e2', mid: '#cfdff0', ground: '#f2f7fc', path: '#d3e2f0', wall: ['#b9794a', '#a5653a', '#c98a58'], roof: ['#ffffff', '#ffffff', '#ffffff'], sun: '#ffffff', snow: 1 },
-    tumble: { sky: ['#1fa6b8', '#c9f3e4'], far: '#1c93ac', mid: '#25b0b4', ground: '#f6dd9c', path: '#fff1c9', wall: ['#ffd3a0', '#fff1d6', '#ffb7a0'], roof: ['#b9823f', '#a06c30', '#d6275b'], sun: '#fff6c0', palm: 1 },
-    sand: { sky: ['#e2674a', '#fcd58a'], far: '#eea65a', mid: '#e0904a', ground: '#f3c978', path: '#fbe3ad', wall: ['#f7e0b0', '#f2d095', '#fbeac4'], roof: ['#2f9fb0', '#d6275b', '#a3245c'], sun: '#fff2c0', dome: 1 },
-    meringue: { sky: ['#a58be0', '#fbd3e2'], far: '#c9a9dc', mid: '#b58fd0', ground: '#d9c3ea', path: '#f8ecf6', wall: ['#fff6fb', '#f8dfee', '#efe3fb'], roof: ['#a3245c', '#6b2d73', '#e0a92e'], sun: '#fff8e0', grand: 1 },
-  };
-  function roof(g, K, c, x, y, w, h) {
-    if (K.dome) { P(g, c, () => { g.moveTo(x + w * .12, y); g.bezierCurveTo(x, y - h, x + w * .42, y - h * 1.1, x + w / 2, y - h * 1.5); g.bezierCurveTo(x + w * .58, y - h * 1.1, x + w, y - h, x + w * .88, y); }); P(g, '#3b163322', () => { g.moveTo(x + w * .55, y); g.bezierCurveTo(x + w * .75, y - h * .8, x + w * .5, y - h * 1.1, x + w / 2, y - h * 1.5); g.bezierCurveTo(x + w * .58, y - h * 1.1, x + w, y - h, x + w * .88, y); }); rr(g, K.wall[2], x - 4, y - 6, w + 8, 10, 2); return; }
-    if (K.grand) { poly(g, c, x, y, x + w * .14, y - h, x + w * .86, y - h, x + w, y); poly(g, '#3b163322', x + w * .6, y, x + w * .6, y - h, x + w * .86, y - h, x + w, y); for (let i = x + 6; i < x + w; i += 14) el(g, '#fff', i, y, 9, 7); return; }
-    poly(g, c, x - 10, y + 4, x + w / 2, y - h * 1.25, x + w + 10, y + 4); poly(g, K.snow ? '#b9d0e8' : '#3b163322', x + w / 2, y - h * 1.25, x + w + 10, y + 4, x + w * .62, y + 4);
-  }
-  const win = (g, x, y, w, h, lit = '#ffe9a8') => { rr(g, '#fff', x - 3, y - 3, w + 6, h + 6, 3); rr(g, lit, x, y, w, h, 1); poly(g, '#ffffff90', x, y + h * .6, x, y, x + w * .6, y); rr(g, '#fff', x + w / 2 - 1.5, y, 3, h); };
-  const awning = (g, x, y, w, h, a, b = '#fff') => { const n = 6; for (let i = 0; i < n; i++) { const s = w / n; rr(g, i % 2 ? b : a, x + i * s, y, s + .5, h); el(g, i % 2 ? b : a, x + (i + .5) * s, y + h, s / 2, 6); } g.fillStyle = '#3b16331c'; g.fillRect(x, y + h - 5, w, 8); };
-  function building(g, kind, t, shut) {
-    const K = SKIN[t];
-    if (kind === 'bakery') {
-      rr(g, K.wall[0], -78, -112, 156, 112); rr(g, '#3b163318', 30, -112, 48, 112); rr(g, '#a9523f', 40, -196, 20, 70); roof(g, K, K.roof[0], -78, -112, 156, 56);
-      win(g, -60, -62, 58, 36, shut ? '#8b93a8' : '#ffd98a'); if (!shut) for (let i = 0; i < 3; i++) at(g, -48 + i * 18, -36, .22, 0, () => cupcake(g, ['straw', 'lemon', 'mint'][i])); awning(g, -66, -80, 70, 14, K.snow ? '#d6275b' : K.roof[0]);
-      rr(g, '#6b3a2a', 22, -58, 36, 58, 4); rr(g, shut ? '#8b93a8' : '#ffe9a8', 29, -50, 22, 20, 2); el(g, '#f4b740', 51, -24, 3);
-      if (shut) { rr(g, '#f4b740', -44, -106, 88, 24, 4); g.fillStyle = INK; g.font = '800 15px Jost, sans-serif'; g.textAlign = 'center'; g.fillText('FOR SALE', 0, -89); } else at(g, 0, -112 - (K.dome ? 40 : K.grand ? 62 : 46), .62, 0, () => cupcake(g, 'sprinkle'));
-    } else if (kind === 'market') {
-      for (const [x, c, y] of [[-96, '#d6275b', 0], [6, '#2f9fb0', 6]]) { g.fillStyle = '#8a5a30'; g.fillRect(x + 6, -96 + y, 6, 96); g.fillRect(x + 80, -96 + y, 6, 96); rr(g, '#c98a4e', x + 2, -40 + y, 88, 40, 3); rr(g, '#3b163320', x + 60, -40 + y, 30, 40, 3); rr(g, '#a5703d', x + 2, -24 + y, 88, 4); awning(g, x - 2, -108 + y, 96, 26, c, '#fff6ea');
-        const i0 = TOWN[t].sells, k = x < 0 ? 0 : 3; for (let i = 0; i < 4; i++) at(g, x + 14 + i * 22, -52 + y, .27, 0, () => DRAW[i0[(k + i) % i0.length]](g)); }
-    } else if (kind === 'cafe') {
-      rr(g, K.wall[1], -74, -138, 148, 138); rr(g, '#3b163318', 28, -138, 46, 138); roof(g, K, K.roof[1], -74, -138, 148, 44); for (const x of [-52, -10, 32]) win(g, x, -126, 22, 28);
-      awning(g, -82, -90, 164, 22, K.snow ? '#2f7fb8' : K.roof[1]); win(g, -60, -58, 50, 34); rr(g, '#4b2a3c', 8, -62, 32, 62, 4); rr(g, '#ffe9a8', 14, -54, 20, 24, 2);
-      for (const x of [-78, 64]) { rr(g, '#4b2a3c', x - 2, -24, 4, 24); el(g, '#fff', x, -26, 20, 5); at(g, x, -34, .24, 0, () => cupcake(g, x < 0 ? 'cocoa' : 'rose')); }
-    } else {
-      rr(g, K.wall[2], -84, -92, 168, 92); rr(g, '#3b163318', 34, -92, 50, 92); rr(g, K.wall[2], -26, -146, 52, 60); rr(g, '#3b163318', 8, -146, 18, 60); roof(g, K, K.roof[2], -26, -146, 52, 26);
-      el(g, '#fff', 0, -118, 18); arc(g, INK, 3, 0, -118, 17, 0, TAU); ln(g, INK, 3, 0, -118, 0, -130); ln(g, INK, 3, 0, -118, 8, -114); rr(g, K.snow ? '#24507a' : K.roof[2], -94, -98, 188, 12, 3); for (const x of [-66, 40]) win(g, x, -66, 28, 34);
-      P(g, '#4b2a3c', () => { g.moveTo(-20, 0); g.lineTo(-20, -44); g.arc(0, -44, 20, Math.PI, 0); g.lineTo(20, 0); }); ln(g, '#4b2a3c', 5, 104, 0, 104, -92); el(g, '#ffe9a8', 104, -98, 10); el(g, '#fff', 104, -98, 5);
+  // Dark edge round a sprite, tinted by the color it borders. shade also lights the top left rim and darkens the lower right.
+  function finish(c, shade, edge = true) {
+    const g = c.getContext('2d'), w = c.width, h = c.height, im = g.getImageData(0, 0, w, h), d = im.data, src = new Uint8ClampedArray(d), on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && src[(y * w + x) * 4 + 3] > 127;
+    const put = (i, a) => { d[i] = a[0]; d[i + 1] = a[1]; d[i + 2] = a[2]; d[i + 3] = 255; }, get = (x, y) => { const i = (y * w + x) * 4; return [src[i], src[i + 1], src[i + 2]]; };
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      if (on(x, y)) { if (!shade) continue; const a = get(x, y); if (!on(x, y + 1) || !on(x + 1, y)) put(i, mixc(a, NIGHT, .24)); else if (!on(x, y - 1) || !on(x - 1, y)) put(i, mixc(a, SUN, .34)); continue; }
+      if (!edge) continue; const n = on(x, y - 1) ? [x, y - 1] : on(x - 1, y) ? [x - 1, y] : on(x + 1, y) ? [x + 1, y] : on(x, y + 1) ? [x, y + 1] : null; if (n) put(i, mixc(get(...n), [38, 12, 34], .74));
     }
+    g.putImageData(im, 0, 0); return c;
   }
-  function loco(g, c = '#d6275b') {   // faces right, base at 0,0, 150 wide
-    for (const x of [-46, -16, 30]) { el(g, '#2b1a24', x, -13, 13); el(g, '#f4b740', x, -13, 5); } rr(g, '#3b1633', -66, -28, 128, 9, 2); rr(g, c, -62, -74, 42, 48, 4); rr(g, '#ffe9a8', -54, -66, 24, 19, 3); rr(g, '#3b1633', -68, -82, 54, 10, 4);
-    rr(g, c, -24, -58, 78, 32, 6); rr(g, '#3b163326', -24, -40, 78, 14, 4); rr(g, '#f4b740', 2, -58, 6, 32); rr(g, '#f4b740', 28, -58, 6, 32); poly(g, '#3b1633', 32, -56, 35, -80, 49, -80, 46, -56); rr(g, '#f4b740', 31, -86, 22, 8, 3); el(g, '#f4b740', 14, -60, 9, 10); el(g, '#fff3b8', 56, -44, 7, 9); poly(g, '#3b1633', 56, -24, 76, 0, 50, 0);
+  const store = {}, spr = (k, w, h, f, shade, edge) => store[k] ||= finish((() => { const c = make(w, h); f(c.getContext('2d')); return c; })(), shade, edge);
+  // Cut a smooth drawing down to w by h dots: each dot takes the color that covers most of it.
+  function pixelize(k, w, h, k1, ox, oy, f, edge = true) {
+    return store[k] ||= (() => {
+      const Q = 5, b = make(w * Q, h * Q), g = b.getContext('2d', { willReadFrequently: true }); g.scale(k1 * Q, k1 * Q); g.translate(ox, oy); f(g);
+      const s = g.getImageData(0, 0, w * Q, h * Q).data, c = make(w, h), o = c.getContext('2d'), im = o.createImageData(w, h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const n = {}; let best = null, full = 0;
+        for (let j = 0; j < Q; j++) for (let i = 0; i < Q; i++) { const p = ((y * Q + j) * w * Q + x * Q + i) * 4; if (s[p + 3] < 128) continue; full++; const q = (s[p] >> 4) << 8 | (s[p + 1] >> 4) << 4 | s[p + 2] >> 4, e = n[q] ||= [0, 0, 0, 0]; e[0]++; e[1] += s[p]; e[2] += s[p + 1]; e[3] += s[p + 2]; if (!best || e[0] > best[0]) best = e; }
+        if (full < Q * Q * .45) continue; const p = (y * w + x) * 4; for (let m = 0; m < 3; m++) im.data[p + m] = Math.round(best[m + 1] / best[0] / 6) * 6; im.data[p + 3] = 255;
+      }
+      o.putImageData(im, 0, 0); return finish(c, true, edge);
+    })();
   }
-  function wagon(g, r, c = '#2f9fb0') { for (const x of [-24, 24]) { el(g, '#2b1a24', x, -9, 9); el(g, '#f4b740', x, -9, 3.500); } rr(g, '#3b1633', -46, -20, 92, 7, 2); rr(g, c, -42, -38, 84, 19, 4); if (r) for (const x of [-25, 0, 25]) at(g, x, -52, .44, 0, () => cupcake(g, r)); }
+  const draw = (g, c, x, y, flip) => { x = Math.round(x); y = Math.round(y); if (!flip) return g.drawImage(c, x, y); g.save(); g.translate(x + c.width, y); g.scale(-1, 1); g.drawImage(c, 0, 0); g.restore(); };
+  const stand = (g, c, x, y, flip) => draw(g, c, x - c.width / 2, y - c.height + 1, flip);   // feet at x, y
 
-  // ---------- a town ----------
-  // Where the four buildings stand: across on a wide screen, two by two on a tall one.
-  function layout(W, H) {
+  // ---------- small things ----------
+  const ing = (i, n = 28) => pixelize(`i${i}${n}`, n, n, (n - 2) / 96, 48 * n / (n - 2), 48 * n / (n - 2), g => S.DRAW[i](g));
+  const cake = (r, n = 28) => pixelize(`c${r}${n}`, n, Math.round(n * 1.12), (n - 2) / 92, 46 * n / (n - 2), 58 * n / (n - 2), g => S.cupcake(g, r));
+  const catSpr = (n = 48, m = 0, cap = true) => pixelize(`k${n}${m}${cap}`, n, n, (n - 2) / 200, 100 / (n - 2), 100 / (n - 2), g => S.cat(g, m, cap));
+  const face = (w, t = 0) => pixelize(`f${w}${t}`, 64, 64, .32, 0, 0, g => S.person(g, w, t));
+  const head = w => pixelize(`h${w}`, 32, 32, .2, -20, 5, g => S.person(g, w, 0));
+  const mouse = n => pixelize('mouse' + n, n, n, (n - 2) / 84, 44, 40, S.mouse);
+  const loco = (n = 72) => pixelize('loco' + n, n, Math.round(n * .62), (n - 2) / 150, 72, 90, g => S.loco(g)), LOCOX = 72;
+  const wagon = (r, c, n = 48) => pixelize(`w${r}${c}${n}`, n, Math.round(n * .84), (n - 2) / 96, 49, 80, g => S.wagon(g, r, c));
+  const land = (t, n) => pixelize(`l${t}${n}`, n, Math.round(n * .86), (n - 2) / 232, 117, 180, g => S.LAND[t](g));
+  const lineCache = {};
+  function text(str, size, col, edge) { return lineCache[[str, size, col, edge]] ||= (() => { const m = make(1, 1).getContext('2d'); m.font = `700 ${size}px Jersey, monospace`; const w = Math.ceil(m.measureText(str).width) + 4, c = make(w, size + 6), g = c.getContext('2d'); g.font = m.font; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(str, 2, size / 2 + 3); const im = g.getImageData(0, 0, w, size + 6), a = rgb(col); for (let i = 0; i < im.data.length; i += 4) { const on = im.data[i + 3] > 110; im.data[i] = a[0]; im.data[i + 1] = a[1]; im.data[i + 2] = a[2]; im.data[i + 3] = on ? 255 : 0; } g.putImageData(im, 0, 0); return edge ? finish(c, false) : c; })(); }
+
+  // ---------- villagers, 18 by 28 ----------
+  const SHIRT = ['#c8354e', '#2f86a8', '#e0a030', '#7a55b0', '#4f9150', '#d86a42', '#3f5fa8', '#b04a80'], SKINS = ['#f2c8a2', '#a86a42', '#e7b48d', '#8a5536', '#d39a6a'], HAIRS = ['#4a2f28', '#c9692c', '#d8d0c4', '#33202c', '#eac25a', '#8a4b2a'];
+  function chibi(o, dir, f) {
+    return spr(`v${o.key}${dir}${f}`, 20, 31, g => {
+      const s = ramp(o.skin), h = ramp(o.hair), c = ramp(o.coat), p = ramp(o.pants || '#4a4a72'), side = dir === 'side', b = f % 2, y = b ? 1 : 0;
+      const L = side ? [[7, f === 1 ? -2 : f === 3 ? 2 : 0], [9, f === 1 ? 2 : f === 3 ? -2 : 0]] : [[6, 0], [11, 0]];
+      if (o.skirt) { R(g, c[1], 5, 21 + y, 10, 4); R(g, c[2], 5, 21 + y, 7, 4); } L.forEach(([x, k], i) => { R(g, i ? p[1] : p[2], x + k, 23, 3, 4); R(g, '#5a3324', x + k, 27, 3 + (side ? 1 : 0), 2); });
+      R(g, c[2], 5, 15 + y, 10, 8); R(g, c[1], 12, 15 + y, 3, 8); R(g, c[3], 6, 15 + y, 3, 2); if (!side) { R(g, o.trim || c[4], 9, 15 + y, 2, 3); R(g, c[1], 4, 16 + y, 2, 5); R(g, c[1], 14, 16 + y, 2, 5); R(g, s[2], 4, 21 + y, 2, 2); R(g, s[2], 14, 21 + y, 2, 2); } else { R(g, c[3], 9 + (f === 1 ? 2 : f === 3 ? -2 : 0), 17 + y, 2, 4); R(g, s[2], 9 + (f === 1 ? 2 : f === 3 ? -2 : 0), 21 + y, 2, 2); }
+      R(g, s[2], 4, 5 + y, 12, 10); R(g, s[2], 5, 4 + y, 10, 12); R(g, s[1], 6, 14 + y, 8, 1); R(g, s[1], 14, 7 + y, 1, 7); R(g, s[3], 5, 9 + y, 2, 2);
+      // hair
+      if (side) { R(g, h[2], 4, 3 + y, 11, 4); R(g, h[2], 3, 5 + y, 5, o.long ? 11 : 7); R(g, h[3], 6, 3 + y, 6, 1); R(g, h[1], 3, 10 + y, 3, o.long ? 7 : 2); R(g, h[2], 13, 6 + y, 2, 2); R(g, '#2b1422', 12, 9 + y, 1, 3); R(g, '#e58a78', 12, 13 + y, 2, 1); }
+      else { R(g, h[2], 4, 3 + y, 12, 4); R(g, h[2], 3, 5 + y, 2, o.long ? 11 : 6); R(g, h[1], 15, 5 + y, 2, o.long ? 11 : 6); R(g, h[3], 6, 3 + y, 6, 1); R(g, h[2], 5, 7 + y, 3, 1); R(g, h[2], 12, 7 + y, 3, 1); for (const x of [7, 12]) { R(g, '#2b1422', x, 9 + y, 1, 3); R(g, '#fff', x, 9 + y, 1, 1); R(g, '#2b1422', x, 10 + y, 1, 2); } R(g, '#e8927f', 5, 12 + y, 2, 1); R(g, '#e8927f', 13, 12 + y, 2, 1); R(g, s[0], 9, 13 + y, 2, 1); }
+      if (o.beard) { R(g, ramp(o.beard)[2], 5, 12 + y, 10, 4); R(g, s[0], 9, 13 + y, 2, 1); } if (o.tache) R(g, o.tache, 7, 12 + y, 6, 1);
+      if (o.hat) { const q = ramp(o.hat); R(g, q[2], 4, 1 + y, 12, 4); R(g, q[3], 5, 1 + y, 6, 1); R(g, q[1], side ? 5 : 3, 5 + y, side ? 13 : 14, 1); R(g, o.trim || q[4], 4, 4 + y, 12, 1); }
+      if (o.cup) { draw(g, cake(o.cup, 11), 10, 15 + y); }
+    });
+  }
+  const folk = i => ({ key: 'x' + i, skin: SKINS[i * 3 % 5], hair: HAIRS[i * 5 % 6], coat: SHIRT[i % 8], pants: i % 3 ? '#4a4a72' : '#6b4a3a', long: i % 3 === 1, skirt: i % 3 === 1, hat: i % 7 === 3 ? '#d8b56a' : 0, cup: i % 4 === 2 ? ['straw', 'mint', 'lemon'][i % 3] : 0 });
+  const HATS = { cap: 1, sou: 1, bee: '#f1e0b3', bobble: '#d9482b', wrap: '#2f9fb0', bowler: '#cdba98' };
+  const star = w => { const f = FACE[w], h = HATS[f.hat]; return { key: w, skin: f.skin, hair: f.hair, coat: f.coat, trim: f.trim, long: ['long', 'plaits', 'tower'].includes(f.style), skirt: w === 'otto' || w === 'wanda' || w === 'plum', hat: h === 1 ? f.coat : h, beard: f.beard, tache: f.tache }; };
+  const person = (who, dir, f) => chibi(typeof who === 'string' ? star(who) : folk(who), dir, f);
+
+  // ---------- plants and furniture ----------
+  function blobs(g, c, list, seed) {   // leafy clumps, lit from the top left
+    const r = ramp(c), dots = []; for (const [x, y, q] of list) for (let i = 0; i < q * q * .9; i++) { const a = hash(i, q, seed + x) * TAU, d = Math.sqrt(hash(i, x, seed + 9)) * q; dots.push([x + Math.cos(a) * d, y + Math.sin(a) * d * .9, (Math.cos(a) * .5 + Math.sin(a) * .85) * d / q, x, y, q]); }
+    for (const [x, y, q] of list) disc(g, r[1], x, y, q, q * .9); dots.sort((a, b) => b[2] - a[2]);
+    for (const [x, y, l] of dots) { const t = l + (hash(x * 9 | 0, y * 9 | 0, seed) - .5) * .5; const k = t > .55 ? 0 : t > .12 ? 1 : t > -.35 ? 2 : t > -.72 ? 3 : 4; R(g, r[k], x - 1, y, 3, 1); R(g, r[k], x, y - 1, 1, 1); }
+  }
+  const trunk = (g, x, y, h, w = 5) => { R(g, '#8a5630', x - w / 2, y - h, w, h); R(g, '#b07a48', x - w / 2, y - h, 1, h); R(g, '#5c3322', x + w / 2 - 1, y - h, 2, h); R(g, '#5c3322', x - w / 2 - 1, y - 2, w + 3, 2); };
+  const tree = (c = '#4f9a45', v = 0) => spr('t' + c + v, 42, 54, g => { trunk(g, 21, 52, 16); blobs(g, c, [[21, 31, 14], [11, 27, 9], [31, 27, 9], [15, 16, 10], [27, 17, 10], [21, 11, 9]], 3 + v); if (v === 2) for (const [x, y] of [[12, 20], [22, 13], [30, 22], [18, 29], [27, 33], [9, 29]]) { R(g, '#d8324a', x, y, 3, 3); R(g, '#ff9a8a', x, y, 1, 1); } });
+  const pine = (snow, v = 0) => spr('p' + snow + v, 34, 54, g => { trunk(g, 17, 52, 8, 4); const r = ramp(snow ? '#3f8a6c' : '#3a7d52'); for (let k = 0; k < 4; k++) { const y0 = 33 - k * 9, w = 15 - k * 3; for (let j = 0; j < 13; j++) { const q = w * (j + 2) / 14 + (hash(j, k, v) > .5 ? 1 : 0); for (let x = -q; x < q; x++) { const l = x / q + (hash(x + 20, j, k) - .5) * .9; R(g, j > 10 ? r[0] : l > .5 ? r[1] : l > -.4 ? r[2] : r[3], 17 + x, y0 + j); } } if (snow) for (let x = -w; x < w; x++) { const d = Math.abs(x) / w, y = y0 + 1 + d * 11; if (hash(x + 30, k, 5) > .22) R(g, x > w * .2 ? '#c5d9ee' : '#ffffff', 17 + x, y, 1, 2 + (hash(x, k) > .5)); } } });
+  const palm = (v = 0) => spr('pa' + v, 52, 60, g => { for (let i = 0; i < 38; i++) { const x = 24 + Math.sin(i / 38 * 1.5) * (v ? -7 : 7); R(g, i % 4 ? '#b98250' : '#8a5630', x, 58 - i, 5, 1); R(g, '#d6a56c', x, 58 - i, 1, 1); R(g, '#7a4a2c', x + 4, 58 - i, 1, 1); } const cx = v ? 18 : 33, r = ramp('#4fa850'); for (const [a, l] of [[2.8, 18], [.35, 18], [3.7, 19], [-.55, 19], [-1.1, 15], [-2.1, 15], [2.2, 12], [.95, 12]]) for (let i = 0; i < l; i++) { const t = i / l, x = cx + Math.cos(a) * i, y = 20 + Math.sin(a) * i * .8 + t * t * 12, q = Math.round(Math.sin(t * 3 + .15) * 3) + 1; R(g, r[3], x, y - q, 2, q); R(g, r[1], x, y, 2, q); R(g, r[4], x, y); } R(g, '#7a4a2c', cx - 2, 20, 4, 4); R(g, '#9a6540', cx + 2, 21, 4, 4); });
+  const bush = (c, fl) => spr('b' + c + fl, 24, 18, g => { blobs(g, c, [[7, 10, 6], [16, 10, 6], [12, 7, 6]], 7); if (fl) for (const [x, y] of [[5, 7], [11, 4], [17, 8], [9, 12], [14, 11]]) { R(g, fl, x, y, 2, 2); R(g, '#fff6c8', x, y); } });
+  const lamp = () => spr('lamp', 11, 38, g => { R(g, '#4a4460', 4, 12, 3, 25); R(g, '#6e688a', 4, 12, 1, 25); R(g, '#37324a', 2, 34, 7, 3); R(g, '#4a4460', 1, 2, 9, 2); R(g, '#ffe48a', 2, 4, 7, 7); R(g, '#fff9d8', 3, 5, 3, 4); R(g, '#4a4460', 2, 11, 7, 2); R(g, '#4a4460', 4, 1, 3, 1); });
+  const barrel = () => spr('barrel', 16, 19, g => { const r = ramp('#b0703a'); R(g, r[2], 2, 2, 12, 15); R(g, r[2], 1, 5, 14, 9); for (const x of [4, 8, 12]) R(g, r[1], x, 2, 1, 15); R(g, r[3], 2, 4, 2, 11); R(g, '#77738a', 1, 5, 14, 2); R(g, '#77738a', 1, 12, 14, 2); R(g, r[3], 3, 1, 10, 2); });
+  const crate = i => spr('crate' + i, 18, 20, g => { const r = ramp('#c98a4e'); R(g, r[2], 1, 7, 16, 11); R(g, r[1], 1, 10, 16, 1); R(g, r[1], 1, 14, 16, 1); R(g, r[3], 1, 7, 16, 1); R(g, r[0], 2, 4, 14, 3); if (i) for (const [x, y] of [[0, 0], [7, 0], [3, -2]]) draw(g, ing(i, 11), x, y); });
+  const fence = n => spr('fence' + n, n, 14, g => { const r = ramp('#c08a55'); for (const y of [4, 9]) { R(g, r[2], 1, y, n - 2, 2); R(g, r[3], 1, y, n - 2, 1); } for (let x = 2; x < n - 3; x += 14) { R(g, r[2], x, 1, 4, 12); R(g, r[3], x, 1, 1, 12); R(g, r[1], x + 3, 1, 1, 12); } });
+  const bench = () => spr('bench', 38, 20, g => { const r = ramp('#b5733c'); for (const y of [2, 6]) { R(g, r[2], 1, y, 36, 3); R(g, r[3], 1, y, 36, 1); } R(g, r[2], 1, 11, 36, 3); R(g, r[3], 1, 11, 36, 1); for (const x of [4, 31]) { R(g, r[0], x, 9, 3, 2); R(g, r[0], x, 14, 3, 5); } });
+
+  // ---------- towns ----------
+  // kind of ground, its color, path, plants, and how the houses are built
+  const LOOK = {
+    puddle: { ground: '#78b54a', path: '#d9a866', tree: '#4f9a45', wall: ['#f6e3b8', '#f0cfa0', '#e6dfb6'], tex: 'timber', roof: ['#c4473c', '#b5653a', '#4b82a8'], rt: 'shingle', fl: ['#ffe45e', '#ff8fb0', '#ffffff'], star: 'penny' },
+    pip: { ground: '#8fbd57', path: '#c79a68', boards: 1, tree: '#5f9c4c', wall: ['#e9eef0', '#7fb2cc', '#f0d98a'], tex: 'plank', roof: ['#3f6a98', '#c4473c', '#4a7f8c'], rt: 'shingle', sea: '#3f8fd0', fl: ['#ffffff', '#8fc8ff'], star: 'marrow' },
+    clatter: { ground: '#8c9a58', path: '#a39aa2', cobble: 1, tree: '#7f8f3f', wall: ['#b85f4a', '#a8543f', '#c4775a'], tex: 'brick', roof: ['#56506e', '#6a4a62', '#4d5f74'], rt: 'shingle', fl: ['#f0a040'], star: 'olive', smoke: 1 },
+    honey: { ground: '#c3ae48', path: '#e0bc78', tree: '#d8842f', tree2: '#c95a34', wall: ['#f8e6b0', '#f3d58e', '#eadba8'], tex: 'timber', roof: ['#d9a441', '#c98d34', '#b5793a'], rt: 'thatch', petal: '#e8862e', fl: ['#ffd23e', '#ff7f50'], star: 'bram' },
+    custard: { ground: '#e6eff8', path: '#bfcfe2', snow: 1, wall: ['#a5683c', '#945a34', '#b47a48'], tex: 'log', roof: ['#8a5a4a', '#5f7a98', '#8a4a4a'], rt: 'snow', petal: '#ffffff', fl: ['#b8d4f0'], star: 'ingrid' },
+    tumble: { ground: '#f0d48a', path: '#fbeab8', sand: 1, palm: 1, wall: ['#dfc07a', '#f0b890', '#d4b068'], tex: 'bamboo', roof: ['#b98a42', '#c99a4c', '#a87838'], rt: 'thatch', sea: '#22aab8', fl: ['#ff7f9a', '#fff'], star: 'wanda' },
+    sand: { ground: '#eebb68', path: '#f8d898', sand: 1, palm: 1, wall: ['#f0d6a0', '#e8c488', '#f4dfb4'], tex: 'adobe', roof: ['#2f93a8', '#c84a58', '#8a4aa0'], rt: 'dome', fl: ['#e06a50'], star: 'zafira' },
+    meringue: { ground: '#9cc46a', path: '#e6dcea', cobble: 1, tree: '#f09ac0', wall: ['#fbf2f6', '#f6dfe8', '#ece2f4'], tex: 'marble', roof: ['#a84a7a', '#6f559a', '#4f7ab0'], rt: 'mansard', petal: '#ffc4dc', fl: ['#ff9ac4', '#fff', '#c9a0ff'], star: 'otto' },
+  };
+  function wall(g, x, y, w, h, c, tex) {
+    const r = ramp(c); R(g, r[2], x, y, w, h);
+    if (tex === 'plank') for (let j = 0; j < h; j += 4) { R(g, r[3], x, y + j, w, 1); R(g, r[1], x, y + j + 3, w, 1); for (let k = 0; k < 3; k++) R(g, r[1], x + hash(j, k, w) * w, y + j, 1, 3); }
+    if (tex === 'log') for (let j = 0; j < h; j += 5) { R(g, r[3], x, y + j, w, 1); R(g, r[1], x, y + j + 3, w, 1); R(g, r[0], x, y + j + 4, w, 1); for (const e of [x - 2, x + w - 2]) { R(g, r[4], e, y + j, 4, 4); R(g, r[1], e + 1, y + j + 1, 2, 2); } }
+    if (tex === 'brick') { R(g, r[1], x, y, w, h); for (let j = 0; j * 4 < h; j++) for (let i = -1; i * 7 < w; i++) { const a = Math.max(x, x + i * 7 + j % 2 * 3), b = Math.min(x + w, x + i * 7 + j % 2 * 3 + 6); if (b > a) { const q = hash(i, j, w); R(g, q > .8 ? r[3] : q < .15 ? dark(c, .14) : r[2], a, y + j * 4, b - a, 3); R(g, r[3], a, y + j * 4, b - a, 1); } } }
+    if (tex === 'bamboo') for (let i = 0; i < w; i += 4) { R(g, r[3], x + i, y, 1, h); R(g, r[1], x + i + 3, y, 1, h); R(g, r[1], x + i, y + hash(i, 3) * h, 3, 1); R(g, r[1], x + i, y + hash(i, 8) * h, 3, 1); }
+    if (tex === 'adobe' || tex === 'timber') for (let i = 0; i < w * h / 24; i++) R(g, hash(i, 2, w) > .5 ? r[3] : dark(c, .1), x + hash(i, 5, w) * (w - 3), y + hash(i, 6, w) * (h - 1), 3, 1);
+    if (tex === 'timber') { const b = ['#7a4a2c', '#9a6338']; for (const i of [0, w / 2 - 1, w - 3]) { R(g, b[0], x + i, y, 3, h); R(g, b[1], x + i, y, 1, h); } R(g, b[0], x, y, w, 3); R(g, b[1], x, y, w, 1); R(g, b[0], x, y + h - 3, w, 3); }
+    if (tex === 'marble') { for (let j = 0; j < h; j += 6) { R(g, dark(c, .1), x, y + j + 5, w, 1); for (let i = j / 6 % 2 * 6; i < w; i += 12) R(g, dark(c, .1), x + i, y + j, 1, 5); } for (const i of [0, w - 5]) { R(g, '#ffffff', x + i, y, 5, h); R(g, dark(c, .22), x + i + 4, y, 1, h); R(g, '#f0c04a', x + i - 1, y, 7, 2); R(g, '#f0c04a', x + i - 1, y + h - 6, 7, 2); } }
+    g.fillStyle = 'rgba(52,18,66,.34)'; g.fillRect(x, y, w, 3); g.fillStyle = 'rgba(52,18,66,.16)'; g.fillRect(x, y + 3, w, 2); g.fillRect(x + w - 4, y, 4, h);
+    const s = ramp('#9a92a0'); for (let i = 0; i < w; i += 6) { R(g, s[2], x + i, y + h - 4, Math.min(6, w - i), 4); R(g, s[3], x + i, y + h - 4, Math.min(5, w - i), 1); R(g, s[1], x + i + 5, y + h - 4, i + 5 < w ? 1 : 0, 4); R(g, s[1], x + i, y + h - 1, Math.min(6, w - i), 1); }
+  }
+  function roof(g, cx, y, w, h, c, t) {   // y: where the eaves are; the roof rises h above it
+    const r = ramp(c);
+    if (t === 'dome') { R(g, '#f4dfb4', cx - w / 2 + 2, y - 8, w - 4, 8); for (let x = -w / 2 + 2; x < w / 2 - 4; x += 8) { R(g, '#f4dfb4', cx + x, y - 12, 5, 5); R(g, '#fff2cf', cx + x, y - 12, 5, 1); } R(g, '#c99a60', cx - w / 2 + 2, y - 2, w - 4, 2); const q = w * .3; for (let j = 0; j < h; j++) { const k = j / h, hw = k < .2 ? q * k * 1.4 * k * 5 : q * Math.sin(Math.min(1, (k - .2) / .55 + .29) * 1.57); for (let x = -hw; x < hw; x++) { const l = x / q + (k - .5) * .5 + (hash(x + 40, j) - .5) * .16; R(g, l > .5 ? r[0] : l > .15 ? r[1] : l > -.35 ? r[2] : l > -.6 ? r[3] : r[4], cx + x, y - 8 - h + j); } } R(g, '#f0c04a', cx - 1, y - h - 14, 2, 7); R(g, '#fff0a0', cx - 2, y - h - 11, 3, 2); return; }
+    const half = j => w * (.34 + .16 * Math.min(1, (j + 3) / h));
+    if (t === 'thatch') { for (let j = 0; j < h; j++) for (let x = -half(j); x < half(j); x++) { const q = hash(Math.round(x + 90), j / 5 | 0, 4), e = j % 9 > 6; R(g, e ? r[q > .5 ? 0 : 1] : q > .72 ? r[4] : q > .4 ? r[3] : q > .15 ? r[2] : r[1], cx + x, y - h + j); } for (let x = -w / 2; x < w / 2; x++) { const q = hash(Math.round(x + 90), 77); R(g, q > .5 ? r[2] : r[1], cx + x, y, 1, 1 + q * 4); } R(g, r[0], cx - half(0) - 1, y - h - 2, half(0) * 2 + 2, 4); for (let x = -half(0); x < half(0); x += 5) R(g, r[3], cx + x, y - h - 2, 3, 3); return; }
+    for (let j = 0, n = 0; j < h; j += 4, n++) { const hw = half(j + 2); for (let x = -hw - 3 + n % 2 * 3; x < hw; x += 6) { const a = Math.max(-hw, x), b = Math.min(hw, x + 6), q = hash(Math.round(x + 100), n, w); if (b <= a) continue; const k = q > .82 ? r[3] : q < .2 ? dark(c, .14) : r[2]; R(g, k, cx + a, y - h + j, b - a, 4); R(g, lite(c, .18), cx + a, y - h + j, b - a, 1); R(g, r[1], cx + b - 1, y - h + j, 1, 4); R(g, r[0], cx + a + 1, y - h + j + 3, b - a - 2, 1); R(g, r[1], cx + a, y - h + j + 3, 1, 1); } }
+    const trim = t === 'mansard' ? '#f0c04a' : t === 'snow' ? '#7a4a2c' : '#8a5630', tr = ramp(trim); for (let j = 0; j < h; j++) { const a = half(j); R(g, tr[2], cx - a - 1, y - h + j, 3, 1); R(g, tr[1], cx + a - 2, y - h + j, 3, 1); } R(g, tr[3], cx - half(0) - 1, y - h - 2, half(0) * 2 + 2, 2); R(g, tr[2], cx - half(0) - 1, y - h, half(0) * 2 + 2, 1); R(g, tr[2], cx - w / 2 - 2, y, w + 4, 3); R(g, tr[3], cx - w / 2 - 2, y, w + 4, 1); R(g, tr[0], cx - w / 2 - 2, y + 2, w + 4, 1);
+    if (t === 'snow') { for (let x = -w / 2 - 3; x < w / 2 + 3; x++) { const i = Math.round(x), lo = h * .66 + Math.sin(i * .35) * 3 + noise(i * .2, 3, 1) * 6; for (let j = -4; j < lo; j++) { if (Math.abs(x) > half(Math.max(0, j)) + 3) continue; const e = lo - j; R(g, e < 2 ? '#9fb9dc' : e < 4 ? '#cfe0f2' : x > w * .22 ? '#e2ecf8' : '#ffffff', cx + x, y - h + j); } const ic = hash(i, 9) > .6 ? 2 + hash(i, 4) * 5 : 1; R(g, '#ffffff', cx + x, y - 1, 1, 3); R(g, '#cfe4f8', cx + x, y + 2, 1, ic); } }
+    if (t === 'mansard') for (let x = -w / 2; x < w / 2; x += 7) { disc(g, '#ffffff', cx + x + 3, y + 1, 4, 3); R(g, '#e2cfe0', cx + x + 1, y + 3, 4, 1); }
+  }
+  const pane = (g, x, y, w, h, shut) => { R(g, '#7a4a2c', x - 2, y - 2, w + 4, h + 4); R(g, '#a86e3e', x - 2, y - 2, w + 4, 1); R(g, shut ? '#5a5470' : '#ffd877', x, y, w, h); if (!shut) { R(g, '#fff3b8', x, y, w, h / 2); R(g, '#fffbe6', x + 1, y + 1, 2, h - 3); } R(g, '#7a4a2c', x + w / 2 - .5, y, 1, h); if (h > 9) R(g, '#7a4a2c', x, y + h / 2, w, 1); R(g, '#5c3322', x - 3, y + h + 2, w + 6, 1); };
+  const box = (g, x, y, w, c) => { R(g, '#9a5a34', x, y, w, 4); R(g, '#6f3c24', x, y + 3, w, 1); for (let i = 0; i < w; i += 2) { R(g, '#4f9a45', x + i, y - 2 - (i % 4 ? 1 : 0), 2, 3); if (i % 4 === 0) R(g, c[i / 4 % c.length], x + i, y - 3, 2, 2); } };
+  const door = (g, x, y, w, h, c) => { const r = ramp(c); R(g, '#5c3322', x - 2, y - h - 2, w + 4, h + 2); R(g, '#a86e3e', x - 2, y - h - 2, w + 4, 1); R(g, r[2], x, y - h, w, h); for (let i = 3; i < w; i += 4) R(g, r[1], x + i, y - h, 1, h); R(g, r[3], x, y - h, 1, h); R(g, '#ffd877', x + 3, y - h + 3, w - 6, 5); R(g, '#f0c04a', x + w - 3, y - h / 2, 2, 2); R(g, '#b9b2bf', x - 3, y - 1, w + 6, 3); R(g, '#ded8e2', x - 3, y - 1, w + 6, 1); };
+  function awning(g, x, y, w, h, c) { const a = ramp(c), b = ramp('#fff3dc'); for (let i = 0; i < w; i++) { const k = (i / 6 | 0) % 2 ? b : a, n = i % 6, d = n === 0 || n === 5 ? 0 : n === 1 || n === 4 ? 1 : 2; R(g, k[3], x + i, y, 1, 2); R(g, k[2], x + i, y + 2, 1, h - 2); R(g, k[1], x + i, y + h - 2, 1, 2 + d); } R(g, '#5c3322', x - 1, y - 1, w + 2, 1); g.fillStyle = 'rgba(52,18,66,.3)'; g.fillRect(x + 2, y + h + 2, w - 4, 2); }
+  function building(k, t, shut) {   // 120 wide, 124 tall, door step on the bottom row
+    return spr(['house', k, t, shut].join(), 120, 124, g => {
+      const K = LOOK[t], cx = 60, B = 121, W = K.wall, Ro = K.roof;
+      if (k === 'bakery') {
+        const ch = ramp('#a8604a'); R(g, ch[2], 82, 24, 13, 34); for (let j = 0; j < 34; j += 4) { R(g, ch[1], 82, 27 + j, 13, 1); R(g, ch[1], 85 + j % 8, 24 + j, 1, 3); } R(g, ch[3], 80, 21, 17, 4); R(g, ch[0], 80, 25, 17, 1);
+        wall(g, 18, 74, 84, 47, W[0], K.tex); roof(g, cx, 76, 98, 40, Ro[0], K.rt); pane(g, 26, 92, 30, 15, shut); if (!shut) { ['straw', 'lemon', 'mint'].forEach((r, i) => draw(g, cake(r, 11), 26 + i * 10, 95)); box(g, 24, 111, 34, K.fl); awning(g, 22, 82, 38, 8, '#d6405e'); } else { line(g, '#b07a48', 24, 94, 57, 106, 3); line(g, '#c98a4e', 24, 106, 57, 94, 3); }
+        door(g, 74, B, 17, 29, shut ? '#7a7086' : '#b04a3a');
+        if (shut) { R(g, '#6f3c24', 29, 52, 62, 19); R(g, '#f0c988', 31, 54, 58, 15); R(g, '#ffe3b0', 31, 54, 58, 2); const q = text('For sale', 12, '#6b2a1a'); draw(g, q, cx - q.width / 2, 53); } else if (K.rt === 'dome') draw(g, cake('sprinkle', 32), 62, 18); else draw(g, cake('sprinkle', 36), 42, 24);
+      } else if (k === 'cafe') {
+        wall(g, 20, 56, 80, 65, W[1], K.tex); roof(g, cx, 58, 94, 36, Ro[1], K.rt); for (const x of [28, 53, 78]) pane(g, x, 66, 13, 11); awning(g, 16, 85, 88, 9, K.rt === 'snow' ? '#3f7fb8' : Ro[1]); pane(g, 27, 99, 30, 12); door(g, 70, B, 17, 24, '#4f7a5a');
+        for (const x of [9, 104]) { R(g, '#5c3322', x + 2, 112, 2, 9); R(g, '#fff3dc', x - 4, 109, 14, 3); R(g, '#cbb9a8', x - 4, 111, 14, 1); draw(g, cake(x < 50 ? 'cocoa' : 'rose', 12), x - 3, 97); }
+        R(g, '#6f3c24', 92, 94, 1, 4); R(g, '#6f3c24', 88, 97, 11, 9); R(g, '#ffe3b0', 89, 98, 9, 7); R(g, '#8a4a34', 91, 100, 4, 3); R(g, '#8a4a34', 95, 101, 1, 1);
+      } else if (k === 'market') {
+        for (const [x, c, d] of [[4, '#d04a4a', 0], [62, '#3f8fb0', 3]]) { for (const p of [x + 2, x + 48]) { R(g, '#8a5630', p, 62 + d, 3, 57 - d); R(g, '#b07a48', p, 62 + d, 1, 57 - d); } const r = ramp('#c08048'); R(g, r[0], x + 4, 78 + d, 45, 18); R(g, r[2], x, 96, 53, 22); for (let j = 0; j < 22; j += 5) { R(g, r[3], x, 96 + j, 53, 1); R(g, r[1], x, 100 + j, 53, 1); } R(g, r[3], x - 1, 94, 55, 3); R(g, r[0], x, 117, 53, 1);
+          const a = TOWN[t].sells; for (let i = 0; i < 3; i++) { const q = a[(i + (x > 50 ? 3 : 0)) % a.length]; R(g, r[1], x + 2 + i * 17, 90, 15, 6); R(g, r[0], x + 2 + i * 17, 95, 15, 1); draw(g, ing(q, 15), x + 2 + i * 17, 79); } const s = ramp(c), w2 = ramp('#fff3dc'); for (let j = 0; j < 18; j++) for (let i = -j * .25; i < 53 + j * .25; i++) { const z = (Math.floor((i + 60) / 7)) % 2 ? w2 : s; R(g, j < 2 ? z[3] : j > 15 ? z[1] : z[2], x + i, 52 + d + j); } for (let i = -4; i < 57; i += 7) { const z = (Math.floor((i + 60) / 7)) % 2 ? w2 : s; R(g, z[1], x + i, 70 + d, 5, 3); } }
+      } else {
+        wall(g, 10, 82, 100, 39, W[2], K.tex); wall(g, 44, 44, 32, 46, W[2], K.tex === 'log' ? 'plank' : K.tex); roof(g, cx, 46, 42, 22, Ro[2], K.rt); roof(g, 27, 84, 42, 15, Ro[2], K.rt === 'dome' ? 'shingle' : K.rt); roof(g, 93, 84, 42, 15, Ro[2], K.rt === 'dome' ? 'shingle' : K.rt);
+        disc(g, '#6f3c24', 60, 62, 11); disc(g, '#f0c04a', 60, 62, 10); disc(g, '#fffaf0', 60, 62, 8); line(g, '#3b1633', 60, 62, 60, 56); line(g, '#3b1633', 60, 62, 64, 64); for (const [x, y] of [[59, 55], [59, 68], [53, 62], [66, 62]]) R(g, '#a86e3e', x, y, 1, 1); pane(g, 18, 94, 16, 13); pane(g, 86, 94, 16, 13); door(g, 50, B, 20, 31, '#3f6a98'); R(g, '#6f3c24', 45, 74, 30, 15); R(g, '#ffe3b0', 46, 75, 28, 13); draw(g, loco(20), 50, 75);
+      }
+    });
+  }
+  const zoomFor = (W, H) => W > H * 1.05 ? Math.max(1.5, Math.min(5, Math.floor(Math.min(W / 400, H / 160) * 2) / 2)) : Math.max(1.5, Math.min(5, Math.floor(Math.min(W / 196, H / 262) * 2) / 2));
+  const wide = (W, H) => W > H * 1.05;
+  // Where the four buildings stand, in dots: across on a wide screen, two by two on a tall one.
+  function layout(w, h) {
     const k = ['market', 'cafe', 'bakery', 'station'];
-    if (W > H * 1.05) { const s = Math.min(W / 4.5, H * .52, 300) / 200, gap = Math.min(W / 4.1, s * 268); return k.map((id, i) => ({ id, x: W / 2 + (i - 1.5) * gap, y: H * (i === 1 || i === 2 ? .76 : .82), s })); }
-    const s = Math.min(W / 2.25, H * .25) / 200, gx = Math.min(W * .245, s * 120); return [[2, -1, .56], [1, 1, .56], [0, -1, .84], [3, 1, .84]].map(([i, d, y]) => ({ id: k[i], x: W / 2 + d * gx, y: H * y, s }));
+    if (wide(w, h)) { const gap = Math.min(w / 4.02, 138), y = Math.round(Math.max(h * .64, Math.min(h - 46, 128))); return k.map((id, i) => ({ id, x: Math.round(w / 2 + (i - 1.5) * gap), y })); }
+    const gx = Math.min(w * .25, 66), y1 = Math.round(h * .5), y2 = Math.round(h * .85); return [[2, -1, y1], [1, 1, y1], [0, -1, y2], [3, 1, y2]].map(([i, d, y]) => ({ id: k[i], x: Math.round(w / 2 + d * gx), y }));
   }
-  function town(g, W, H, t, shut) {
-    const K = SKIN[t], L = layout(W, H), tall = W <= H * 1.05, hz = tall ? H * .44 : H * .6, sea = t === 'pip' || t === 'tumble';
-    const sky = g.createLinearGradient(0, 0, 0, hz); sky.addColorStop(0, K.sky[0]); sky.addColorStop(1, K.sky[1]); g.fillStyle = sky; g.fillRect(0, 0, W, H);
-    const u = Math.min(W, H) / 400, sx = W * .76, sy = hz * .5; g.globalAlpha = .22; el(g, K.sun, sx, sy, 105 * u); el(g, K.sun, sx, sy, 74 * u); g.globalAlpha = 1; el(g, K.sun, sx, sy, 46 * u);
-    if (sea) { g.fillStyle = K.far; g.fillRect(0, hz * .8, W, H); g.fillStyle = '#ffffff55'; for (let i = 0; i < 26; i++) g.fillRect((i * 137.500) % W, hz * .83 + (i * 29 % 100) / 100 * hz * .2, 26 * u + i % 4 * 9, 2.500); }
-    else { P(g, K.far, () => { g.moveTo(0, H); for (let x = 0; x <= W + 20; x += 20) g.lineTo(x, hz * (.80 + .08 * Math.sin(x / (110 * u) + t.length) + .04 * Math.sin(x / (47 * u)))); g.lineTo(W, H); }); }
-    at(g, W * (tall ? .3 : .27), hz * (sea ? 1.01 : 1.02), (tall ? 1.05 : 1.55) * u, 0, () => LAND[t](g));
-    if (!sea) { P(g, K.mid, () => { g.moveTo(0, H); for (let x = 0; x <= W + 20; x += 20) g.lineTo(x, hz * (.98 + .035 * Math.sin(x / (150 * u) + 2))); g.lineTo(W, H); }); }
-    P(g, K.ground, () => { g.moveTo(0, H); g.lineTo(0, hz * 1.06); g.bezierCurveTo(W * .3, hz * .99, W * .7, hz * 1.1, W, hz * 1.03); g.lineTo(W, H); });
-    const tr = (x, y, s) => K.palm ? palm(g, x, y, s) : K.snow ? pine(g, x, y, s * 1.2, 1) : K.dome ? palm(g, x, y, s * .9) : tree(g, x, y, s * 1.2, K.grand ? '#e79ac0' : undefined, K.grand ? '#cf7aa8' : undefined);
-    for (const row of tall ? [[L[0], L[1]], [L[2], L[3]]] : [L]) { const y = Math.max(...row.map(b => b.y)), h = row[0].s * 64; P(g, K.path, () => { g.moveTo(0, y - h * .5); g.bezierCurveTo(W * .3, y - h * .8, W * .7, y - h * .25, W, y - h * .5); g.lineTo(W, y + h * .55); g.bezierCurveTo(W * .7, y + h * .75, W * .3, y + h * .35, 0, y + h * .55); });
-      tr(W * .02, y - h * .45, row[0].s); tr(W * .985, y - h * .4, row[0].s * .9); if (!tall) tr(W / 2, y - h * .9, row[0].s * .8); }
-    for (const b of L) { P(g, '#3b163326', () => g.ellipse(b.x + 12 * b.s, b.y + 2, 104 * b.s, 9 * b.s, 0, 0, TAU)); if (b.id === 'bakery' && shut === 'none') { at(g, b.x, b.y, b.s * 1.35, 0, () => LOT(g, K)); continue; } at(g, b.x, b.y, b.s, 0, () => building(g, b.id, t, b.id === 'bakery' && shut === 'sale')); }
-    return L;
+  function ground(g, w, h, K, rows, sea) {
+    const im = g.createImageData(w, h), d = im.data, G = [dark(K.ground, .2), dark(K.ground, .08), K.ground, lite(K.ground, .14), lite(K.ground, .3)].map(rgb), P = [dark(K.path, .32), dark(K.path, .14), K.path, lite(K.path, .2), lite(K.path, .42)].map(rgb), Se = K.sea ? [dark(K.sea, .28), dark(K.sea, .12), K.sea, lite(K.sea, .2), '#e8fbff'].map(rgb) : null, wet = [dark(K.boards || K.sand ? '#e8c98a' : K.ground, .2), '#f4dfa4', '#fbeec0'].map(rgb);
+    const isPath = (x, y) => rows.some(r => { const c = r.y + 15 + Math.sin(x / 38 + r.y) * 3, n = (noise(x / 7, y / 7, 3) - .5) * 9; return Math.abs(y - c) < 14 + n || r.doors.some(q => Math.abs(x - q) < 9 + n * .5 && y > r.y - 4 && y < c); }) || rows.length > 1 && Math.abs(x - w / 2 - Math.sin(y / 20) * 3) < 8 + (noise(x / 7, y / 7, 3) - .5) * 7 && y > rows[0].y + 14 && y < rows[1].y + 14;
+    const coast = x => sea + Math.sin(x / 29) * 4 + (noise(x / 11, 2, 6) - .5) * 8;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4, q = hash(x, y, 1); let c; const e = Se ? coast(x) - y : -99;
+      if (e > 0) c = e < 2 ? Se[4] : e < 4 ? Se[3] : e > 5 && e < 7 && noise(x / 6, 9, 2) > .45 ? Se[4] : noise(x / 15, y / 5, 8) > .66 ? Se[3] : noise(x / 19, y / 6, 4) > .62 ? Se[1] : e > sea * .55 ? Se[1] : Se[2];
+      else if (e > -12 && Se) c = e > -3 ? wet[0] : q > .93 ? wet[2] : wet[1];
+      else if (isPath(x, y)) {
+        if (!isPath(x, y - 1) || !isPath(x - 1, y)) c = P[0]; else if (!isPath(x, y + 2)) c = P[3];
+        else if (K.cobble) { const b = y / 6 | 0, a = x + b % 2 * 5 + Math.floor(hash(b, 1) * 3), u = a % 10, v = y % 6; c = u === 0 || v === 0 ? P[0] : u === 1 || v === 1 ? P[4] : u === 9 || v === 5 ? P[1] : hash(a / 10 | 0, b) > .7 ? P[3] : hash(a / 10 | 0, b) < .2 ? P[1] : P[2]; }
+        else if (K.boards) { const v = y % 6, a = hash(y / 6 | 0, 3) * 40 | 0; c = v === 0 ? P[0] : v === 1 ? P[4] : (x + a) % 42 === 0 ? P[0] : hash(x / 6 | 0, y) > .86 ? P[1] : hash(y / 6 | 0, 5) > .6 ? P[3] : P[2]; }
+        else c = q > .975 ? P[4] : q < .03 ? P[0] : noise(x / 9, y / 5, 5) > .64 ? P[3] : noise(x / 6, y / 4, 7) > .68 ? P[1] : P[2];
+      } else { const n = noise(x / 17, y / 12, 1) + (noise(x / 5, y / 4, 2) - .5) * .35; c = n > .74 ? G[3] : n < .28 ? G[1] : G[2]; if (q > .985) c = G[4]; else if (q < .03 && !K.sand) c = G[0]; if (K.sand && (y + Math.sin(x / 9) * 2 | 0) % 13 === 0 && noise(x / 20, y / 9, 3) > .5) c = G[1]; }
+      d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
+    }
+    g.putImageData(im, 0, 0);
+    for (let i = 0; i < w * h / 130; i++) { const x = hash(i, 11) * w | 0, y = hash(i, 12) * h | 0; if (isPath(x, y) || isPath(x, y + 3) || Se && coast(x) - y > -15) continue; if (!K.sand && hash(i, 13) > .16) { const a = K.snow ? '#c8d9ec' : dark(K.ground, .24), b = K.snow ? '#ffffff' : lite(K.ground, .26); R(g, a, x, y, 1, 2); R(g, a, x + 2, y - 1, 1, 3); R(g, a, x + 4, y, 1, 2); R(g, b, x + 1, y - 1, 1, 1); } else if (!K.snow) { const c = K.fl[i % K.fl.length]; if (K.sand && i % 3) { R(g, '#fff6dc', x, y, 2, 1); R(g, dark(K.ground, .2), x, y + 1, 2, 1); continue; } R(g, '#4f8f3c', x + 1, y + 2, 1, 2); R(g, c, x, y, 3, 1); R(g, c, x + 1, y - 1, 1, 3); R(g, '#fff3a0', x + 1, y, 1, 1); } }
+    return isPath;
   }
-  const LOT = (g, K) => { for (const x of [-46, 46]) at(g, x, 4, .7, 0, () => (K.snow ? pine(g, 0, 0, 1.2, 1) : K.palm || K.dome ? palm(g, 0, 0, .9) : tree(g, 0, 0, 1))); rr(g, '#8a5a30', -30, -24, 60, 6, 2); rr(g, '#a5703d', -30, -36, 60, 6, 2); rr(g, '#6b4029', -24, -20, 5, 20); rr(g, '#6b4029', 19, -20, 5, 20); cat50(g); };
-  const cat50 = g => at(g, -14, -62, .22, 0, () => cat(g, 0, false));
-  // People strolling past. i makes each one different.
-  const SHIRT = ['#d6275b', '#2f9fb0', '#f4b740', '#7a4fb0', '#5d9c59', '#e06b4f'], SKINS = ['#f2c8a2', '#a86a42', '#e7b48d', '#8a5536', '#c98a5a'];
-  function walker(g, i, t) { const a = Math.sin(t * 7 + i) * 6, c = SHIRT[i % 6], s = SKINS[i * 3 % 5]; el(g, '#3b163330', 0, 0, 13, 3); ln(g, '#3b3a5a', 6, -2, -16, -2 + a, -1); ln(g, '#3b3a5a', 6, 2, -16, 2 - a, -1); rr(g, c, -9, -38, 18, 26, 7); el(g, s, 0, -46, 9); P(g, ['#3a2a26', '#c9692c', '#e9e4dc', '#2b1a24', '#f4d06a'][i % 5], () => g.arc(0, -47, 9.500, Math.PI, 0)); if (i % 2) at(g, 12, -28, .2, 0, () => cupcake(g, ['straw', 'mint', 'lemon'][i % 3])); ln(g, s, 4.500, 5, -32, 12, -25); }
-  const cloud = (g, x, y, s, c = '#ffffffd0') => { el(g, c, x, y, 34 * s, 10 * s); el(g, c, x - 12 * s, y - 8 * s, 16 * s, 12 * s); el(g, c, x + 10 * s, y - 10 * s, 20 * s, 15 * s); };
+  const shadow = (g, x, y, w, h = 4) => { g.fillStyle = 'rgba(44,16,62,.26)'; for (let j = -h; j <= h; j++) { const q = Math.round(w * Math.sqrt(1 - j * j / (h * h + 1))); g.fillRect(Math.round(x - q), Math.round(y + j), q * 2, 1); } };
+  function town(g, w, h, t, shut) {
+    const K = LOOK[t], L = layout(w, h), tall = !wide(w, h), rows = (tall ? [[L[0], L[1]], [L[2], L[3]]] : [L]).map(a => ({ y: a[0].y, doors: a.filter(b => b.id !== 'market').map(b => b.x + (b.id === 'bakery' ? 22 : b.id === 'cafe' ? 18 : 0)) })), top = L[0].y, sea = K.sea ? Math.max(20, top - (tall ? 62 : 54)) : 0;
+    ground(g, w, h, K, rows, sea); const things = [], put = (c, x, y, sh) => things.push([c, x, y, sh]), tr = (x, y, i) => put(K.palm ? palm(i % 2) : K.snow ? pine(1, i % 3) : tree(i % 3 === 1 && K.tree2 ? K.tree2 : K.tree, t === 'honey' && i % 3 === 0 ? 2 : i % 2), x, y, 13);
+    // trees along the back, and a landmark looking over the roofs
+    const lx = tall ? w * .3 : L[0].x + 46; if (!K.sea) for (let r = 0; r < 3; r++) for (let x = -10 + r % 2 * 15, i = 0; x < w + 20; x += K.palm ? 52 : 30, i++) { const y = top - (tall ? 86 : 78) + r * 15 + hash(i, r, 4) * 8; if (K.palm && hash(i, r) > .6 || r && t !== 'puddle' && Math.abs(x + 4 - lx) < 50) continue; tr(x + hash(i, r, 2) * 8, y, i + r); }
+    if (t !== 'puddle') put(land(t, tall ? 88 : 80), lx, top - (tall ? 98 : 68), 0); if (K.sea) for (const x of [.56, .7, .9]) tr(w * x, top - 46 + x * 9, x * 10 | 0);
+    for (const b of L) { if (b.id === 'bakery' && shut === 'none') { tr(b.x - 34, b.y - 12, 1); tr(b.x + 34, b.y - 12, 2); put(bench(), b.x, b.y, 18); put(catSpr(30, 0, false), b.x - 6, b.y - 6); continue; } put(building(b.id, t, b.id === 'bakery' && shut === 'sale'), b.x, b.y, b.id === 'market' ? 54 : 46); }
+    const bu = K.snow ? '#a9c4de' : K.sand ? '#7fa04a' : t === 'honey' ? '#b98a30' : dark(K.ground, .06);
+    for (const r of rows) { const a = L.filter(b => b.y === r.y); for (let i = 0; i <= a.length; i++) { const x = i === 0 ? 3 : i === a.length ? w - 4 : (a[i - 1].x + a[i].x) / 2; put(lamp(), x, r.y + 3, 5); if (i && i < a.length) put(bush(bu, K.fl[0]), x + 1, r.y - 6, 9); } }
+    const mk = L.find(b => b.id === 'market'), st = L.find(b => b.id === 'station'); put(barrel(), mk.x + 52, mk.y + 4, 7); put(crate(TOWN[t].sells[2]), mk.x - 50, mk.y + 7, 8); put(crate(0), st.x + 46, st.y + 5, 8);
+    const low = Math.max(...L.map(b => b.y)) + 44; if (low < h + 8) { for (let x = 4; x < w; x += 118) put(fence(74), x + 37, low, 0); for (let x = 96, i = 0; x < w; x += 118, i++) put(i % 2 ? bush(bu, K.fl[K.fl.length - 1]) : bush(bu, 0), x, low + 1, 9); if (low + 40 < h) for (let i = 0; i < w / 34; i++) tr(hash(i, 31) * w, low + 46 + hash(i, 32) * (h - low), i); }
+    things.sort((a, b) => a[2] - b[2]); for (const [c, x, y, s] of things) { if (s) shadow(g, x + 3, y - 1, s, Math.min(5, 1 + s / 9)); stand(g, c, x, y); }
+    L.sea = sea; return L;
+  }
+  const puff = (r, c = '#ffffff') => spr('pf' + Math.round(r) + c, r * 2 + 4, r * 2 + 4, g => { const q = Math.round(r); disc(g, dark(c, .16), q + 2, q + 2, q); disc(g, c, q + 1, q + 1, q - 1); }, false, false);
+  const cloud = (v = 0) => spr('cl' + v, 84, 38, g => { const a = [[20, 26, 11], [36, 18, 15], [54, 20, 13], [67, 27, 9], [42, 28, 12]]; for (const [x, y, r] of a) disc(g, '#b7d3ee', x, y + 1, r); for (const [x, y, r] of a) disc(g, '#dcebfa', x - 1, y - 1, r - 1); for (const [x, y, r] of a) disc(g, '#ffffff', x - 2, y - 3, r - 3); R(g, '#b7d3ee', 12, 34, 60, 2); }, false, false);
 
   // ---------- the map ----------
   const tallMap = (W, H) => W < H * 1.05;
-  // Room is left for the bar on top and the card below.
-  function spot(W, H, t) { const p = TOWN[t].pos, v = tallMap(W, H); const top = 104, bot = 26; return [W * p[v ? 2 : 0], top + (H - top - bot) * p[v ? 3 : 1]]; }
-  const bend = (a, b, k) => { const dx = b[0] - a[0], dy = b[1] - a[1]; return [(a[0] + b[0]) / 2 - dy * k, (a[1] + b[1]) / 2 + dx * k]; };
+  function spot(W, H, t) { const p = TOWN[t].pos, v = tallMap(W, H), top = 112, bot = 34; return [W * p[v ? 2 : 0], top + (H - top - bot) * p[v ? 3 : 1]]; }
   const BEND = { 'puddle-pip': -.1, 'puddle-clatter': .1, 'pip-clatter': -.1, 'clatter-honey': .08, 'puddle-honey': .12, 'honey-custard': .12, 'clatter-custard': -.08, 'pip-tumble': -.1, 'clatter-sand': -.12, 'tumble-sand': -.1, 'sand-meringue': -.12, 'custard-meringue': .1 };
-  function along(W, H, a, b, f) { let k = BEND[a + '-' + b], A = a, B = b; if (k === undefined) { k = BEND[b + '-' + a]; A = b; B = a; f = 1 - f; } const p = spot(W, H, A), q = spot(W, H, B), c = bend(p, q, k), m = 1 - f; return [m * m * p[0] + 2 * m * f * c[0] + f * f * q[0], m * m * p[1] + 2 * m * f * c[1] + f * f * q[1]]; }
-  function map(g, W, H, open) {
-    const v = tallMap(W, H), u = Math.min(W, H) / 560, sp = t => spot(W, H, t);
-    g.fillStyle = '#a5d184'; g.fillRect(0, 0, W, H);
-    const blob = (c, t, r, rx = 1) => { const [x, y] = sp(t); g.fillStyle = c; g.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * TAU, d = r * u * (1 + .09 * Math.sin(a * 3 + x) + .05 * Math.sin(a * 5 + y)); g.lineTo(x + Math.cos(a) * d * rx, y + Math.sin(a) * d * .8); } g.fill(); };
-    blob('#dfe9f4', 'custard', 190, 1.15); blob('#f2f7fc', 'custard', 140, 1.15); blob('#cddf7a', 'honey', 165, 1.1); blob('#d8a98e', 'clatter', 120, 1.1); blob('#f4d084', 'sand', 200, 1.2); blob('#f8dda0', 'sand', 145, 1.2); blob('#e0c8ee', 'meringue', 165, 1.2); blob('#92c776', 'puddle', 150, 1.1);
-    const sea = d => P(g, d ? '#6cc0dc' : '#9fdbe6', () => { const o = d ? 14 * u : 0; if (v) { g.moveTo(W * .80 + o, H + 9); g.bezierCurveTo(W * .96 + o, H * .86, W * .60 + o, H * .80, W * .60 + o, H * .68); g.bezierCurveTo(W * .60 + o, H * .56, W * .76 + o, H * .50 + o, W + 9, H * .47 + o); g.lineTo(W + 9, H + 9); } else { g.moveTo(W * .30 + o, H + 9); g.bezierCurveTo(W * .40 + o, H * .84, W * .46, H * .74 + o, W * .58, H * .74 + o); g.bezierCurveTo(W * .74, H * .74 + o, W * .84, H * .62 + o, W + 9, H * .66 + o); g.lineTo(W + 9, H + 9); } });
-    g.save(); sea(0); sea(1); g.restore();
-    g.fillStyle = '#ffffff80'; for (let i = 0; i < 60; i++) { const x = (i * 97.300) % W, y = (i * 61.700) % H, wet = v ? x > W * .80 && y > H * .56 : x > W * .48 && y > H * .82; if (wet) rr(g, '#ffffff80', x, y, 22 * u, 3, 2); }
-    blob('#fbeec0', 'tumble', 84, 1.25);
-    for (let i = 0; i < 90; i++) { const x = (i * 173.300 + 40) % W, y = 100 + (i * 97.100) % (H - 90), near = Math.min(...Object.keys(TOWN).map(t => { const [a, b] = sp(t); return Math.hypot(a - x, (b - y) * 1.2); })); if (near < 70 * u + 24) continue; const d = t => { const [a, b] = sp(t); return Math.hypot((a - x) / 1.2, (b - y) / .8); }; if (v ? x > W * .56 && y > H * .46 : y > H * (x > W * .8 ? .6 : .7) && x > W * .26) continue; if (d('sand') < 205 * u) { if (i % 3 === 0) hill(g, '#eab75e', x, y, 24 * u, 11 * u); } else if (d('custard') < 195 * u) pine(g, x, y, .5 * u, 1); else if (d('meringue') < 170 * u) tree(g, x, y, .42 * u, '#e79ac0', '#cf7aa8'); else if (i % 2) tree(g, x, y, .45 * u); }
-    for (const [a, b] of RAIL) { const on = open.includes(a) && open.includes(b), und = a === 'pip' && b === 'tumble' || a === 'tumble'; const pts = []; for (let i = 0; i <= 40; i++) pts.push(...along(W, H, a, b, i / 40)); g.globalAlpha = on ? 1 : .32; if (on) { ln(g, '#fff8ec', 11 * Math.max(u, .7), ...pts); } g.setLineDash(und ? [10, 10] : []); ln(g, '#3b1633', 3.500, ...pts); g.setLineDash([]); if (on && !und) { let d = 0; for (let i = 2; i < pts.length; i += 2) { d += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]); if (d > 12) { d = 0; const r = Math.atan2(pts[i + 1] - pts[i - 1], pts[i] - pts[i - 2]) + 1.57; ln(g, '#3b1633', 2.500, pts[i] - Math.cos(r) * 5, pts[i + 1] - Math.sin(r) * 5, pts[i] + Math.cos(r) * 5, pts[i + 1] + Math.sin(r) * 5); } } } g.globalAlpha = 1; }
-    for (const t in TOWN) { const [x, y] = sp(t), on = open.includes(t); g.globalAlpha = on ? 1 : .4; at(g, x, y - 6, (v ? .6 : .62) * Math.max(u, .72), 0, () => LAND[t](g)); g.globalAlpha = 1; el(g, '#fff8ec', x, y + 2, 10); el(g, on ? '#d6275b' : '#a79aa4', x, y + 2, 6.500); }
+  function along(W, H, a, b, f) { let k = BEND[a + '-' + b], A = a, B = b; if (k === undefined) { k = BEND[b + '-' + a]; A = b; B = a; f = 1 - f; } const p = spot(W, H, A), q = spot(W, H, B), dx = q[0] - p[0], dy = q[1] - p[1], c = [(p[0] + q[0]) / 2 - dy * k, (p[1] + q[1]) / 2 + dx * k], m = 1 - f; return [m * m * p[0] + 2 * m * f * c[0] + f * f * q[0], m * m * p[1] + 2 * m * f * c[1] + f * f * q[1]]; }
+  const COAST = [[[.26, 1.02], [.37, .9], [.46, .79], [.58, .75], [.74, .75], [.88, .68], [1.02, .66]], [[.45, 1.02], [.52, .78], [.6, .64], [.68, .58], [.78, .66], [.86, .88], [1.02, .82]]];
+  const bend = (a, v) => { for (let i = 1; i < a.length; i++) if (v <= a[i][0]) { const t = (v - a[i - 1][0]) / (a[i][0] - a[i - 1][0]); return a[i - 1][1] + (a[i][1] - a[i - 1][1]) * t; } return a[a.length - 1][1]; };
+  const zoomMap = (W, H) => Math.max(1.5, Math.min(4, Math.floor(Math.min(W, H * 1.6) / (tallMap(W, H) ? 195 : 380) * 2) / 2));
+  function map(g, W, H, open, z) {
+    const w = g.canvas.width, h = g.canvas.height, v = tallMap(W, H), at = t => spot(W, H, t).map(n => n / z), u = Math.min(w, h * (v ? .62 : 1)) / 200, im = g.createImageData(w, h), d = im.data;
+    const mats = { grass: '#7ab84e', honey: '#cdb04a', custard: '#eaf2fa', clatter: '#a8a568', sand: '#efc06e', meringue: '#e8a8c8', puddle: '#8cc858' }, cols = {}; for (const k in mats) cols[k] = [dark(mats[k], .2), dark(mats[k], .08), mats[k], lite(mats[k], .2)].map(rgb); const Se = ['#2c6cb0', '#3f8fd0', '#62b4e0', '#e8fbff', '#f6e2a8', '#dcbc78'].map(rgb);
+    const zones = [['custard', 62, 1.2], ['honey', 56, 1.1], ['clatter', 44, 1.15], ['sand', 66, 1.25], ['meringue', 56, 1.2], ['puddle', 50, 1.1]].map(([t, r, e]) => [t, r * u, e, ...at(t)]), isle = at('tumble');
+    const wet = (x, y) => { const n = (noise(x / 13, y / 13, 5) - .5) * 13; return v ? (y / h < .45 ? -40 : x - bend(COAST[1], y / h) * w) + n : (x / w < .26 ? -40 : y - bend(COAST[0], x / w) * h) + n; };
+    const kind = (X0, Y0) => { const x = X0 + (noise(X0 / 24, Y0 / 24, 21) - .5) * 64 + (noise(X0 / 7, Y0 / 7, 23) - .5) * 15, y = Y0 + (noise(X0 / 24, Y0 / 24, 22) - .5) * 64 + (noise(X0 / 7, Y0 / 7, 24) - .5) * 15; let b = 'grass', s = 1; const n = (noise(x / 15, y / 15, 1) - .5) * .5 + (noise(x / 4, y / 4, 2) - .5) * .12; for (const [t, r, e, a, c] of zones) { const q = Math.hypot((x - a) / e, (y - c) / .85) / r + n; if (q < s) { s = q; b = t; } } return b; };
+    const above = [];   // the region of the dot above, for the dark line between two regions
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4, e = wet(x, y), is = 33 * u * (1 + (noise(x / 9, y / 9, 7) - .5) * .5) - Math.hypot((x - isle[0]) / 1.35, (y - isle[1] + 4)); let c, q = hash(x, y, 2);
+      if (e > 0 && is < 0) { const k = Math.min(e, -is); c = k < 1.5 ? Se[3] : k < 6 ? Se[2] : k > 8 && k < 9.5 && noise(x / 7, y / 7, 3) > .5 ? Se[3] : k > 34 || noise(x / 16, y / 5, 4) > .7 ? Se[0] : Se[1]; }
+      else if (e > 0 && is >= 0) c = is < 2 ? Se[5] : is > 9 && noise(x / 8, y / 8, 8) > .5 ? cols.grass[2] : q > .95 ? Se[5] : Se[4];
+      else if (e > -4) c = e > -1.5 ? Se[5] : Se[4];
+      else { const k = kind(x, y), C = cols[k], n = noise(x / 11, y / 8, 9) + (noise(x / 3, y / 3, 6) - .5) * .3; c = n > .7 ? C[3] : n < .28 ? C[1] : C[2]; if (q < .035) c = C[0]; if (above[x] && k !== above[x]) c = C[0]; above[x] = k; if (k === 'sand' && (y + Math.sin(x / 8) * 2 | 0) % 9 === 0 && noise(x / 15, y / 7, 3) > .5) c = C[1]; }
+      d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
+    }
+    g.putImageData(im, 0, 0);
+    const rail = [], pts = (a, b) => { const o = []; for (let i = 0; i <= 120; i++) o.push(along(W, H, a, b, i / 120).map(n => n / z)); return o; }; for (const [a, b] of RAIL) rail.push([a, b, pts(a, b)]);
+    for (const [a, b, p] of rail) { const on = open.includes(a) && open.includes(b), under = a === 'pip' && b === 'tumble' || a === 'tumble'; if (!on) { p.forEach((q, i) => { if (i % 6 < 2) R(g, wet(q[0], q[1]) > 0 ? '#b8dcf0' : '#8a6a4a', q[0], q[1], 2, 2); }); continue; } if (under) { p.forEach((q, i) => { if (i % 6 < 3) { R(g, '#f4fbff', q[0] - 1, q[1] - 1, 3, 3); } }); continue; }
+      for (const q of p) disc(g, '#c9a878', q[0], q[1], 4, 3); let s = 0; for (let i = 1; i < p.length; i++) { s += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); if (s < 4) continue; s = 0; const r = Math.atan2(p[i][1] - p[i - 1][1], p[i][0] - p[i - 1][0]) + 1.57, c = Math.cos(r) * 3.4, e = Math.sin(r) * 3.4; line(g, '#6f3c24', p[i][0] - c, p[i][1] - e, p[i][0] + c, p[i][1] + e, 1.5); } for (const k of [-1, 1]) for (let i = 1; i < p.length; i++) { const r = Math.atan2(p[i][1] - p[i - 1][1], p[i][0] - p[i - 1][0]) + 1.57, c = Math.cos(r) * 1.7 * k, e = Math.sin(r) * 1.7 * k; line(g, k < 0 ? '#e8e4ee' : '#8f8aa0', p[i - 1][0] + c, p[i - 1][1] + e, p[i][0] + c, p[i][1] + e); } }
+    const th = [], near = (x, y) => rail.some(([, , p]) => p.some((q, i) => i % 4 === 0 && Math.hypot(q[0] - x, q[1] - y + 2) < 11));
+    for (let i = 0; i < w * h / 360; i++) { const x = hash(i, 51) * w, y = hash(i, 52) * h; if (wet(x, y) > -7 || near(x, y) || Object.keys(TOWN).some(t => { const [a, b] = at(t); return Math.abs(a - x) < 31 && y > b - 36 && y < b + 20; })) continue; const k = kind(x, y); if (k === 'sand' || k === 'clatter' && i % 2) { if (k === 'sand' && i % 5 === 0) th.push([mini(palm(i % 2), 'pa' + i % 2), x, y]); continue; } th.push([k === 'custard' ? mini(pine(1), 'p1') : mini(tree(k === 'honey' ? i % 2 ? '#d8842f' : '#c95a34' : k === 'meringue' ? '#f09ac0' : '#4f9a45'), k + i % 2), x, y]); }
+    for (const t in TOWN) { const [x, y] = at(t); th.push([land(t, v ? 50 : 58), x, y - 3, t]); } th.sort((a, b) => a[2] - b[2]);
+    for (const [c, x, y, t] of th) { if (!t) shadow(g, x + 1, y - 1, 6, 2); stand(g, c, x, y); }
+    for (const t in TOWN) { const [x, y] = at(t); if (!open.includes(t)) for (const [a, b, k] of [[-20, -14, 0], [14, -24, 1], [6, -6, 2]]) { const c = mini(cloud(), 'cl'); g.globalAlpha = .93; draw(g, c, x + a - c.width / 2, y + b - c.height / 2); g.globalAlpha = 1; void k; } disc(g, '#4a2014', x, y, 5, 4); disc(g, open.includes(t) ? '#f0c04a' : '#a79a90', x, y, 4, 3); disc(g, open.includes(t) ? '#d6405e' : '#cfc6bc', x, y, 2, 2); }
+  }
+  // Half-size copy that keeps hard edges.
+  const mini = (c, k) => store['mini' + k] ||= (() => { const o = make(c.width / 2, c.height / 2), g = o.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, o.width, o.height); return finish(o, false); })();
+
+  // ---------- title ----------
+  function title(g, w, h) {
+    const sky = ['#4f9fe0', '#6ab2ea', '#86c5f0', '#a4d7f5', '#c4e8f6', '#e4f4ea'], hz = Math.round(h * .74); for (let y = 0; y < hz; y++) for (let x = 0; x < w; x += 1) { const f = y / hz * 5.2, k = Math.min(5, Math.floor(f) + (f % 1 > ((x + y * 2) % 4 + .5) / 4 ? 1 : 0)); R(g, sky[k], x, y); }
+    const ridge = (c, b, a, s, sd, snow) => { const r = ramp(c); for (let x = 0; x < w; x++) { const y = Math.round(hz - b + (.5 - noise(x / s, 1, sd)) * a + (noise(x / 6, 2, sd) - .5) * 5); for (let j = y; j < hz + 30; j++) { const n = noise(x / 5 + j / 9, j / 7, sd); R(g, snow && j - y < 9 + n * 9 ? (n > .5 ? '#ffffff' : '#dbe9f8') : j === y ? r[3] : n > .62 ? r[3] : n < .34 ? r[1] : r[2], x, j); } } };
+    const m = Math.min(h, 230); ridge('#8fb4dc', m * .24, m * .3, 34, 3, 1); ridge('#6aa08c', m * .1, m * .16, 42, 5); for (let x = -5, i = 0; x < w + 20; x += 13, i++) stand(g, i % 4 ? tree(['#3f8a4a', '#4f9a45', '#5aa64a'][i % 3], i % 2) : pine(0, i % 3), x + hash(i, 1) * 6, hz + 2 + hash(i, 2) * 5);
+    const K = { ground: '#78b54a', path: '#d9a866', fl: ['#ffe45e', '#ff8fb0', '#ffffff'] }, c = make(w, Math.max(8, h - hz)), q = c.getContext('2d'); ground(q, c.width, c.height, K, [], 0); g.drawImage(c, 0, hz);
+    const ty = Math.round(h * .9); R(g, '#b08a62', 0, ty - 1, w, 7); for (let x = 0; x < w; x++) if (hash(x, 3) > .6) R(g, '#8f6c4a', x, ty + hash(x, 4) * 6); for (let x = 0; x < w; x += 7) { R(g, '#6f3c24', x, ty, 4, 5); R(g, '#8a5630', x, ty, 4, 1); } R(g, '#d8d4e0', 0, ty, w, 1); R(g, '#8f8aa0', 0, ty + 1, w, 1); return ty;
+  }
+  function logo() {   // a wooden sign with the name iced on it
+    return spr('logo', 216, 118, g => {
+      for (const x of [34, 176]) { R(g, '#6f5a50', x, 0, 2, 12); R(g, '#a89a90', x, 0, 1, 12); }
+      const r = ramp('#c07a3c'); for (let k = 0; k < 4; k++) { const y = 11 + k * 25, a = [3, 0, 2, 5][k], b = [4, 2, 0, 3][k]; R(g, r[2], 3 + a, y, 210 - a - b, 24); R(g, r[3], 3 + a, y, 210 - a - b, 2); R(g, r[1], 3 + a, y + 21, 210 - a - b, 3); for (let i = 0; i < 34; i++) R(g, hash(i, k, 2) > .5 ? r[1] : lite('#c07a3c', .14), 8 + hash(i, k, 3) * 180, y + 4 + hash(i, k, 4) * 15, 6 + hash(i, k, 5) * 16, 1); R(g, r[0], 3 + a, y + 24, 210 - a - b, 1); }
+      for (const x of [8, 202]) for (let k = 0; k < 4; k++) { R(g, '#5a4a52', x, 20 + k * 25, 4, 4); R(g, '#b8aeb8', x, 20 + k * 25, 2, 2); }
+      const word = (s, y, sz) => { const t = make(216, 62), q = t.getContext('2d'); q.font = `700 ${sz}px Oleo, serif`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(s, 108, 30); const im = q.getImageData(0, 0, 216, 62), d = im.data, on = (x, yy) => yy >= 0 && yy < 62 && d[(yy * 216 + x) * 4 + 3] > 120, top = [], o = make(216, 62), p = o.getContext('2d');
+        for (let x = 0; x < 216; x++) for (let j = 0; j < 62; j++) if (on(x, j)) { const drip = 31 + Math.round(Math.sin(x / 4.3) * 3 + Math.sin(x / 2.1) * 2); R(p, !on(x, j - 1) || !on(x - 1, j) ? '#fff6e8' : j < drip ? (j === drip - 1 ? '#e0668e' : '#ff9cbc') : !on(x, j + 1) ? '#c98238' : '#f8d28c', x, j); } void top; finish(o, false); const f = make(216, 64), e = f.getContext('2d'); e.drawImage(o, 0, 2); e.globalCompositeOperation = 'source-in'; e.fillStyle = '#4a1f1a'; e.fillRect(0, 0, 216, 64); g.drawImage(f, 1, y + 1); g.drawImage(f, 0, y + 2); g.drawImage(o, 0, y); };
+      word('Cupcake', 7, 50); word('Junction', 52, 50); for (let i = 0; i < 26; i++) { const x = i % 2 ? 10 + hash(i, 1) * 14 : 190 + hash(i, 1) * 14; R(g, ['#d6405e', '#3f9fc0', '#ffd84a', '#8a5ac0'][i % 4], x, 38 + hash(i, 2) * 64, i % 3 ? 3 : 1, i % 3 ? 1 : 3); } draw(g, cake('straw', 26), 184, 84);
+    });
   }
 
   // ---------- pictures for the page ----------
-  const cache = {};
-  function url(kind, id, px = 64, part) {
-    const k = [kind, id, px, part].join(); if (cache[k]) return cache[k];
-    const c = document.createElement('canvas'), d = Math.min(3, Math.max(2, window.devicePixelRatio || 1)); c.width = c.height = px * d; const g = c.getContext('2d');
-    if (kind === 'ing' || kind === 'cake') { g.scale(px * d / 116, px * d / 116); g.translate(58, kind === 'cake' ? 63 : 58); if (kind === 'ing') DRAW[id](g); else { cupcake(g, id); if (part) { g.globalCompositeOperation = 'source-in'; g.fillStyle = part; g.fillRect(-60, -70, 130, 130); } } }
-    else { g.scale(px * d / 200, px * d / 200); if (kind === 'who') { el(g, FACE[id].bg, 100, 100, 100); g.beginPath(); g.arc(100, 100, 100, 0, TAU); g.clip(); person(g, id); } else cat(g, 0); }
-    return cache[k] = c.toDataURL();
-  }
-  const img = (kind, id, px, part) => `<img src="${url(kind, id, px, part)}" alt="" width="${px}" height="${px}">`;
-  return { DRAW, FACE, SKIN, LAND, P, poly, el, rr, ln, arc, at, INK, cupcake, person, cat, loco, wagon, town, layout, walker, cloud, map, spot, along, img, url, TAU, tree, hill, mouse(g) { el(g, '#f4b740', 0, 30, 34, 16); rr(g, '#e0a92e', -34, 30, 68, 12, 5); for (const x of [-18, 6, 20]) el(g, '#c98a1a', x, 32, 4, 3); el(g, '#a79ab0', 0, 4, 24, 22); el(g, '#a79ab0', -20, -20, 13); el(g, '#a79ab0', 20, -20, 13); el(g, '#f6b9c6', -20, -20, 8); el(g, '#f6b9c6', 20, -20, 8); el(g, INK, -8, -2, 3.500); el(g, INK, 8, -2, 3.500); el(g, '#d6275b', 0, 7, 4, 3); ln(g, '#fff', 2, 8, 9, 26, 6); ln(g, '#fff', 2, -8, 9, -26, 6); } };
+  const urls = {};
+  function pic(kind, id, px) { return kind === 'ing' ? ing(id, px < 36 ? 22 : 30) : kind === 'cake' ? cake(id, px < 40 ? 22 : px > 120 ? 44 : 32) : kind === 'who' ? px < 70 ? head(id) : face(id) : catSpr(48); }
+  const img = (kind, id, px, tint) => {
+    const c = pic(kind, id, px), k = [kind, id, c.width, tint].join(); urls[k] ||= (() => { const o = make(c.width, c.height), g = o.getContext('2d'); if (kind === 'who') { R(g, FACE[id].bg, 0, 0, o.width, o.height); R(g, dark(FACE[id].bg, .12), 0, o.height * .7, o.width, o.height); } g.drawImage(c, 0, 0); if (tint) { g.globalCompositeOperation = 'source-in'; R(g, tint, 0, 0, o.width, o.height); } return o.toDataURL(); })();
+    const n = Math.max(1, Math.round(px / c.width * 2) / 2); return `<img class="px ${kind}" src="${urls[k]}" alt="" width="${c.width * n}" height="${c.height * n}">`;
+  };
+  // Wooden frames and buttons: a small square that the page stretches round each box. Rings go from the outside in.
+  function frame(rings, fill, cut = 1) { const n = 16, q = 6, c = make(n, n), g = c.getContext('2d'); rings.forEach((k, i) => { const [a, b] = Array.isArray(k) ? k : [k, k], m = n - i * 2, t = Math.max(0, cut - i); R(g, a, i + t, i, m - t * 2, 1); R(g, a, i, i + t, 1, m - t * 2); R(g, b, i + t, n - 1 - i, m - t * 2, 1); R(g, b, n - 1 - i, i + t, 1, m - t * 2); if (t) for (const [x, y] of [[i + 1, i + 1], [n - 2 - i, i + 1], [i + 1, n - 2 - i], [n - 2 - i, n - 2 - i]]) R(g, a, x, y); }); const k = rings.length; R(g, fill, k, k, n - k * 2, n - k * 2); const o = make(n * q, n * q), e = o.getContext('2d'); e.imageSmoothingEnabled = false; e.drawImage(c, 0, 0, n * q, n * q); return `url(${o.toDataURL()})`; }
+  const css = { panel: [['#4a2014', '#c8702c', ['#f0a850', '#9a4a1e'], '#8a3f1a', ['#d8a868', '#fff0c8']], '#fbdfa4'], bar: [['#4a2014', ['#e09a4a', '#8a4a1e'], ['#c8782e', '#a85c22']], '#b9692a'], tan: [['#5c2c14', ['#fff2cc', '#c88a48'], ['#f8d594', '#dca45c']], '#f4cd8a'], cta: [['#4a1220', ['#ff9a92', '#8f1f3c'], ['#e2506a', '#b02c4c']], '#cf3a58'], inset: [['#b9793c', ['#dba866', '#ffeec0']], '#f6d192'], dark: [['#2e1024', ['#8a5a7a', '#3c1830']], '#5c2c50'], gold: [['#5c2c14', ['#fff6bc', '#c98a1c'], ['#ffe070', '#eab030']], '#ffd24a'], paper: [['#8a5630', ['#fff8e0', '#dcb878']], '#fff0cc'] };
+  for (const k in css) document.documentElement.style.setProperty('--f-' + k, frame(...css[k]));
+  return { ...S, S, LOOK, R, disc, draw, stand, make, hash, finish, pixelize, ramp, dark, lite, ing, cake, cat: catSpr, face, head, mouse, loco, wagon, land, text, person, tree, pine, palm, lamp, barrel, crate, bush, zoomFor, zoomMap, layout, town, puff, cloud, shadow, map, spot, along, title, logo, img };
 })();
